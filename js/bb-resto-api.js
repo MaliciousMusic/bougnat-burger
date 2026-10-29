@@ -235,7 +235,7 @@
   const SMS_ENVOI = null;
   const SMS_PAQUET = 40;
   // l'expéditeur affiché sur le téléphone du client, dans la maquette (en vrai : la variable SMS_EXPEDITEUR du serveur)
-  const SMS_EXPEDITEUR = 'BougnatBurg';
+  const SMS_EXPEDITEUR = 'Bougnat';
   function journaliser(lignes) {
     const j = lire(K.journal, []);
     lignes.forEach((l) => j.push(l));
