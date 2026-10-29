@@ -436,35 +436,52 @@
       };
     });
 
-    /* ---------- Galette de pommes de terre (option végé) : épaisse, râpée, dorée ---------- */
-    def('galette', { ext: 1.04, hmax: 0.3 }, () => {
-      const ST = strands(hash('galette râpée'), { n: 1400, R: 0.9, pow: 0.5, len: [0.14, 0.3], hw: [0.012, 0.017], z: [0, 0.01], bend: 0.3, cell: 0.07 });
-      const nA = noise2(51), nB = noise2(52);
-      const T = 0.235;
-      return function (x, y, o) {
-        const rr = Math.sqrt(x * x + y * y), R = PATTY(Math.atan2(y, x)), u = rr / R;
-        const q = ST.at(x, y);
-        const a = 0.5 + (R - rr) * RPX; // bord net : les filaments ne dépassent pas (pas de tranche en créneaux)
-        const onS = q.i >= 0;
-        if (a <= 0) return;
-        o.a = a > 1 ? 1 : a;
-        const rim = smooth(0.8, 1, u);
-        let h = T * (1 - 0.3 * Math.pow(rim, 1.4)) + 0.005 * nA(x * 3, y * 3);
-        o.r = 156; o.g = 98; o.b = 38; // entre les filaments : brun doré
-        o.sp = 0.22; o.sh = 24;
-        if (onS) {
-          const s = q.list[q.i];
-          h += (q.top - s.z) * 0.9 * (1 - smooth(0.9, 1, u));
-          const crisp = clamp01(0.35 * s.tone + 0.5 * smooth(0.5, 1, Math.abs(q.t)) + 0.3 * rim + 0.15 * nB(x * 4, y * 4));
-          o.r = 236 + (170 - 236) * crisp; o.g = 188 + (106 - 188) * crisp; o.b = 100 + (40 - 100) * crisp;
-          const k = 1 - 0.16 * q.cross * q.cross;
-          o.r *= k; o.g *= k; o.b *= k;
-          o.sp = 0.42; o.sh = 32; o.cc = 0.3;
-        }
-        o.h = h; o.hb = 0; o.id = 1; o.k = 3; o.ss = 0.1;
-        if (u > 0.9) o.hr = T * 0.7;
-        o.sr = 196; o.sg = 122; o.sb = 46;
-      };
+    /* ---------- Galette de pommes de terre (option végé) : épaisse, râpée, dorée ----------
+       La même, en chapeau (sans gluten : elle remplace le pain du haut) : un peu bombée, saisie
+       plus fort (dorée foncé, pointes croustillantes, plages caramélisées), le bord arrondi. */
+    function rosti(id, cfg) {
+      def(id, { ext: 1.04, hmax: 0.3 }, () => {
+        const ST = strands(hash(cfg.seed), { n: cfg.n, R: 0.9, pow: 0.5, len: [0.14, 0.3], hw: [0.012, 0.017], z: [0, 0.01], bend: 0.3, cell: 0.07 });
+        const nA = noise2(cfg.nA), nB = noise2(cfg.nA + 1), nC = noise2(cfg.nA + 2);
+        const T = 0.235, RHO = cfg.rho, LO = cfg.lo, HI = cfg.hi, BG = cfg.bg;
+        return function (x, y, o) {
+          const rr = Math.sqrt(x * x + y * y), R = RHO(Math.atan2(y, x)), u = rr / R;
+          const q = ST.at(x, y);
+          const a = 0.5 + (R - rr) * RPX; // bord net : les filaments ne dépassent pas (pas de tranche en créneaux)
+          const onS = q.i >= 0;
+          if (a <= 0) return;
+          o.a = a > 1 ? 1 : a;
+          const rim = smooth(0.8, 1, u);
+          let h = T * (1 - cfg.round * Math.pow(rim, 1.4)) + 0.005 * nA(x * 3, y * 3);
+          if (cfg.dome) h += cfg.dome * (1 - Math.min(1, u * u));
+          o.r = BG[0]; o.g = BG[1]; o.b = BG[2]; // entre les filaments : brun doré
+          o.sp = 0.22; o.sh = 24;
+          if (onS) {
+            const s = q.list[q.i];
+            h += (q.top - s.z) * 0.9 * (1 - smooth(0.9, 1, u));
+            const crisp = clamp01(0.35 * s.tone + 0.5 * smooth(0.5, 1, Math.abs(q.t)) + 0.3 * rim + 0.15 * nB(x * 4, y * 4) + cfg.crisp);
+            o.r = HI[0] + (LO[0] - HI[0]) * crisp; o.g = HI[1] + (LO[1] - HI[1]) * crisp; o.b = HI[2] + (LO[2] - HI[2]) * crisp;
+            const k = 1 - 0.16 * q.cross * q.cross;
+            o.r *= k; o.g *= k; o.b *= k;
+            o.sp = 0.42; o.sh = 32; o.cc = 0.3;
+          }
+          // (le chapeau) saisi à la poêle : plages caramélisées, pointes des filaments brunies
+          if (cfg.toast) {
+            const pt = cfg.toast * smooth(0.1, 0.7, nC(x * 2.6, y * 2.6));
+            tint(o, [128, 64, 20], pt * (onS ? 0.55 + 0.45 * smooth(0.6, 1, Math.abs(q.t)) : 0.8));
+            if (onS && Math.abs(q.t) > 0.8) tint(o, [104, 50, 16], cfg.toast * 0.5 * smooth(0.8, 1, Math.abs(q.t)));
+          }
+          o.h = h; o.hb = 0; o.id = 1; o.k = 3; o.ss = 0.1;
+          if (u > 0.9) o.hr = T * (cfg.dome ? 0.62 : 0.7);
+          o.sr = cfg.side[0]; o.sg = cfg.side[1]; o.sb = cfg.side[2];
+        };
+      });
+    }
+    rosti('galette', { seed: 'galette râpée', n: 1400, nA: 51, rho: PATTY, round: 0.3, dome: 0, crisp: 0, toast: 0, bg: [156, 98, 38], hi: [236, 188, 100], lo: [170, 106, 40], side: [196, 122, 46] });
+    rosti('galette-haut', {
+      seed: 'galette chapeau', n: 1500, nA: 54, round: 0.4, dome: 0.03, crisp: 0.18, toast: 0.8,
+      rho: polar(hash('galette chapeau'), 0.98, [[2, 0.01], [3, 0.014], [5, 0.009], [7, 0.006], [11, 0.005]], 0.012, 3.4),
+      bg: [134, 78, 26], hi: [238, 184, 88], lo: [158, 90, 30], side: [186, 108, 36],
     });
 
     /* ---------- Pomme paillasson : galette fine de pomme de terre râpée, dorée, dentelle croustillante ---------- */
@@ -942,6 +959,95 @@
         o.sp = 0.26 + 0.2 * fat; o.sh = 30 + 12 * fat; o.cc = 0.28 + 0.25 * fat; o.ss = 0.34 - 0.12 * fat;
         o.id = 1 + bj; o.k = 8;
         if (under) { o.sr = o.r * 0.62; o.sg = o.g * 0.6; o.sb = o.b * 0.6; } else { o.sr = Math.min(255, o.r * 1.05); o.sg = o.g * 1.1; o.sb = o.b * 1.1; }
+      };
+    });
+
+    /* ---------- Lard grillé : tranches de poitrine fumée ondulées, maigre et gras en bandes, bords croustillants ---------- */
+    def('lard', { ext: 1.2, hmax: 0.15, hbmin: -0.16 }, () => {
+      const r = rng(hash('lard grillé'));
+      const n1 = noise2(121), n2 = noise2(122), n3 = noise2(123), n4 = noise2(124), n5 = noise2(125);
+      const SL = [];
+      const a0 = r.range(0.3, 0.5);
+      for (let j = 0; j < 3; j++) {
+        const ang = a0 + (j - 1) * r.range(0.1, 0.2), c = Math.cos(ang), s = Math.sin(ang);
+        const off = (j - 1) * r.range(0.29, 0.32), sh = r.range(-0.08, 0.08);
+        const side = r() < 0.5 ? 1 : -1;
+        // le gras en bandes, dans le sens de la tranche : la couenne d'un côté, une veine au milieu, parfois une autre fine
+        const FAT = [[side * 0.86, 0.3], [side * r.range(-0.25, 0.1), r.range(0.12, 0.16)]];
+        if (r() < 0.75) FAT.push([-side * r.range(0.55, 0.68), r.range(0.07, 0.1)]);
+        SL.push({
+          cx: -s * off + c * sh, cy: c * off + s * sh, c, s, hl: r.range(0.98, 1.08), hw: r.range(0.17, 0.195), z: j * 0.017,
+          fq: r.range(6, 7.5), amp: r.range(0.024, 0.032), ph: r() * 50, tw: r.range(-0.014, 0.014), FAT,
+        });
+      }
+      return function (x, y, o) {
+        const rr = Math.sqrt(x * x + y * y);
+        let best = -9, bj = -1, cov = 0, sec = -9, bax = 0, bw = 0, bwave = 0, bfat = 0;
+        for (let j = 0; j < SL.length; j++) {
+          const s = SL[j];
+          const dx = x - s.cx, dy = y - s.cy;
+          const ax = dx * s.c + dy * s.s, ay = -dx * s.s + dy * s.c;
+          if (ax > s.hl + 0.06 || ax < -s.hl - 0.06 || ay > s.hw + 0.12 || ay < -s.hw - 0.12) continue;
+          // la tranche s'est rétractée à la cuisson : elle serpente un peu, ses bords sont frisés
+          const mid = 0.022 * n1(ax * 2.2 + s.ph, j * 3.1);
+          const hw = s.hw * (1 + 0.06 * n3(ax * 9 + s.ph, j * 5.3) + 0.025 * n3(ax * 31 + s.ph, j * 7.7));
+          const hl = s.hl * (1 + 0.025 * n2(ay * 9 + s.ph, j * 2.3));
+          const sd = sdRoundBox(ax, ay - mid, hl, hw, 0.05);
+          const cv = 0.5 - sd * RPX;
+          if (cv <= 0) continue;
+          if (cv > cov) cov = cv;
+          const w = (ay - mid) / hw;
+          let fat = 0;
+          const wv = w + 0.08 * n1(ax * 3.4 + s.ph, w * 1.5 + j * 4);
+          for (let k = 0; k < s.FAT.length; k++) {
+            const F = s.FAT[k], d = Math.abs(wv - F[0]), fw = F[1] * (1 + 0.35 * n4(ax * 2.4 + s.ph + k * 13, j));
+            if (d < fw) { const f = smooth(fw, fw * 0.55, d); if (f > fat) fat = f; }
+          }
+          // grillée à plat, elle ondule : vagues le long de la tranche, un peu vrillée, les bords relevés
+          const wave = Math.sin(ax * s.fq + s.ph + 0.7 * n2(ax * 1.6 + s.ph, j * 3));
+          const aw = w < 0 ? -w : w;
+          let h = s.z + 0.03 + s.amp * wave + s.tw * w * Math.sin(ax * s.fq * 0.5 + s.ph * 2) + 0.004 * fat + 0.009 * smooth(0.72, 1, aw);
+          const out = smooth(0.84, 1.1, rr);
+          h -= 0.13 * out * out; // les bouts retombent par-dessus le bord
+          if (h > best) { sec = best; best = h; bj = j; bax = ax; bw = w; bwave = wave; bfat = fat; } else if (h > sec) sec = h;
+        }
+        if (bj < 0) return;
+        const s = SL[bj];
+        o.a = cov > 1 ? 1 : cov;
+        const aw = bw < 0 ? -bw : bw;
+        // la cuisson : les crêtes des vagues (qui touchaient la plaque), les bords et les bouts ont bruni, croustillants
+        const crest = smooth(0.15, 1, bwave), edge = smooth(0.78, 1, aw), ends = smooth(s.hl - 0.14, s.hl, Math.abs(bax));
+        const brown = clamp01(0.4 * crest + 0.4 * edge + 0.45 * ends + 0.5 * n4(x * 3.2, y * 3.2) + 0.1);
+        // maigre : rose-rouge fumé, plus sombre où il a saisi ; fibres dans le sens de la tranche
+        const v = n5(x * 5, y * 5);
+        let lr = 106 + 12 * v, lg = 38 + 5 * v, lb = 32 + 4 * v;
+        const fib = n3(bax * 2.2 + s.ph, bw * 7);
+        lr *= 1 + 0.08 * fib; lg *= 1 + 0.12 * fib; lb *= 1 + 0.12 * fib;
+        o.r = lr; o.g = lg; o.b = lb;
+        tint(o, [72, 32, 16], smooth(0.05, 0.9, brown) * 0.85);
+        // gras : nacré, translucide, doré puis caramélisé là où ça a grillé
+        const fat = bfat;
+        if (fat > 0) {
+          const fr0 = o.r, fg0 = o.g, fb0 = o.b;
+          o.r = 222; o.g = 182; o.b = 132;
+          tint(o, [204, 134, 66], brown * 0.9);
+          tint(o, [150, 80, 34], smooth(0.5, 1, brown) * 0.6);
+          tint(o, [132, 66, 26], edge * 0.55); // la frange du bord, croustillante
+          // la frontière gras-maigre : un liseré rosé
+          const lip = fat * (1 - fat) * 4;
+          tint(o, [222, 136, 112], lip * 0.35);
+          o.r = fr0 + (o.r - fr0) * fat; o.g = fg0 + (o.g - fg0) * fat; o.b = fb0 + (o.b - fb0) * fat;
+        }
+        // grains de croustillant, bien bruns, sur les parties grillées
+        const sp = smooth(0.35, 0.8, n2(x * 13, y * 13)) * brown;
+        tint(o, [74, 32, 16], sp * 0.7);
+        o.h = best + 0.002 * n4(x * 22, y * 22);
+        const under = sec > -5; // une autre tranche dessous : la tranche descend jusqu'à elle
+        o.hb = under ? Math.min(best - 0.008, Math.max(sec - 0.004, best - 0.07)) : best - 0.016;
+        // le gras fondu brille ; le maigre grillé, moins
+        o.sp = 0.24 + 0.16 * fat; o.sh = 26 + 14 * fat; o.cc = (0.2 + 0.35 * fat) * (1 - 0.4 * brown); o.ss = 0.2 + 0.1 * fat - 0.12 * brown;
+        o.id = 1 + bj; o.k = 8;
+        if (under) { o.sr = o.r * 0.6; o.sg = o.g * 0.56; o.sb = o.b * 0.54; } else { o.sr = o.r * 0.82; o.sg = o.g * 0.74; o.sb = o.b * 0.68; }
       };
     });
 

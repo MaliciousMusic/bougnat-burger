@@ -87,8 +87,12 @@
     <div class="ctrl">
       <label>Recette <select id="recipe"></select></label>
       <div class="seg" role="group" aria-label="Galette">
-        <button type="button" data-patty="steak" aria-pressed="true">Steak VBF</button>
+        <button type="button" data-patty="steak" aria-pressed="true">Steak</button>
         <button type="button" data-patty="galette" aria-pressed="false">Galette végé</button>
+      </div>
+      <div class="seg" role="group" aria-label="Pain">
+        <button type="button" data-sg="0" aria-pressed="true">Pain</button>
+        <button type="button" data-sg="1" aria-pressed="false">Sans gluten</button>
       </div>
       <div class="seg" role="group" aria-label="Langue">
         <button type="button" data-lang="fr" aria-pressed="true">FR</button>
@@ -158,7 +162,7 @@
   const still = qs.has('still');
   const $ = (s) => document.querySelector(s);
   const fmt = (n) => n.toFixed(2).replace('.', ',') + ' €';
-  const state = { recipe: qs.get('recipe') || 'ti-mefia-te', patty: qs.get('patty') || 'steak', lang: qs.get('lang') || 'fr' };
+  const state = { recipe: qs.get('recipe') || 'ti-mefia-te', patty: qs.get('patty') || 'steak', sg: qs.has('sg') ? '1' : '0', lang: qs.get('lang') || 'fr' };
   // cartes : composition unique puis image figée (comme dans l'appli) ; ?loop pour les voir tourner
   const cardPlay = still ? false : qs.has('loop') ? true : 'once';
   $('#cardsNote').textContent = cardPlay === 'once'
@@ -188,14 +192,18 @@
   meta();
   const setPressed = (attr, v) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === v)));
   setPressed('patty', state.patty);
+  setPressed('sg', state.sg);
   setPressed('lang', state.lang);
+  // la recette choisie, avec sa galette et, au besoin, sans gluten (?sg : galettes de pommes de terre à la place du pain)
+  const recipeOf = (id) => { const r = BB.withPatty(id, state.patty); return state.sg === '1' ? BB.sansGluten(r) : r; };
   const applyRecipe = () => {
-    hero.setRecipe(BB.withPatty(state.recipe, state.patty));
+    hero.setRecipe(recipeOf(state.recipe));
     meta();
   };
   applyRecipe();
   sel.addEventListener('change', () => { state.recipe = sel.value; applyRecipe(); });
   document.querySelectorAll('[data-patty]').forEach((b) => b.addEventListener('click', () => { state.patty = b.dataset.patty; setPressed('patty', state.patty); applyRecipe(); }));
+  document.querySelectorAll('[data-sg]').forEach((b) => b.addEventListener('click', () => { state.sg = b.dataset.sg; setPressed('sg', state.sg); applyRecipe(); }));
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { state.lang = b.dataset.lang; setPressed('lang', state.lang); hero.setLang(state.lang); meta(); buildGallery(); }));
   const ex = $('#ex');
   ex.addEventListener('input', () => { hero.explode = +ex.value; });
@@ -206,11 +214,11 @@
   // --- la carte
   const cards = [];
   const grid = $('#grid');
-  Object.values(BB.BURGERS).forEach((r) => {
+  Object.values(BB.BURGERS).map((r) => (state.sg === '1' ? BB.sansGluten(r) : r)).forEach((r) => {
     const c = document.createElement('div');
     c.className = 'card';
     c.tabIndex = 0;
-    c.innerHTML = '<div class="st vis"></div><div class="nm">' + r.name + '</div><span class="pr">' + fmt(r.price) + '</span><div class="tg">' + (r.kids ? 'Menu enfant' : r.double ? 'Double' : r.veggie ? 'Végétarien' : 'Simple') + '</div>';
+    c.innerHTML = '<div class="st vis"></div><div class="nm">' + r.name + '</div><span class="pr">' + fmt(r.price) + '</span><div class="tg">' + (r.kids ? 'Menu enfant' : r.double ? 'Double' : r.veggie ? 'Végétarien' : 'Simple') + (r.sansGluten ? ' · sans gluten' : '') + '</div>';
     grid.appendChild(c);
     const b = new BB.Burger(c.querySelector('.st'), r, { size: 'card', autoplay: cardPlay, labels: false, interactive: false, lang: state.lang });
     if (qs.has('cardsExplode')) b.explode = +qs.get('cardsExplode');

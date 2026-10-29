@@ -79,7 +79,11 @@
 
   /* ---------- le dessin d'un burger (si bb-burger.js est là) ---------- */
   // Retrouve la recette dessinée : clés possibles 'ti-bougnat' (Ti), 'bougnat' (double), 'petiot'…
-  function drawnRecipe(item, { double = false, veggie = false } = {}) {
+  function drawnRecipe(item, { double = false, veggie = false, sansGluten = false } = {}) {
+    const rec = recetteDe(item, { double, veggie });
+    return rec && sansGluten && BB.sansGluten ? BB.sansGluten(rec) : rec; // des galettes à la place du pain
+  }
+  function recetteDe(item, { double, veggie }) {
     const R = BB.BURGERS;
     if (!R) return null;
     const keys = item.id === 'petiot' ? ['petiot'] : double ? [item.id, item.id + '-double', 'double-' + item.id] : ['ti-' + item.id, item.id + '-ti', item.id];
@@ -98,7 +102,7 @@
   /* Les sons de l'assemblage : dans la fiche seulement (sur la carte, vingt vignettes à la fois feraient un vacarme),
      et pendant le premier cycle après l'ouverture (ensuite le plat boucle en silence). Événements de bb-burger.js / bb-plat.js. */
   // les couches d'un burger (kind de bb-burger.js ; les autres, d'après leur id)
-  const COUCHE = { 'pain-bas': 'pain', 'pain-haut': 'pain', steak: 'steak', galette: 'steak', fromage: 'fromage', salade: 'feuille', tomate: 'tranche', oignon: 'tranche', jambon: 'tranche' };
+  const COUCHE = { 'pain-bas': 'pain', 'pain-haut': 'pain', steak: 'steak', galette: 'steak', fromage: 'fromage', salade: 'feuille', tomate: 'tranche', oignon: 'tranche', jambon: 'tranche', lard: 'tranche' };
   const COUCHE_ID = { noix: 'noix', walnuts: 'noix', paillasson: 'feuille', rosti: 'feuille', chorizo: 'tranche', poivrons: 'tranche', peppers: 'tranche', miel: 'sauce', honey: 'sauce' };
   // ce qui se pose dans une assiette (kind de bb-plat.js)
   const POSE = {
@@ -185,6 +189,8 @@
   // la variante dessinée par défaut d'une famille de boissons (sa teinte)
   const teinteDe = (it, v) => (v ? v.teinte || v.id : it.variants ? it.variants[0].teinte || it.variants[0].id : undefined);
   // la vignette toute prête (assets/img/vignettes/, js/bb-vignettes.js) : une simple image, rien à cuire ni à animer
+  // Elle alterne avec la photo du plat (BB.PHOTOS) : un fondu enchaîné en CSS, sur le compositeur ; sans photo,
+  // un cadre « photo à venir » tient sa place (les photos du restaurant arriveront).
   function vignette(host, item) {
     const url = BB.VIGNETTES && BB.VIGNETTES[item.id];
     if (!url) return null;
@@ -198,7 +204,24 @@
     img.onload = () => img.classList.add('charge');
     img.src = url;
     host.appendChild(img);
-    return { vignette: true, destroy() { img.remove(); } };
+    const photo = el('span', 'photo-plat');
+    photo.setAttribute('aria-hidden', 'true');
+    const purl = BB.PHOTOS && BB.PHOTOS[item.id];
+    if (purl) {
+      const p = new Image();
+      p.alt = '';
+      p.decoding = 'async';
+      p.loading = 'lazy';
+      p.draggable = false;
+      p.src = purl;
+      photo.appendChild(p);
+    } else {
+      photo.classList.add('a-venir');
+      photo.innerHTML = `<svg aria-hidden="true"><use href="#i-photo"/></svg><small>${esc(BB.t('photoAVenir'))}</small>`;
+    }
+    host.appendChild(photo);
+    host.classList.add('alterne');
+    return { vignette: true, destroy() { img.remove(); photo.remove(); host.classList.remove('alterne'); } };
   }
   function monter(host, item, opts) {
     if (opts && opts.size === 'card') { const v = vignette(host, item); if (v) return v; }
@@ -216,17 +239,19 @@
   }
 
   /* ---------- rendu de la carte ---------- */
-  function priceHTML(item) {
+  // ligne : la mention « sur place » passe sous la description (à côté du prix, elle écrase le nom)
+  function priceHTML(item, ligne) {
     if (item.cat === 'burgers') {
       return `<span class="price"><span class="p-main">${esc(BB.fmtPriceL(item.price))}</span><span class="p-alt">${esc(BB.t('double'))} ${esc(BB.fmtPriceL(item.double))}</span></span>`;
     }
+    const surPlace = item.surPlace && !ligne ? `<span class="p-alt">${esc(BB.t('surPlace'))}</span>` : '';
     if (item.variants) {
       const ps = item.variants.map((v) => v.price).filter((n) => n != null);
       const lo = Math.min(...ps), hi = Math.max(...ps);
-      return `<span class="price"><span class="p-main">${lo !== hi ? esc(BB.t('from')) + ' ' : ''}${esc(BB.fmtPriceL(lo))}</span></span>`;
+      return `<span class="price"><span class="p-main">${lo !== hi ? esc(BB.t('from')) + ' ' : ''}${esc(BB.fmtPriceL(lo))}</span>${surPlace}</span>`;
     }
     if (item.price == null) return `<span class="price"><span class="p-alt">${esc(item.surPlace ? BB.t('surPlace') : BB.t('priceOnSite'))}</span></span>`;
-    return `<span class="price"><span class="p-main">${esc(BB.fmtPriceL(item.price))}</span></span>`;
+    return `<span class="price"><span class="p-main">${esc(BB.fmtPriceL(item.price))}</span>${surPlace}</span>`;
   }
 
   function tagsHTML(item) {
@@ -253,7 +278,8 @@
     return b;
   }
 
-  const commandable = (item) => item.price != null || !!item.variants;
+  const commandable = (item) => BB.aEmporter(item);
+  const ouvrable = (item) => commandable(item) || dessine(item) || !!item.variants || item.price != null;
   function platCard(item) {
     const b = el('button', 'bcard reveal' + (commandable(item) ? '' : ' sur-place') + (item._epuise ? ' epuise' : ''));
     b.type = 'button';
@@ -266,8 +292,8 @@
     return b;
   }
   function itemRow(item) {
-    const addable = commandable(item);
-    const li = el('li', 'reveal');
+    const addable = ouvrable(item);
+    const li = el('li', 'reveal' + (commandable(item) ? '' : ' sur-place'));
     li.dataset.item = item.id;
     const b = el(addable ? 'button' : 'div', 'item' + (addable ? '' : ' plain') + (item._epuise ? ' epuise' : ''));
     if (addable) { b.type = 'button'; b.dataset.open = item.id; b.setAttribute('data-sfx', 'open'); }
@@ -276,7 +302,8 @@
     if (item.raw) mini.push(`<span>${icon('i-lait-cru')}${esc(BB.t('raw'))}</span>`);
     if (item.homemade) mini.push(`<span>${icon('i-dessert')}${esc(BB.t('homemade'))}</span>`);
     if (item.local) mini.push(`<span>${icon('i-pin')}${esc(BB.t('local'))}</span>`);
-    b.innerHTML = `<h4>${esc(BB.tr(item.name))}${epuiseHTML(item)}</h4>${priceHTML(item)}
+    if (item.surPlace && (item.price != null || item.variants)) mini.push(`<span>${icon('i-couverts')}${esc(BB.t('surPlace'))}</span>`);
+    b.innerHTML = `<h4>${esc(BB.tr(item.name))}${epuiseHTML(item)}</h4>${priceHTML(item, true)}
       ${item.desc ? `<p>${esc(BB.tr(item.desc))}</p>` : ''}${mini.length ? `<span class="mini">${mini.join('')}</span>` : ''}`;
     li.appendChild(b);
     return li;
@@ -377,7 +404,7 @@
   const nomFiltre = (k) => (k === 'enceinte' ? BB.t('fEnceinte') : BB.tr(BB.ALLERGEN_LABELS[k]));
   const icFiltre = (k) => 'al-' + k;
   function ecart(item) {
-    const al = BB.allergens(item);
+    const al = BB.allergens(item, !!item.sansGluten && filtres.has('gluten'));
     const touche = [...filtres].filter((k) => (k === 'enceinte' ? BB.grossesse(item).length > 0 : al.includes(k)));
     const inconnu = !touche.length && !!item.compoInconnue && [...filtres].some((k) => k !== 'enceinte');
     return { touche, inconnu };
@@ -475,22 +502,27 @@
   }
 
   /* ---------- la fiche d'un plat ---------- */
-  const sheet = { item: null, double: false, veggie: false, qty: 1, burger: null, variant: null };
+  // sansGluten : des galettes à la place du pain ; steakSeul : le menu enfant pris en steak haché, sans burger
+  const sheet = { item: null, double: false, veggie: false, sansGluten: false, steakSeul: false, qty: 1, burger: null, variant: null };
   const variante = () => (sheet.item && sheet.item.variants ? sheet.item.variants.find((v) => v.id === sheet.variant) || sheet.item.variants.find((v) => !v._epuise) || sheet.item.variants[0] : null);
   const ficheEpuisee = () => { const v = variante(); return !!(sheet.item && (sheet.item._epuise || (v && v._epuise))); };
 
   function unitPrice() {
     const it = sheet.item;
     if (it.variants) return variante().price;
-    if (it.cat === 'burgers') return sheet.double ? it.double : it.price;
+    if (it.cat === 'burgers') return prixBurger(it, sheet.double, sheet.veggie);
     return it.price;
   }
+  // le double : un second steak (it.double), ou une seconde galette quand le burger est en galette (+3 €)
+  const prixBurger = (it, double, galette) => (!double ? it.price : galette && it.id !== 'vegetario' ? Math.round((it.price + BB.DOUBLE.galette) * 100) / 100 : it.double);
   function optionLabel() {
     const it = sheet.item;
     if (it.cat !== 'burgers' && !it.burger) return '';
     const parts = [];
+    if (it.burger && sheet.steakSeul) return BB.t('petiotSteak');
     if (it.cat === 'burgers' && sheet.double) parts.push(BB.t('double'));
     if (it.veggie || it.burger) parts.push(sheet.veggie ? BB.t('galette') : BB.t('steak'));
+    if (it.sansGluten && sheet.sansGluten) parts.push(BB.t('sansGluten'));
     return parts.join(' · ');
   }
   function refreshSheet(redraw) {
@@ -499,7 +531,7 @@
     $('#p-name').textContent = (isBurger ? (sheet.double ? '' : BB.t('ti') + ' ') : '') + BB.tr(it.name);
     $('#p-tagline').textContent = it.tagline ? BB.tr(it.tagline) : '';
     $('#p-tagline').hidden = !it.tagline;
-    $('#p-desc').textContent = isBurger ? BB.burgerDesc(it, BB.lang, sheet.double) : BB.tr(it.desc || '');
+    $('#p-desc').textContent = isBurger ? BB.burgerDesc(it, BB.lang, sheet.double, sheet.sansGluten) : BB.tr(it.desc || '');
     const notes = [];
     if (isBurger || it.sides) notes.push(`<li class="frites">${icon('i-frites')}<span>${esc(BB.tr(BB.SIDES))}</span></li>`);
     // le tampon, à droite du nom : dessiné une fois par langue, montré pour tout ce qui vient avec des frites
@@ -520,30 +552,35 @@
     }
     if (it.raw) notes.push(`<li>${icon('i-lait-cru')}<span>${esc(BB.tr(BB.RAW[it.raw]))}</span></li>`);
     const v = variante();
-    const al = [...new Set([...BB.allergens(it), ...((v && v.allergens) || [])])];
-    if (al.length) notes.push(`<li>${icon('i-fromage')}<span>${esc(BB.t('allergens', { a: BB.liste(al.map((a) => BB.tr(BB.ALLERGEN_LABELS[a]))) }))}</span></li>`);
+    const sg = !!it.sansGluten && (sheet.sansGluten || sheet.steakSeul);
+    const al = [...new Set([...BB.allergens(it, sg), ...((v && v.allergens) || [])])];
+    if (al.length) notes.push(`<li>${icon('i-fromage')}<span>${esc(BB.t(it.allergenesFiche ? 'allergensFiche' : 'allergens', { a: BB.liste(al.map((a) => BB.tr(BB.ALLERGEN_LABELS[a]))) }))}</span></li>`);
+    if (sheet.sansGluten && !sheet.steakSeul) notes.push(`<li>${icon('i-feuille')}<span>${esc(BB.t('sansGlutenNote'))}</span></li>`);
     const gr = BB.grossesse(it);
     if (gr.length) notes.push(`<li class="enceinte">${icon('al-enceinte')}<span>${esc(BB.t('fGrossesse', { r: BB.liste(gr.map((k) => BB.tr(BB.GROSSESSE_LABELS[k]))) }))}</span></li>`);
     if (it.compoInconnue) notes.push(`<li>${icon('i-fromage')}<span>${esc(BB.t('fInconnuLong'))}</span></li>`);
-    if (it.alcool) notes.push(`<li class="alcool">${icon('i-biere')}<span>${esc(BB.t('alcool'))}</span></li>`);
+    if (it.alcool && !(v && v.alcool === false)) notes.push(`<li class="alcool">${icon('i-biere')}<span>${esc(BB.t('alcool'))}</span></li>`);
     $('#p-notes').innerHTML = notes.join('');
     $('#p-count').textContent = String(sheet.qty);
-    // un plat servi seulement sur place : pas de quantité ni d'ajout, une mention à la place
-    const ok = commandable(it);
+    // un plat (ou une boisson) servi seulement sur place : pas de quantité ni d'ajout, une mention à la place
+    const ok = BB.aEmporter(it, v);
     $('#p-qty').hidden = !ok;
     const fini = ok && ficheEpuisee();
     $('#p-add').hidden = !ok;
     $('#p-add').disabled = fini;
     $('#p-surplace').hidden = ok && !fini;
-    if (!ok) $('#p-surplace').textContent = BB.t('surPlaceLong');
+    if (!ok) $('#p-surplace').textContent = it.price != null || it.variants ? BB.t('emporterNon') : BB.t('surPlaceLong');
     if (fini) $('#p-surplace').textContent = BB.t('epuise');
     $('#p-price').textContent = BB.fmtPriceL(unitPrice() * sheet.qty);
     // options
     const opts = $('#p-options');
     opts.innerHTML = '';
-    if (isBurger) opts.appendChild(seg('format', [['ti', BB.t('ti') + ' ' + BB.tr(it.name) + '\n' + BB.fmtPriceL(it.price)], ['double', BB.tr(it.name) + ' ' + BB.t('double').toLowerCase() + '\n' + BB.fmtPriceL(it.double)]], sheet.double ? 'double' : 'ti', (v) => { sheet.double = v === 'double'; refreshSheet(true); }));
+    if (isBurger) opts.appendChild(seg('format', [['ti', BB.t('ti') + ' ' + BB.tr(it.name) + '\n' + BB.fmtPriceL(it.price)], ['double', BB.tr(it.name) + ' ' + BB.t('double').toLowerCase() + '\n' + BB.fmtPriceL(prixBurger(it, true, sheet.veggie))]], sheet.double ? 'double' : 'ti', (v) => { sheet.double = v === 'double'; refreshSheet(true); }));
     if (it.variants) opts.appendChild(choix(it));
-    if (it.veggie || it.burger) opts.appendChild(seg('patty', [['steak', BB.t('steakShort')], ['galette', BB.t('galetteShort')]], sheet.veggie ? 'galette' : 'steak', (v) => { sheet.veggie = v === 'galette'; refreshSheet(true); }, it.id === 'vegetario'));
+    // le menu enfant : le burger Lo Petiot, ou un steak haché tout seul
+    if (it.burger) opts.appendChild(seg('formule', [['burger', BB.t('petiotBurger')], ['steak', BB.t('petiotSteak')]], sheet.steakSeul ? 'steak' : 'burger', (v) => { sheet.steakSeul = v === 'steak'; refreshSheet(true); }));
+    if ((it.veggie || it.burger) && !sheet.steakSeul) opts.appendChild(seg('patty', [['steak', BB.t('steakShort')], ['galette', BB.t('galetteShort')]], sheet.veggie ? 'galette' : 'steak', (v) => { sheet.veggie = v === 'galette'; refreshSheet(true); }, it.id === 'vegetario'));
+    if (it.sansGluten && !sheet.steakSeul) opts.appendChild(seg('pain', [['pain', BB.t('painShort')], ['sansGluten', BB.t('sansGlutenShort')]], sheet.sansGluten ? 'sansGluten' : 'pain', (v) => { sheet.sansGluten = v === 'sansGluten'; refreshSheet(true); }));
     if (redraw) drawSheetVisual();
   }
   // le choix d'une bière, d'un vin, d'un soft : une liste de boutons radio (clavier et lecteurs d'écran natifs)
@@ -552,7 +589,7 @@
     const cur = variante();
     f.innerHTML = `<legend>${esc(BB.t('choix'))}</legend>` + it.variants.map((v) => `<label class="choix-opt">
         <input type="radio" name="variante" value="${esc(v.id)}"${v === cur ? ' checked' : ''}${v._epuise ? ' disabled' : ''}>
-        <span class="c-nom">${esc(BB.tr(v.name))}${v._epuise ? ` <em class="c-epuise">${esc(BB.t('epuiseCourt'))}</em>` : ''}</span>${v.desc ? `<span class="c-desc">${esc(BB.tr(v.desc)).replace(/(\d) %/g, '$1\u00a0%')}</span>` : ''}
+        <span class="c-nom">${esc(BB.tr(v.name))}${v._epuise ? ` <em class="c-epuise">${esc(BB.t('epuiseCourt'))}</em>` : ''}${v.surPlace && !it.surPlace ? ` <em class="c-surplace">${esc(BB.t('surPlaceVariante'))}</em>` : ''}</span>${v.desc ? `<span class="c-desc">${esc(BB.tr(v.desc)).replace(/(\d) %/g, '$1\u00a0%')}</span>` : ''}
         <span class="c-prix">${esc(BB.fmtPriceL(v.price))}</span></label>`).join('');
     f.addEventListener('change', (e) => {
       if (!e.target.matches('input[name="variante"]')) return;
@@ -560,7 +597,7 @@
       const v = variante();
       if (sheet.burger && sheet.burger.setVariant && v) sheet.burger.setVariant(v.teinte || v.id, BB.tr(v.name));
       BB.sfx && BB.sfx.play('tab', { i: it.variants.findIndex((x) => x.id === sheet.variant) });
-      $('#p-price').textContent = BB.fmtPriceL(unitPrice() * sheet.qty);
+      refreshSheet(false); // (une boisson du restaurant seulement : plus d'ajout au sac)
     });
     return f;
   }
@@ -588,7 +625,8 @@
     const garde = vis.querySelector('img.attente:not(.fin)');
     vis.innerHTML = '';
     const garder = () => { if (garde && garde.dataset.id === it.id) vis.appendChild(garde); };
-    const isBurger = it.cat === 'burgers' || it.burger;
+    const isBurger = (it.cat === 'burgers' || it.burger) && !sheet.steakSeul;
+    if (it.burger && sheet.steakSeul) { drawSteak(vis); return; } // le Petiot pris en steak haché : l'assiette du steak
     if (!moteurPret() && BB.VIGNETTES && BB.VIGNETTES[it.id]) {
       // le moteur 3D se charge : la vignette en attendant, le plat se compose dès qu'il est là
       vis.classList.remove('small');
@@ -616,7 +654,7 @@
       sonsJusqua = performance.now() + 12000;
       garder();
       attente(vis, it);
-      sheet.burger = mountBurger(vis, it, { size: 'hero', labels: true, interactive: true, autoplay: true, shadows: false, float: false, onEvent: evFiche }, { double: sheet.double, veggie: sheet.veggie || it.id === 'vegetario' });
+      sheet.burger = mountBurger(vis, it, { size: 'hero', labels: true, interactive: true, autoplay: true, shadows: false, float: false, onEvent: evFiche }, { double: sheet.double, veggie: sheet.veggie || it.id === 'vegetario', sansGluten: sheet.sansGluten });
     } else {
       const cat = BB.CATS.find((c) => c.id === it.cat);
       vis.innerHTML = `<div class="ph">${icon(cat ? cat.icon : 'i-burger')}</div>`;
@@ -624,15 +662,27 @@
     }
   }
 
+  function drawSteak(vis) {
+    const steak = byId.get('steak-hache');
+    vis.innerHTML = `<div class="ph">${icon('i-steak')}</div>`;
+    vis.classList.remove('small');
+    vis.classList.add('vis');
+    if (!moteurPret()) { chargerMoteur().then(() => { if (sheet.steakSeul && !$('#sheet-product').hidden) drawSheetVisual(); }); return; }
+    sheet.burger = mountPlat(vis, steak, { size: 'hero', labels: true, interactive: true, autoplay: true, float: false, onEvent: evFiche });
+  }
+
   function openSheet(id) {
     const it = byId.get(id);
-    if (!it || !(commandable(it) || dessine(it))) return;
+    if (!it || !ouvrable(it)) return;
     sheet.item = it;
-    sheet.variant = it.variants ? it.variants[0].id : null;
+    // une boisson : la première qui part à emporter (sinon la première de la liste)
+    sheet.variant = it.variants ? (it.variants.find((v) => !v.surPlace) || it.variants[0]).id : null;
     const pb = document.querySelector('#sheet-product .p-body');
     if (pb) pb.scrollTop = 0;
     sheet.double = false;
     sheet.veggie = it.id === 'vegetario';
+    sheet.sansGluten = false;
+    sheet.steakSeul = false;
     sheet.qty = 1;
     refreshSheet(false);
     BB.openSheet('#sheet-product', () => {
@@ -671,11 +721,14 @@
       const it = sheet.item;
       if (!it || ficheEpuisee()) return;
       const v = variante();
+      if (!BB.aEmporter(it, v)) return;
+      const steakSeul = !!it.burger && sheet.steakSeul;
+      const veggie = sheet.veggie && !steakSeul, sansGluten = !!it.sansGluten && sheet.sansGluten && !steakSeul;
       BB.shop.add({
-        id: it.id + (v ? ':' + v.id : '') + (sheet.double ? ':double' : '') + (sheet.veggie ? ':galette' : ''),
+        id: it.id + (v ? ':' + v.id : '') + (sheet.double ? ':double' : '') + (veggie ? ':galette' : '') + (sansGluten ? ':sans-gluten' : '') + (steakSeul ? ':steak' : ''),
         variant: v ? v.id : null,
         name: v ? BB.tr(v.name) : (it.cat === 'burgers' && !sheet.double ? BB.t('ti') + ' ' : '') + BB.tr(it.name),
-        nameObj: it.name, base: it.id, option: optionLabel(), double: sheet.double, veggie: sheet.veggie,
+        nameObj: it.name, base: it.id, option: optionLabel(), double: sheet.double, veggie, sansGluten, steakSeul,
         unit: unitPrice(), qty: sheet.qty,
       });
       BB.sfx.play('add');

@@ -34,9 +34,11 @@
     if (!it) return l.option || '';
     const v = varianteDe(it, l);
     if (v) return v.desc ? BB.tr(v.desc) : BB.tr(it.name);
+    if (l.steakSeul) return BB.t('petiotSteak');
     const p = [];
     if (it.cat === 'burgers' && l.double) p.push(BB.t('double'));
     if (it.veggie || it.burger) p.push(l.veggie ? BB.t('galette') : BB.t('steak'));
+    if (l.sansGluten) p.push(BB.t('sansGluten'));
     return p.join(' · ');
   }
 
@@ -46,30 +48,46 @@
     if (!it) return { qty: l.qty, nom: l.name, option: '', unit: l.unit };
     const v = varianteDe(it, l);
     if (v) return { qty: l.qty, nom: v.name.fr, option: '', unit: l.unit };
+    if (l.steakSeul) return { qty: l.qty, nom: it.name.fr, option: 'steak haché seul', unit: l.unit };
     const p = [];
     if (it.cat === 'burgers' && l.double) p.push('double');
     if (it.veggie || it.burger) p.push(l.veggie ? 'galette' : 'steak');
+    if (l.sansGluten) p.push('SANS GLUTEN (galettes à la place du pain)');
     return { qty: l.qty, nom: (it.cat === 'burgers' && !l.double ? 'Ti ' : '') + it.name.fr, option: p.join(' · '), unit: l.unit };
   }
-  // une ligne du sac épuisée depuis (le comptoir l'a marquée « épuisé aujourd'hui ») ?
+  // une ligne du sac qui ne peut plus partir : épuisée depuis (le comptoir l'a marquée « épuisé aujourd'hui »),
+  // ou passée « sur place seulement » depuis qu'elle est dans le sac (le sac est gardé d'une visite à l'autre)
   function epuisee(l) {
     const it = BB.menuItem && BB.menuItem(l.base);
     if (!it) return false;
     const v = varianteDe(it, l);
-    return !!(it._epuise || (v && v._epuise));
+    return !!(it._epuise || (v && v._epuise) || !BB.aEmporter(it, v));
   }
 
-  /* ---------- la pause des commandes en ligne (décidée au comptoir quand la cuisine déborde) ---------- */
+  /* ---------- la pause des commandes en ligne (décidée au comptoir quand la cuisine déborde) ----------
+     et la cuisine pleine : 4 commandes à emporter en cours (nouvelles ou en cuisine), la suivante passe par le téléphone */
   const pause = () => (BB.restoApi ? BB.restoApi.reglages.pause() : null);
+  const MAX_EN_COURS = BB.INFO.emporter.maxEnCours;
+  let enCours = 0;
+  const complet = () => enCours >= MAX_EN_COURS;
+  // MAQUETTE : compté dans ce navigateur ; PROD : GET /api/commandes/en-cours (le nombre seulement) et le serveur refuse au-delà
+  function compter() {
+    if (!BB.restoApi) return Promise.resolve(enCours);
+    return BB.restoApi.commandes.liste().then((l) => {
+      enCours = l.filter((c) => c.statut === 'nouvelle' || c.statut === 'cuisine').length;
+      majPause();
+      return enCours;
+    });
+  }
   const t0 = (p) => (p.jusqua ? BB.t('pauseJusqua', { t: BB.fmtTime(p.jusqua.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hour12: false })) }) : BB.t('pauseService'));
   function majPause() {
     const box = $('#co-pause'), btn = $('#co-pay');
     if (!box || !btn) return;
-    const p = pause();
-    box.hidden = !p;
-    btn.disabled = !!p;
-    if (!p) return;
-    box.innerHTML = `${esc(t0(p))} <a href="tel:${esc(BB.INFO.phone)}">${esc(BB.INFO.phoneLabel)}</a>`;
+    const p = pause(), plein = !p && complet();
+    box.hidden = !p && !plein;
+    btn.disabled = !!p || plein;
+    if (p) box.innerHTML = `${esc(t0(p))} <a href="tel:${esc(BB.INFO.phone)}">${esc(BB.INFO.phoneLabel)}</a>`;
+    else if (plein) box.innerHTML = `${esc(BB.t('cmdComplet', { n: enCours }))} <a href="tel:${esc(BB.INFO.phone)}">${esc(BB.INFO.phoneLabel)}</a>`;
   }
 
   /* ---------- l'état de la commande, en direct (il change au comptoir) ---------- */
@@ -109,7 +127,10 @@
     if (dot) dot.hidden = n === 0;
   }
 
-  /* ---------- créneaux de retrait : services d'aujourd'hui, sinon du prochain jour ouvert ---------- */
+  /* ---------- créneaux de retrait : services d'aujourd'hui, sinon du prochain jour ouvert ----------
+     Une commande est prête 30 minutes après (BB.INFO.emporter.attente) ; pas de service du soir le vendredi ni le samedi. */
+  const ATTENTE = BB.INFO.emporter.attente;
+  const soirFerme = (d) => BB.INFO.emporter.soirFerme.includes(d.getDay());
   function slots() {
     const now = BB.parisNow();
     const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -118,8 +139,9 @@
       const isToday = d.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate()).toDateString();
       const out = [];
       (BB.INFO.hours[d.getDay()] || []).forEach(([a, b], si) => {
-        let start = toMin(a) + 15;
-        if (isToday) start = Math.max(start, Math.ceil((nowMin + 20) / 15) * 15);
+        if (si === 1 && soirFerme(d)) return;
+        let start = toMin(a) + ATTENTE;
+        if (isToday) start = Math.max(start, Math.ceil((nowMin + ATTENTE) / 15) * 15);
         for (let m = start; m <= toMin(b) - 15; m += 15) out.push({ t: hhmm(m), service: si === 0 ? 'lunch' : 'dinner', date: d });
       });
       if (out.length) return { date: d, isToday, list: out };
@@ -143,14 +165,20 @@
     if (!S.list.length) return;
     const legend = box.closest('fieldset').querySelector('legend');
     legend.textContent = S.isToday ? BB.t('pickupDay', { d: BB.t('today') }) : BB.t('pickupDay', { d: dayLabel(S.date) });
-    if (!S.isToday) {
+    const fine = (txt) => {
       const p = document.createElement('p');
       p.className = 'fine';
       p.style.margin = '0 2px 6px';
       p.style.width = '100%';
-      p.textContent = BB.t('closedToday', { d: dayLabel(S.date) });
+      p.textContent = txt;
       box.appendChild(p);
-    }
+    };
+    // aujourd'hui sans retrait : fermé, ou un vendredi / samedi soir (le restaurant est ouvert, mais pas pour l'emporter)
+    const auj = BB.parisNow();
+    const ouvertAuj = (BB.INFO.hours[auj.getDay()] || []).length > 0;
+    if (!S.isToday) fine(ouvertAuj && soirFerme(auj) ? BB.t('cmdSoirFerme') : BB.t('closedToday', { d: dayLabel(S.date) }));
+    else if (soirFerme(S.date)) fine(BB.t('cmdSoirFerme'));
+    fine(BB.t('attente'));
     let lastSvc = null;
     S.list.forEach((s) => {
       if (s.service !== lastSvc) {
@@ -198,15 +226,18 @@
     $('#co-total').textContent = BB.fmtPriceL(total());
     const alc = $('#co-alcool');
     if (alc) alc.hidden = !avecAlcool();
-    if (n) renderSlots();
+    const supp = $('#co-supp');
+    if (supp) supp.textContent = BB.t('pasDeSupplement');
+    if (n) { renderSlots(); compter(); }
     majPause();
   }
 
-  const avecAlcool = () => cart.some((l) => { const it = BB.menuItem && BB.menuItem(l.base); return !!(it && it.alcool); });
+  // (une bière sans alcool ne compte pas)
+  const avecAlcool = () => cart.some((l) => { const it = BB.menuItem && BB.menuItem(l.base); const v = it && varianteDe(it, l); return !!(it && it.alcool && !(v && v.alcool === false)); });
   function add(line) {
     const found = cart.find((l) => l.id === line.id);
     if (found) found.qty = Math.min(20, found.qty + line.qty);
-    else cart.push({ id: line.id, base: line.base, variant: line.variant || null, name: line.name, double: !!line.double, veggie: !!line.veggie, unit: line.unit, qty: line.qty });
+    else cart.push({ id: line.id, base: line.base, variant: line.variant || null, name: line.name, double: !!line.double, veggie: !!line.veggie, sansGluten: !!line.sansGluten, steakSeul: !!line.steakSeul, unit: line.unit, qty: line.qty });
     save();
     renderCart();
     renderBadge(true);
@@ -227,6 +258,8 @@
     const finie = cart.find(epuisee);
     if (finie) bad = BB.t('plusDispo', { n: lineName(finie) });
     if (pause()) { bad = null; majPause(); BB.sfx.play('nope'); toast(t0(pause())); return; }
+    await compter(); // (la cuisine a pu se remplir pendant qu'on remplissait le sac)
+    if (complet()) { BB.sfx.play('nope'); toast(BB.t('cmdComplet', { n: enCours })); return; }
     if (bad) { BB.sfx.play('nope'); toast(bad); return; }
     const btn = $('#co-pay');
     btn.disabled = true;
@@ -324,7 +357,7 @@
       setInterval(() => { if (count()) renderSlots(); majPause(); }, 30000);
       if (BB.restoApi) {
         BB.restoApi.reglages.onChange(majPause);
-        BB.restoApi.commandes.onChange(() => majStatut(true));
+        BB.restoApi.commandes.onChange(() => { majStatut(true); if (count()) compter(); });
       }
     },
   };

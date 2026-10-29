@@ -1,6 +1,6 @@
 /* ==========================================================================
    Bougnat Burger — la carte de fidélité : la chaîne des Puys du nord au sud, de la Louchadière au puy de Dôme,
-   six puys à cadeau, et le petit bougnat (celui du film) qui marche de puy en puy au fil des points.
+   cinq puys à cadeau, et le petit bougnat (celui du film) qui marche de puy en puy au fil des points.
    · Un point par personne et par venue : au comptoir, François scanne le QR code du client et saisit
      le nombre de personnes (le comptoir, dépôt privé bougnat-comptoir) ; ici, des boutons « maquette » le simulent aussi.
    · Inscription : prénom, nom, téléphone. Les cartes passent par BB.fidApi (bb-fid-api.js) : gardées dans le
@@ -22,7 +22,8 @@
   };
 
   const F = () => BB.FIDELITE;
-  const MAX = () => F().pas * F().paliers.length;
+  const MAX = () => BB.fidMax();
+  const seuil = (k) => F().paliers[k].seuil; // les points du k-ième cadeau (1, 3, 6, 9, 12)
   const api = BB.fidApi;
   let carte = null; // { id, prenom, nom, tel, cree, points, remis, passages: [{ d, n }] } (bb-fid-api.js)
   // jusqu'où le bougnat a déjà marché sur ce téléphone : il repart de là à la prochaine ouverture
@@ -32,7 +33,8 @@
   /* ---------- la chaîne des Puys, du nord au sud : de la Louchadière au puy de Dôme ----------
      Treize puys dans leur ordre réel, chacun avec sa forme (cône de scories et son cratère, cône égueulé,
      dôme de lave en cloche, le puy de Dôme et son antenne) et son altitude ; relief exagéré (×3 environ),
-     comme sur les tables d'orientation. Les six puys à cadeau portent un palier (BB.FIDELITE.paliers).
+     comme sur les tables d'orientation. Les cinq puys à cadeau portent un palier (BB.FIDELITE.paliers),
+     espacés à peu près comme leurs points.
      La bande est plus large que l'écran : on la fait glisser, et elle suit le bougnat quand il marche. */
   const W = 1780, H = 212, SOL = 198, X0 = 40;
   // altitude (m) → hauteur dans le dessin ; au-dessus de 1 300 m on tasse un peu, pour que le Dôme tienne sous les noms
@@ -48,9 +50,9 @@
     { nom: 'Puy de Clierzou', alt: 1185, x: 996, w: 48, type: 'dome', k: 0.8, foret: 1 },
     { nom: 'Puy de Pariou', alt: 1209, x: 1116, w: 66, type: 'cone', top: 0.26, cratere: 0.14, foret: 0.2, palier: 3 },
     { nom: 'Puy des Goules', alt: 1146, x: 1246, w: 52, type: 'cone', top: 0.2, cratere: 0.08, foret: 0.7 },
-    { nom: 'Grand Sarcoui', alt: 1147, x: 1348, w: 42, type: 'dome', k: 0.45, foret: 0.3, palier: 4 },
+    { nom: 'Grand Sarcoui', alt: 1147, x: 1348, w: 42, type: 'dome', k: 0.45, foret: 0.3 },
     { nom: 'Petit Puy de Dôme', alt: 1288, x: 1498, w: 58, type: 'cone', top: 0.22, cratere: 0.1, foret: 0 },
-    { nom: 'Puy de Dôme', alt: 1465, x: 1648, w: 100, type: 'pdd', foret: 0.3, palier: 5, dxCadeau: -14 },
+    { nom: 'Puy de Dôme', alt: 1465, x: 1648, w: 100, type: 'pdd', foret: 0.3, palier: 4, dxCadeau: -14 },
   ];
   PUYS.forEach((p) => { p.h = haut(p.alt); });
   const CADEAUX = PUYS.filter((p) => p.palier != null).sort((a, b) => a.palier - b.palier);
@@ -81,11 +83,11 @@
   const sommet = (p) => ({ x: p.x, y: SOL - p.h });
   // la position du bougnat pour un nombre de points : d'un puy à cadeau au suivant, posé sur la crête
   function position(pts) {
-    const pas = F().pas;
     const p = Math.max(0, Math.min(MAX(), pts));
-    const k = Math.min(CADEAUX.length - 1, Math.floor(p / pas));
+    const k = Math.min(CADEAUX.length - 1, BB.fidAtteints(p));
     const xa = k === 0 ? X0 : CADEAUX[k - 1].x, xb = CADEAUX[k].x;
-    const x = p >= MAX() ? CADEAUX[CADEAUX.length - 1].x : xa + (xb - xa) * ((p - k * pas) / pas);
+    const pa = k === 0 ? 0 : seuil(k - 1), pb = seuil(k);
+    const x = p >= MAX() ? CADEAUX[CADEAUX.length - 1].x : xa + (xb - xa) * ((p - pa) / (pb - pa));
     return { x, y: relief(x) };
   }
   const crete = (xa, xb, pas = 2) => {
@@ -199,7 +201,7 @@
       const t = svgEl('text', { x: xc, y: yNom, 'text-anchor': 'middle', class: 'fid-nom' + (cadeau ? ' cadeau' : '') }, noms);
       t.textContent = p.nom;
       const t2 = svgEl('text', { x: xc, y: yNom + 8.6, 'text-anchor': 'middle', class: 'fid-alt' }, noms);
-      t2.textContent = altTxt(p.alt) + (cadeau ? ` · ${(p.palier + 1) * F().pas} pts` : '');
+      t2.textContent = altTxt(p.alt) + (cadeau ? ` · ${seuil(p.palier)} pt${seuil(p.palier) > 1 ? 's' : ''}` : '');
       if (!cadeau) return;
       // le cadeau, au sommet
       const c = svgEl('g', { class: 'fid-cadeau', transform: `translate(${xc} ${f1(s.y - 13)})` }, g);
@@ -305,7 +307,7 @@
     S.perso.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y + dy)})`);
     if (suivi) cadrer(p.x);
     S.fait.setAttribute('d', pts > 0 ? crete(X0, p.x, 1.5) : '');
-    const atteints = Math.floor(Math.min(pts, MAX()) / F().pas);
+    const atteints = BB.fidAtteints(pts);
     S.cadeaux.forEach((c, i) => {
       c.classList.toggle('gagne', i < atteints);
       c.classList.toggle('prochain', carte && i === atteints);
@@ -328,8 +330,7 @@
       B.marche = 1;
       B.phase += dt * Math.PI * 2 * 1.7;
       // un palier franchi : le cadeau saute, coup de tampon
-      const pas = F().pas;
-      const kA = Math.floor(avant / pas), kB = Math.floor(B.pts / pas);
+      const kA = BB.fidAtteints(avant), kB = BB.fidAtteints(B.pts);
       if (kB > kA && kB <= F().paliers.length) palier(kB - 1);
       placer(B.pts, -Math.abs(Math.sin(B.phase)) * 1.2);
       // le compteur suit le bougnat
@@ -371,13 +372,13 @@
     const e = $('#fid-etat');
     if (!e) return;
     if (!carte) { e.innerHTML = `<p class="fid-invite-txt">${esc(BB.t('fidInvite'))}</p>`; return; }
-    const pts = carte.points, pas = F().pas;
-    const k = Math.floor(Math.min(pts, MAX()) / pas);
+    const pts = carte.points;
+    const k = BB.fidAtteints(pts);
     const pal = F().paliers[k];
     const aRetirer = Math.min(k, F().paliers.length) - (carte.remis || 0);
     let suite;
     if (pts >= MAX()) suite = BB.t('fidDone');
-    else suite = BB.t('fidNext', { n: ptsTxt((k + 1) * pas - pts), c: minuscule(BB.tr(pal.cadeau)), p: pal.puy });
+    else suite = BB.t('fidNext', { n: ptsTxt(seuil(k) - pts), c: minuscule(BB.tr(pal.cadeau)), p: pal.puy });
     e.innerHTML = `<p class="fid-points"><b>${esc(BB.fmtNum(pts, 0))}</b><span>${esc(BB.t(pts === 1 || (pts === 0 && BB.lang === 'fr') ? 'fidMotPt1' : 'fidMotPts'))}</span></p>
       <p class="fid-suite">${esc(suite)}</p>
       ${aRetirer > 0 ? `<p class="fid-retirer"><svg aria-hidden="true"><use href="#i-cadeau"/></svg>${esc(BB.t(aRetirer > 1 ? 'fidRetirerN' : 'fidRetirer', { n: aRetirer }))}</p>` : ''}`;
@@ -408,15 +409,15 @@
   function rendrePaliers() {
     const ol = $('#fid-paliers');
     if (!ol) return;
-    const pts = carte ? carte.points : 0, pas = F().pas;
+    const pts = carte ? carte.points : 0;
     ol.innerHTML = F().paliers.map((p, i) => {
-      const seuil = (i + 1) * pas;
+      const seuil = p.seuil;
       const gagne = carte && pts >= seuil;
-      const prochain = carte && !gagne && pts >= i * pas;
+      const prochain = carte && !gagne && (i === 0 || pts >= F().paliers[i - 1].seuil);
       const etat = gagne && i < (carte.remis || 0) ? `<em class="ok">${esc(BB.t('fidRemis'))}</em>` : gagne ? `<em class="ok">${esc(BB.t('fidGagne'))}</em>` : prochain ? `<em>${esc(BB.t('fidReste', { n: ptsTxt(seuil - pts) }))}</em>` : '';
       return `<li class="${gagne ? 'gagne' : prochain ? 'prochain' : ''}">
         <span class="fid-pal-ic"><svg aria-hidden="true"><use href="#i-cadeau"/></svg></span>
-        <span class="fid-pal-txt"><small>${esc(BB.t('fidPalier', { n: seuil, p: p.puy }))}</small><b>${esc(BB.tr(p.cadeau))}</b>${etat}</span>
+        <span class="fid-pal-txt"><small>${esc(BB.t('fidPalier', { n: ptsTxt(seuil), p: p.puy }))}</small><b>${esc(BB.tr(p.cadeau))}</b>${etat}</span>
       </li>`;
     }).join('');
   }

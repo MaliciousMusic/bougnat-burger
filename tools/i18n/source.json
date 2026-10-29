@@ -37,7 +37,7 @@
    "en": "since 2012"
   },
   "home.lede": {
-   "fr": "Saint-Nectaire, Cantal et Bleu d'Auvergne AOP, steak façon bouchère VBF, pain artisanal et frites maison. Au 10 boulevard Léon-Malfreyt, à Clermont-Ferrand.",
+   "fr": "Saint-Nectaire, Cantal et Bleu d'Auvergne AOP, steak haché bouchère, pain artisanal et frites maison. Au 10 boulevard Léon-Malfreyt, à Clermont-Ferrand.",
    "en": "Saint-Nectaire, Cantal and Bleu d'Auvergne PDO cheeses, butcher-style French beef, artisan buns and homemade fries. At 10 boulevard Léon-Malfreyt, Clermont-Ferrand."
   },
   "quick.book": {
@@ -109,8 +109,8 @@
    "en": "French beef"
   },
   "terroir.beef.t": {
-   "fr": "Steak haché façon bouchère VBF, bavette de charolais bio.",
-   "en": "Butcher-style VBF patties, organic Charolais flank steak."
+   "fr": "Steak haché bouchère et bavette, viande bovine origine France.",
+   "en": "Butcher-style beef patties and flank steak, French beef."
   },
   "terroir.fries": {
    "fr": "Frites maison",
@@ -177,7 +177,7 @@
    "en": "The menu"
   },
   "carte.lede": {
-   "fr": "Chaque burger est servi avec frites maison et salade. Steak façon bouchère ou galette de pommes de terre, au choix.",
+   "fr": "Chaque burger est servi avec frites maison et salade. Steak haché bouchère ou galette de pommes de terre, au choix.",
    "en": "Every burger comes with homemade fries and salad. Butcher-style beef patty or potato rösti, your choice."
   },
   "filtres.title": {
@@ -301,8 +301,8 @@
    "en": "Heading for the Puy de Dôme"
   },
   "fid.lede": {
-   "fr": "Un point par personne, à chaque venue. Tous les 15 points, un cadeau vous attend au sommet d'un puy.",
-   "en": "One point per person, every visit. Every 15 points, a gift waits for you at the top of a volcano."
+   "fr": "Un point par personne, à chaque venue. Un café dès le premier point, puis un demi, une pinte, le mug et le t-shirt du Bougnat, chacun au sommet d'un puy.",
+   "en": "One point per person, every visit. A coffee from your very first point, then a half pint, a pint, the Bougnat mug and T-shirt, each at the top of a volcano."
   },
   "fid.step1": {
    "fr": "Créez votre carte",
@@ -361,8 +361,8 @@
    "en": "Show this code at the counter: we scan it and add one point per person at the table."
   },
   "fid.gifts": {
-   "fr": "Six puys, six cadeaux",
-   "en": "Six volcanoes, six gifts"
+   "fr": "Cinq puys, cinq cadeaux",
+   "en": "Five volcanoes, five gifts"
   },
   "fid.gifts.fine": {
    "fr": "Les cadeaux sont à retirer au comptoir, sur présentation de la carte. La liste peut évoluer.",
@@ -459,8 +459,8 @@
    "attr": "aria-label"
   },
   "fid.alt": {
-   "fr": "La chaîne des Puys en six sommets, un cadeau sur chacun ; le petit bougnat avance d'un sommet à l'autre au fil des points.",
-   "en": "The Chaîne des Puys in six summits, a gift on each; the little bougnat walks from one summit to the next as the points add up.",
+   "fr": "La chaîne des Puys, un cadeau sur cinq de ses sommets ; le petit bougnat avance d'un sommet à l'autre au fil des points.",
+   "en": "The Chaîne des Puys, a gift on five of its summits; the little bougnat walks from one summit to the next as the points add up.",
    "attr": "aria-label"
   },
   "close": {
@@ -483,7 +483,7 @@
    "en": "Bougnat Burger · The Auvergne burger in Clermont-Ferrand since 2012"
   },
   "meta.desc": {
-   "fr": "Bougnat Burger, 10 bd Léon-Malfreyt à Clermont-Ferrand : burgers au Saint-Nectaire, Cantal et Bleu d'Auvergne AOP, steak façon bouchère VBF, frites maison. Du mercredi au samedi, midi et soir. Réservation, à emporter, livraison.",
+   "fr": "Bougnat Burger, 10 bd Léon-Malfreyt à Clermont-Ferrand : burgers au Saint-Nectaire, Cantal et Bleu d'Auvergne AOP, steak haché bouchère, frites maison. Du mercredi au samedi, midi et soir. Réservation, à emporter, livraison.",
    "en": "Bougnat Burger, 10 bd Léon-Malfreyt in Clermont-Ferrand: burgers with Saint-Nectaire, Cantal and Bleu d'Auvergne PDO cheeses, butcher-style French beef, homemade fries. Wednesday to Saturday, lunch and dinner. Book a table, take away, delivery."
   },
   "tab.us": {
@@ -596,8 +596,8 @@
    "en": "Sunday, Monday, Tuesday"
   },
   "burgersNote": {
-   "fr": "Chaque burger existe en « Ti' » (un steak) ou en double. Steak façon bouchère VBF ou galette de pommes de terre.",
-   "en": "Every burger comes as a “Ti'” (one patty) or a double. Butcher-style French beef or potato rösti."
+   "fr": "Chaque burger existe en « Ti' » (un steak) ou en double : +5 € le second steak, +3 € la seconde galette. Le steak s'échange contre une galette de pommes de terre ; sans gluten, des galettes remplacent le pain.",
+   "en": "Every burger comes as a “Ti'” (one patty) or a double: +€5 for a second patty, +€3 for a second rösti. Swap the beef for a potato rösti; gluten-free, röstis replace the bun."
   },
   "from": {
    "fr": "dès",
@@ -624,20 +624,76 @@
    "en": "Double · two patties"
   },
   "steak": {
-   "fr": "Steak VBF",
-   "en": "French beef patty"
+   "fr": "Steak haché",
+   "en": "Beef patty"
   },
   "galette": {
    "fr": "Galette de pommes de terre",
    "en": "Potato rösti"
   },
   "steakShort": {
-   "fr": "Steak VBF",
+   "fr": "Steak haché",
    "en": "Beef patty"
   },
   "galetteShort": {
    "fr": "Galette végé",
    "en": "Veggie rösti"
+  },
+  "photoAVenir": {
+   "fr": "photo à venir",
+   "en": "photo coming soon"
+  },
+  "painShort": {
+   "fr": "Pain artisanal",
+   "en": "Artisan bun"
+  },
+  "sansGlutenShort": {
+   "fr": "Sans gluten",
+   "en": "Gluten-free"
+  },
+  "sansGluten": {
+   "fr": "sans gluten (galettes à la place du pain)",
+   "en": "gluten-free (röstis instead of the bun)"
+  },
+  "sansGlutenNote": {
+   "fr": "Sans gluten : le burger se sert entre deux galettes de pommes de terre. Notre cuisine travaille aussi le pain : des traces restent possibles.",
+   "en": "Gluten-free: the burger comes between two potato röstis. Our kitchen also handles bread, so traces remain possible."
+  },
+  "petiotBurger": {
+   "fr": "Lo Petiot",
+   "en": "Lo Petiot"
+  },
+  "petiotSteak": {
+   "fr": "Steak haché",
+   "en": "Beef patty"
+  },
+  "emporterNon": {
+   "fr": "Au restaurant seulement, pas à emporter.",
+   "en": "In the restaurant only, not to take away."
+  },
+  "surPlaceVariante": {
+   "fr": "sur place",
+   "en": "eat in"
+  },
+  "pasDeSupplement": {
+   "fr": "À emporter, les plats partent tels quels, sans supplément ni modification : pour un ingrédient en plus, venez au restaurant.",
+   "en": "Takeaway dishes come as they are, without extras or changes: for an extra ingredient, come to the restaurant."
+  },
+  "attente": {
+   "fr": "Prête en 30 minutes environ.",
+   "en": "Ready in about 30 minutes."
+  },
+  "cmdComplet": {
+   "fr": "La cuisine a déjà {n} commandes à emporter en cours : appelez-nous pour la vôtre.",
+   "en": "The kitchen already has {n} takeaway orders on the go: please call us for yours."
+  },
+  "cmdSoirFerme": {
+   "fr": "Pas de commande à emporter le vendredi et le samedi soir : on vous attend au restaurant.",
+   "en": "No takeaway orders on Friday and Saturday evenings: we look forward to seeing you in the restaurant."
+  },
+  "appeler": {
+   "fr": "Appeler le restaurant",
+   "en": "Call the restaurant"
   },
   "priceOnSite": {
    "fr": "prix sur place",
@@ -714,6 +770,10 @@
   "raw": {
    "fr": "lait cru",
    "en": "raw milk"
+  },
+  "allergensFiche": {
+   "fr": "Allergènes, d'après la fiche du restaurant : {a}. Des traces d'autres allergènes restent possibles.",
+   "en": "Allergens, from the restaurant's allergen sheet: {a}. Traces of other allergens remain possible."
   },
   "allergens": {
    "fr": "Allergènes d'après la composition (liste complète à confirmer au restaurant) : {a}.",
@@ -900,8 +960,8 @@
    "en": "Card no. {id}"
   },
   "fidPalier": {
-   "fr": "{n} points · {p}",
-   "en": "{n} points · {p}"
+   "fr": "{n} · {p}",
+   "en": "{n} · {p}"
   },
   "fidGagne": {
    "fr": "Débloqué : à retirer au comptoir",
@@ -1089,8 +1149,8 @@
    ]
   },
   {
-   "fr": "Viandes",
-   "en": "Meat",
+   "fr": "Grillades",
+   "en": "Grills",
    "ou": [
     "BB.CATS.1.name"
    ]
@@ -1117,17 +1177,24 @@
    ]
   },
   {
+   "fr": "Suppléments",
+   "en": "Extras",
+   "ou": [
+    "BB.CATS.5.name"
+   ]
+  },
+  {
    "fr": "Desserts",
    "en": "Desserts",
    "ou": [
-    "BB.CATS.5.name"
+    "BB.CATS.6.name"
    ]
   },
   {
    "fr": "Boissons",
    "en": "Drinks",
    "ou": [
-    "BB.CATS.6.name"
+    "BB.CATS.7.name"
    ]
   },
   {
@@ -1138,8 +1205,8 @@
    ]
   },
   {
-   "fr": "Les trois AOP d'un coup. « Méfie-toi » : il est copieux.",
-   "en": "All three PDO cheeses at once. \"Watch out\": it's a big one.",
+   "fr": "Bleu et Saint-Nectaire d'un coup. « Méfie-toi » : il est copieux.",
+   "en": "Bleu and Saint-Nectaire at once. \"Watch out\": it's a big one.",
    "ou": [
     "BB.BURGER_LIST.0.tagline"
    ]
@@ -1152,8 +1219,8 @@
    ]
   },
   {
-   "fr": "Le classique de la maison : Saint-Nectaire et jambon sec.",
-   "en": "The house classic: Saint-Nectaire and dry-cured ham.",
+   "fr": "Le classique de la maison : Saint-Nectaire et lard grillé.",
+   "en": "The house classic: Saint-Nectaire and grilled bacon.",
    "ou": [
     "BB.BURGER_LIST.1.tagline"
    ]
@@ -1229,99 +1296,100 @@
    ]
   },
   {
-   "fr": "Bavette d'aloyau",
-   "en": "Flank steak",
+   "fr": "Steak haché bouchère",
+   "en": "Butcher-style beef patty",
    "ou": [
-    "BB.MENU_OTHER.0.name"
+    "BB.MENU_OTHER.0.name",
+    "BB.MENU_OTHER.13.name"
    ]
   },
   {
-   "fr": "Bavette de bœuf charolais bio, 300 g. Origine France.",
-   "en": "Organic Charolais beef flank steak, 300 g. French origin.",
+   "fr": "Steak haché bouchère de 180 g, viande bovine origine France.",
+   "en": "180 g butcher-style beef patty, French beef.",
    "ou": [
     "BB.MENU_OTHER.0.desc"
    ]
   },
   {
-   "fr": "Steak haché façon bouchère",
-   "en": "Butcher-style beef patty",
+   "fr": "Bavette",
+   "en": "Flank steak",
    "ou": [
     "BB.MENU_OTHER.1.name"
    ]
   },
   {
-   "fr": "Steak haché façon bouchère VBF. Viande bovine, origine France.",
-   "en": "Butcher-style patty, French beef (VBF).",
+   "fr": "Bavette de bœuf, viande bovine origine France.",
+   "en": "Beef flank steak, French beef.",
    "ou": [
     "BB.MENU_OTHER.1.desc"
-   ]
-  },
-  {
-   "fr": "Allier",
-   "en": "Allier",
-   "ou": [
-    "BB.MENU_OTHER.2.name"
-   ]
-  },
-  {
-   "fr": "Salade et mesclun maison, saumon fumé en Auvergne, Bleu d'Auvergne AOP, Cantal jeune AOP, tomates cerises.",
-   "en": "House salad and mesclun, salmon smoked in Auvergne, Bleu d'Auvergne PDO, young Cantal PDO, cherry tomatoes.",
-   "ou": [
-    "BB.MENU_OTHER.2.desc"
-   ]
-  },
-  {
-   "fr": "Chèvre chaud",
-   "en": "Warm goat's cheese",
-   "ou": [
-    "BB.MENU_OTHER.3.name"
-   ]
-  },
-  {
-   "fr": "Salade et mesclun maison, toasts chauds de chèvre moulé à la louche, miel, jambon d'Auvergne IGP, pignons de pin, herbes de Provence, tomates cerises.",
-   "en": "House salad and mesclun, warm toasts of ladle-moulded goat's cheese, honey, Auvergne PGI ham, pine nuts, herbes de Provence, cherry tomatoes.",
-   "ou": [
-    "BB.MENU_OTHER.3.desc"
-   ]
-  },
-  {
-   "fr": "Vercingétorix vs César",
-   "en": "Vercingetorix vs Caesar",
-   "ou": [
-    "BB.MENU_OTHER.4.name"
-   ]
-  },
-  {
-   "fr": "Salade et mesclun maison, Cantal jeune AOP, blanc de poulet, poivrons, croûtons à l'huile d'olive, tomates cerises.",
-   "en": "House salad and mesclun, young Cantal PDO, chicken breast, peppers, olive-oil croutons, cherry tomatoes.",
-   "ou": [
-    "BB.MENU_OTHER.4.desc"
-   ]
-  },
-  {
-   "fr": "Auvergnate",
-   "en": "Auvergnate",
-   "ou": [
-    "BB.MENU_OTHER.5.name"
-   ]
-  },
-  {
-   "fr": "Salade et mesclun maison, jambon d'Auvergne IGP, Bleu d'Auvergne AOP, Cantal jeune AOP, noix, tomates cerises.",
-   "en": "House salad and mesclun, Auvergne PGI ham, Bleu d'Auvergne PDO, young Cantal PDO, walnuts, cherry tomatoes.",
-   "ou": [
-    "BB.MENU_OTHER.5.desc"
    ]
   },
   {
    "fr": "Sancy",
    "en": "Sancy",
    "ou": [
+    "BB.MENU_OTHER.2.name"
+   ]
+  },
+  {
+   "fr": "Salade mélangée, toasts chauds de Saint-Nectaire fermier AOP et de Bleu d'Auvergne AOP, Cantal jeune AOP, jambon sec, tomates cerises.",
+   "en": "Mixed salad, warm toasts of farmhouse Saint-Nectaire PDO and Bleu d'Auvergne PDO, young Cantal PDO, dry-cured ham, cherry tomatoes.",
+   "ou": [
+    "BB.MENU_OTHER.2.desc"
+   ]
+  },
+  {
+   "fr": "L'Auvergnate",
+   "en": "L'Auvergnate",
+   "ou": [
+    "BB.MENU_OTHER.3.name"
+   ]
+  },
+  {
+   "fr": "Salade mélangée, jambon sec, Bleu d'Auvergne AOP, Cantal jeune AOP, noix, tomates cerises.",
+   "en": "Mixed salad, dry-cured ham, Bleu d'Auvergne PDO, young Cantal PDO, walnuts, cherry tomatoes.",
+   "ou": [
+    "BB.MENU_OTHER.3.desc"
+   ]
+  },
+  {
+   "fr": "Chèvre chaud",
+   "en": "Warm goat's cheese",
+   "ou": [
+    "BB.MENU_OTHER.4.name"
+   ]
+  },
+  {
+   "fr": "Salade mélangée, toasts de chèvre chaud, miel, jambon sec, pignons de pin, fines herbes, tomates cerises.",
+   "en": "Mixed salad, warm goat's cheese toasts, honey, dry-cured ham, pine nuts, fine herbs, cherry tomatoes.",
+   "ou": [
+    "BB.MENU_OTHER.4.desc"
+   ]
+  },
+  {
+   "fr": "Vercingétorix vs César",
+   "en": "Vercingetorix vs Caesar",
+   "ou": [
+    "BB.MENU_OTHER.5.name"
+   ]
+  },
+  {
+   "fr": "Salade mélangée, Cantal jeune AOP, poulet mariné maison, poivron au paprika mariné maison, croûtons maison, tomates cerises.",
+   "en": "Mixed salad, young Cantal PDO, homemade marinated chicken, homemade paprika-marinated peppers, homemade croutons, cherry tomatoes.",
+   "ou": [
+    "BB.MENU_OTHER.5.desc"
+   ]
+  },
+  {
+   "fr": "L'Allier",
+   "en": "L'Allier",
+   "ou": [
     "BB.MENU_OTHER.6.name"
    ]
   },
   {
-   "fr": "Salade et mesclun maison, toasts chauds de Saint-Nectaire fermier AOP et de Bleu d'Auvergne AOP, Cantal jeune AOP, jambon d'Auvergne IGP, tomates cerises.",
-   "en": "House salad and mesclun, warm toasts of farmhouse Saint-Nectaire PDO and Bleu d'Auvergne PDO, young Cantal PDO, Auvergne PGI ham, cherry tomatoes.",
+   "fr": "Salade mélangée, saumon fumé en Auvergne, Bleu d'Auvergne AOP, Cantal jeune AOP, tomates cerises.",
+   "en": "Mixed salad, salmon smoked in Auvergne, Bleu d'Auvergne PDO, young Cantal PDO, cherry tomatoes.",
    "ou": [
     "BB.MENU_OTHER.6.desc"
    ]
@@ -1334,607 +1402,1161 @@
    ]
   },
   {
-   "fr": "Galette de blé, saumon fumé en Auvergne, tomates, salade et mesclun maison, sauce à l'aneth.",
-   "en": "Wheat tortilla, salmon smoked in Auvergne, tomatoes, house salad and mesclun, dill sauce.",
+   "fr": "Galette de blé, saumon fumé en Auvergne, tomate, salade mélangée, sauce à l'aneth maison.",
+   "en": "Wheat tortilla, salmon smoked in Auvergne, tomato, mixed salad, homemade dill sauce.",
    "ou": [
     "BB.MENU_OTHER.7.desc"
-   ]
-  },
-  {
-   "fr": "Wrap chèvre",
-   "en": "Goat's cheese wrap",
-   "ou": [
-    "BB.MENU_OTHER.8.name"
-   ]
-  },
-  {
-   "fr": "Galette de blé, chèvre moulé à la louche, miel, jambon sec, tomates, salade et mesclun maison, sauce crème ciboulette.",
-   "en": "Wheat tortilla, ladle-moulded goat's cheese, honey, dry-cured ham, tomatoes, house salad and mesclun, sour cream and chive sauce.",
-   "ou": [
-    "BB.MENU_OTHER.8.desc"
    ]
   },
   {
    "fr": "Wrap poulet",
    "en": "Chicken wrap",
    "ou": [
+    "BB.MENU_OTHER.8.name"
+   ]
+  },
+  {
+   "fr": "Galette de blé, poulet mariné maison, tomate, poivron au paprika mariné maison, salade mélangée, sauce crème curry maison.",
+   "en": "Wheat tortilla, homemade marinated chicken, tomato, homemade paprika-marinated peppers, mixed salad, homemade creamy curry sauce.",
+   "ou": [
+    "BB.MENU_OTHER.8.desc"
+   ]
+  },
+  {
+   "fr": "Wrap chèvre",
+   "en": "Goat's cheese wrap",
+   "ou": [
     "BB.MENU_OTHER.9.name"
    ]
   },
   {
-   "fr": "Galette de blé, blanc de poulet, tomates, poivrons, salade et mesclun maison, sauce crème curry.",
-   "en": "Wheat tortilla, chicken breast, tomatoes, peppers, house salad and mesclun, creamy curry sauce.",
+   "fr": "Galette de blé, fromage de chèvre, miel, jambon sec, tomate, salade mélangée, sauce crème ciboulette maison.",
+   "en": "Wheat tortilla, goat's cheese, honey, dry-cured ham, tomato, mixed salad, homemade sour cream and chive sauce.",
    "ou": [
     "BB.MENU_OTHER.9.desc"
    ]
   },
   {
-   "fr": "Le Petiot",
-   "en": "Le Petiot",
+   "fr": "Lo Petiot",
+   "en": "Lo Petiot",
    "ou": [
     "BB.MENU_OTHER.10.name"
    ]
   },
   {
-   "fr": "Pain burger artisanal, steak haché VBF ou galette de pommes de terre, Cantal jeune AOP, tomates, salade et mesclun, sauce au Saint-Nectaire fermier. Avec un sirop et une boule de glace.",
-   "en": "Artisan bun, French beef patty or potato rösti, young Cantal PDO, tomatoes, salad and mesclun, farmhouse Saint-Nectaire sauce. With a cordial and one scoop of ice cream.",
+   "fr": "Pain burger artisanal, steak haché bouchère, salade mélangée, tomate, Cantal jeune AOP, sauce au Saint-Nectaire fermier AOP maison. Ou un steak haché bouchère. Avec la glace du menu enfant et un sirop. Réservé aux moins de 12 ans.",
+   "en": "Artisan bun, butcher-style beef patty, mixed salad, tomato, young Cantal PDO, homemade farmhouse Saint-Nectaire PDO sauce. Or a plain beef patty. With the kids' ice cream and a cordial. Under 12s only.",
    "ou": [
     "BB.MENU_OTHER.10.desc"
+   ]
+  },
+  {
+   "fr": "Ingrédient",
+   "en": "Extra ingredient",
+   "ou": [
+    "BB.MENU_OTHER.11.name"
+   ]
+  },
+  {
+   "fr": "Assiette de frites maison",
+   "en": "Plate of homemade fries",
+   "ou": [
+    "BB.MENU_OTHER.12.name"
+   ]
+  },
+  {
+   "fr": "Sauce",
+   "en": "Sauce",
+   "ou": [
+    "BB.MENU_OTHER.14.name"
+   ]
+  },
+  {
+   "fr": "Au Saint-Nectaire fermier AOP ou au Bleu d'Auvergne AOP.",
+   "en": "Farmhouse Saint-Nectaire PDO or Bleu d'Auvergne PDO.",
+   "ou": [
+    "BB.MENU_OTHER.14.desc"
+   ]
+  },
+  {
+   "fr": "Petite",
+   "en": "Small",
+   "ou": [
+    "BB.MENU_OTHER.14.variants.0.name"
+   ]
+  },
+  {
+   "fr": "Grande",
+   "en": "Large",
+   "ou": [
+    "BB.MENU_OTHER.14.variants.1.name"
    ]
   },
   {
    "fr": "Tarte au citron meringuée",
    "en": "Lemon meringue tart",
    "ou": [
-    "BB.MENU_OTHER.11.name"
+    "BB.MENU_OTHER.15.name"
    ]
   },
   {
    "fr": "Pâte sucrée, crème au citron et meringue.",
    "en": "Sweet shortcrust pastry, lemon cream and meringue.",
    "ou": [
-    "BB.MENU_OTHER.11.desc"
+    "BB.MENU_OTHER.15.desc"
    ]
   },
   {
    "fr": "Framboisier",
    "en": "Raspberry cake",
    "ou": [
-    "BB.MENU_OTHER.12.name"
+    "BB.MENU_OTHER.16.name"
    ]
   },
   {
    "fr": "Génoise nature, mousse bavaroise, framboises, amandes hachées torréfiées.",
    "en": "Plain sponge, Bavarian cream, raspberries, toasted chopped almonds.",
    "ou": [
-    "BB.MENU_OTHER.12.desc"
+    "BB.MENU_OTHER.16.desc"
    ]
   },
   {
    "fr": "Forêt noire",
    "en": "Black Forest cake",
    "ou": [
-    "BB.MENU_OTHER.13.name"
+    "BB.MENU_OTHER.17.name"
    ]
   },
   {
    "fr": "Génoise au chocolat, chantilly maison, copeaux de chocolat au lait. Sans cerises, sans alcool.",
    "en": "Chocolate sponge, homemade whipped cream, milk chocolate shavings. No cherries, no alcohol.",
    "ou": [
-    "BB.MENU_OTHER.13.desc"
+    "BB.MENU_OTHER.17.desc"
    ]
   },
   {
    "fr": "Moelleux au chocolat",
    "en": "Chocolate molten cake",
    "ou": [
-    "BB.MENU_OTHER.14.name"
+    "BB.MENU_OTHER.18.name"
    ]
   },
   {
    "fr": "Gâteau au chocolat au cœur fondant, servi tiède.",
    "en": "Chocolate cake with a molten centre, served warm.",
    "ou": [
-    "BB.MENU_OTHER.14.desc"
+    "BB.MENU_OTHER.18.desc"
    ]
   },
   {
    "fr": "Nougat glacé",
    "en": "Iced nougat",
    "ou": [
-    "BB.MENU_OTHER.15.name"
+    "BB.MENU_OTHER.19.name"
    ]
   },
   {
    "fr": "Crème fraîche, abricots, raisins secs, noisettes, pistaches et amandes.",
    "en": "Fresh cream, apricots, raisins, hazelnuts, pistachios and almonds.",
    "ou": [
-    "BB.MENU_OTHER.15.desc"
+    "BB.MENU_OTHER.19.desc"
    ]
   },
   {
    "fr": "Tiramisu framboise",
    "en": "Raspberry tiramisu",
    "ou": [
-    "BB.MENU_OTHER.16.name"
+    "BB.MENU_OTHER.20.name"
    ]
   },
   {
    "fr": "Tiramisu café",
    "en": "Coffee tiramisu",
    "ou": [
-    "BB.MENU_OTHER.17.name"
+    "BB.MENU_OTHER.21.name"
    ]
   },
   {
    "fr": "Mousse au chocolat",
    "en": "Chocolate mousse",
    "ou": [
-    "BB.MENU_OTHER.18.name"
+    "BB.MENU_OTHER.22.name"
    ]
   },
   {
    "fr": "Citron, coco ou orange givrés",
    "en": "Frosted lemon, coconut or orange",
    "ou": [
-    "BB.MENU_OTHER.19.name"
+    "BB.MENU_OTHER.23.name"
    ]
   },
   {
    "fr": "Glaces et sorbets",
    "en": "Ice creams and sorbets",
    "ou": [
-    "BB.MENU_OTHER.20.name"
+    "BB.MENU_OTHER.24.name"
    ]
   },
   {
    "fr": "Plateau gourmand",
    "en": "Dessert platter",
    "ou": [
-    "BB.MENU_OTHER.21.name"
+    "BB.MENU_OTHER.25.name"
    ]
   },
   {
    "fr": "Softs",
    "en": "Soft drinks",
    "ou": [
-    "BB.MENU_OTHER.22.name"
+    "BB.MENU_OTHER.26.name"
    ]
   },
   {
-   "fr": "Sodas, thé glacé, jus Pago, eau minérale.",
-   "en": "Sodas, iced tea, Pago juice, mineral water.",
+   "fr": "Sodas, thé glacé, sirops et limonade. À emporter : les canettes.",
+   "en": "Sodas, iced tea, cordials and lemonade. To take away: the cans.",
    "ou": [
-    "BB.MENU_OTHER.22.desc"
+    "BB.MENU_OTHER.26.desc"
    ]
   },
   {
    "fr": "Coca-Cola",
    "en": "Coca-Cola",
    "ou": [
-    "BB.MENU_OTHER.22.variants.0.name"
+    "BB.MENU_OTHER.26.variants.0.name"
    ]
   },
   {
-   "fr": "33 cl",
-   "en": "33 cl",
+   "fr": "Canette 33 cl",
+   "en": "33 cl can",
    "ou": [
-    "BB.MENU_OTHER.22.variants.0.desc",
-    "BB.MENU_OTHER.22.variants.1.desc",
-    "BB.MENU_OTHER.22.variants.2.desc"
+    "BB.MENU_OTHER.26.variants.0.desc",
+    "BB.MENU_OTHER.26.variants.1.desc",
+    "BB.MENU_OTHER.26.variants.2.desc"
    ]
   },
   {
-   "fr": "Coca-Cola Zero",
+   "fr": "Coca-Cola Cherry",
+   "en": "Coca-Cola Cherry",
+   "ou": [
+    "BB.MENU_OTHER.26.variants.1.name"
+   ]
+  },
+  {
+   "fr": "Coca-Cola Zéro",
    "en": "Coca-Cola Zero",
    "ou": [
-    "BB.MENU_OTHER.22.variants.1.name"
+    "BB.MENU_OTHER.26.variants.2.name"
    ]
   },
   {
-   "fr": "Fuze Tea pêche intense",
-   "en": "Fuze Tea intense peach",
+   "fr": "Sprite",
+   "en": "Sprite",
    "ou": [
-    "BB.MENU_OTHER.22.variants.2.name"
-   ]
-  },
-  {
-   "fr": "Orangina",
-   "en": "Orangina",
-   "ou": [
-    "BB.MENU_OTHER.22.variants.3.name"
+    "BB.MENU_OTHER.26.variants.3.name"
    ]
   },
   {
    "fr": "Perrier",
    "en": "Perrier",
    "ou": [
-    "BB.MENU_OTHER.22.variants.4.name"
+    "BB.MENU_OTHER.26.variants.4.name"
    ]
   },
   {
-   "fr": "Eau minérale",
-   "en": "Mineral water",
+   "fr": "Orangina",
+   "en": "Orangina",
    "ou": [
-    "BB.MENU_OTHER.22.variants.5.name"
+    "BB.MENU_OTHER.26.variants.5.name"
    ]
   },
   {
-   "fr": "Jus Pago",
-   "en": "Pago juice",
+   "fr": "25 cl",
+   "en": "25 cl",
    "ou": [
-    "BB.MENU_OTHER.22.variants.6.name"
+    "BB.MENU_OTHER.26.variants.5.desc",
+    "BB.MENU_OTHER.26.variants.6.desc",
+    "BB.MENU_OTHER.26.variants.7.desc"
    ]
   },
   {
-   "fr": "20 cl · parfum au choix, à préciser dans le mot pour la cuisine",
-   "en": "20 cl · flavour of your choice, to write in the note for the kitchen",
+   "fr": "Fuze Tea",
+   "en": "Fuze Tea",
    "ou": [
-    "BB.MENU_OTHER.22.variants.6.desc"
+    "BB.MENU_OTHER.26.variants.6.name"
+   ]
+  },
+  {
+   "fr": "Limonade",
+   "en": "Lemonade",
+   "ou": [
+    "BB.MENU_OTHER.26.variants.7.name"
+   ]
+  },
+  {
+   "fr": "Diabolo",
+   "en": "Diabolo (lemonade and cordial)",
+   "ou": [
+    "BB.MENU_OTHER.26.variants.8.name"
+   ]
+  },
+  {
+   "fr": "Sirop à l'eau",
+   "en": "Cordial with water",
+   "ou": [
+    "BB.MENU_OTHER.26.variants.9.name"
+   ]
+  },
+  {
+   "fr": "Grenadine, citron, menthe, fraise, pêche, pomme, cerise ou orgeat",
+   "en": "Grenadine, lemon, mint, strawberry, peach, apple, cherry or orgeat",
+   "ou": [
+    "BB.MENU_OTHER.26.variants.9.desc"
+   ]
+  },
+  {
+   "fr": "Bières pression de la Brasserie des Sagnes",
+   "en": "Brasserie des Sagnes draught beer",
+   "ou": [
+    "BB.MENU_OTHER.27.name"
+   ]
+  },
+  {
+   "fr": "Bière artisanale à la pression.",
+   "en": "Craft beer on draught.",
+   "ou": [
+    "BB.MENU_OTHER.27.desc"
+   ]
+  },
+  {
+   "fr": "Le demi",
+   "en": "Half pint",
+   "ou": [
+    "BB.MENU_OTHER.27.variants.0.name"
+   ]
+  },
+  {
+   "fr": "La pinte",
+   "en": "Pint",
+   "ou": [
+    "BB.MENU_OTHER.27.variants.1.name"
+   ]
+  },
+  {
+   "fr": "50 cl",
+   "en": "50 cl",
+   "ou": [
+    "BB.MENU_OTHER.27.variants.1.desc"
    ]
   },
   {
    "fr": "Bières de la Brasserie des Sagnes",
    "en": "Brasserie des Sagnes craft beers",
    "ou": [
-    "BB.MENU_OTHER.23.name"
+    "BB.MENU_OTHER.28.name"
    ]
   },
   {
-   "fr": "Brasserie artisanale auvergnate. Bouteilles de 33 cl.",
-   "en": "Auvergne craft brewery. 33 cl bottles.",
+   "fr": "Installée dans les Combrailles, à la Crouzille, depuis 2001 : bières ni filtrées ni pasteurisées, refermentées en bouteille (un dépôt de levures naturel). Bouteilles de 33 cl.",
+   "en": "Brewing in the Combrailles, at La Crouzille, since 2001: unfiltered, unpasteurised beers, bottle-conditioned (a natural yeast deposit). 33 cl bottles.",
    "ou": [
-    "BB.MENU_OTHER.23.desc"
+    "BB.MENU_OTHER.28.desc"
    ]
   },
   {
    "fr": "Blonde des Sagnes",
    "en": "Blonde des Sagnes",
    "ou": [
-    "BB.MENU_OTHER.23.variants.0.name"
+    "BB.MENU_OTHER.28.variants.0.name"
    ]
   },
   {
-   "fr": "Blonde · maltée, douce amertume · 5 %",
-   "en": "Blonde · malty, gentle bitterness · 5%",
+   "fr": "Blonde · parfums maltés, douce amertume · 6 %",
+   "en": "Blonde · malty, gentle bitterness · 6%",
    "ou": [
-    "BB.MENU_OTHER.23.variants.0.desc"
+    "BB.MENU_OTHER.28.variants.0.desc"
    ]
   },
   {
    "fr": "Ambrée des Sagnes",
    "en": "Ambrée des Sagnes",
    "ou": [
-    "BB.MENU_OTHER.23.variants.1.name"
+    "BB.MENU_OTHER.28.variants.1.name"
    ]
   },
   {
    "fr": "Ambrée · notes caramélisées, légère amertume · 6 %",
    "en": "Amber · caramel notes, light bitterness · 6%",
    "ou": [
-    "BB.MENU_OTHER.23.variants.1.desc"
-   ]
-  },
-  {
-   "fr": "White Pale Ale",
-   "en": "White Pale Ale",
-   "ou": [
-    "BB.MENU_OTHER.23.variants.2.name"
-   ]
-  },
-  {
-   "fr": "Blanche pale ale · fruitée, amertume équilibrée · 5,5 %",
-   "en": "White pale ale · fruity, balanced bitterness · 5.5%",
-   "ou": [
-    "BB.MENU_OTHER.23.variants.2.desc"
-   ]
-  },
-  {
-   "fr": "Boom Shiva",
-   "en": "Boom Shiva",
-   "ou": [
-    "BB.MENU_OTHER.23.variants.3.name"
-   ]
-  },
-  {
-   "fr": "IPA · fruitée, amertume désaltérante · 5 %",
-   "en": "IPA · fruity, refreshing bitterness · 5%",
-   "ou": [
-    "BB.MENU_OTHER.23.variants.3.desc"
+    "BB.MENU_OTHER.28.variants.1.desc"
    ]
   },
   {
    "fr": "Owl Beer Pale Ale",
    "en": "Owl Beer Pale Ale",
    "ou": [
-    "BB.MENU_OTHER.23.variants.4.name"
+    "BB.MENU_OTHER.28.variants.2.name"
    ]
   },
   {
-   "fr": "Blonde pale ale · fruitée, amertume équilibrée · 5,5 %",
-   "en": "Blonde pale ale · fruity, balanced bitterness · 5.5%",
+   "fr": "Pale ale · parfums fruités, amertume équilibrée · 5,5 %",
+   "en": "Pale ale · fruity, balanced bitterness · 5.5%",
    "ou": [
-    "BB.MENU_OTHER.23.variants.4.desc"
+    "BB.MENU_OTHER.28.variants.2.desc"
+   ]
+  },
+  {
+   "fr": "Boom Shiva",
+   "en": "Boom Shiva",
+   "ou": [
+    "BB.MENU_OTHER.28.variants.3.name"
+   ]
+  },
+  {
+   "fr": "IPA · parfums fruités, amertume franche · 5 %",
+   "en": "IPA · fruity, frank bitterness · 5%",
+   "ou": [
+    "BB.MENU_OTHER.28.variants.3.desc"
+   ]
+  },
+  {
+   "fr": "White Lab Ale",
+   "en": "White Lab Ale",
+   "ou": [
+    "BB.MENU_OTHER.28.variants.4.name"
+   ]
+  },
+  {
+   "fr": "Blanche · parfums fruités, amertume désaltérante · 5 %",
+   "en": "White beer · fruity, refreshing bitterness · 5%",
+   "ou": [
+    "BB.MENU_OTHER.28.variants.4.desc"
    ]
   },
   {
    "fr": "Black Sands",
    "en": "Black Sands",
    "ou": [
-    "BB.MENU_OTHER.23.variants.5.name"
+    "BB.MENU_OTHER.28.variants.5.name"
    ]
   },
   {
-   "fr": "Noire · veloutée, douce amertume · 5,9 %",
+   "fr": "Noire · texture veloutée, douce amertume · 5,9 %",
    "en": "Dark · velvety, gentle bitterness · 5.9%",
    "ou": [
-    "BB.MENU_OTHER.23.variants.5.desc"
+    "BB.MENU_OTHER.28.variants.5.desc"
+   ]
+  },
+  {
+   "fr": "Punk à Sagnes",
+   "en": "Punk à Sagnes",
+   "ou": [
+    "BB.MENU_OTHER.28.variants.6.name"
+   ]
+  },
+  {
+   "fr": "Triple · douce, bonne amertume, pétillance vive · 10 %",
+   "en": "Tripel · smooth, good bitterness, lively fizz · 10%",
+   "ou": [
+    "BB.MENU_OTHER.28.variants.6.desc"
    ]
   },
   {
    "fr": "Bières de la Brasserie Desprat",
    "en": "Brasserie Desprat beers",
    "ou": [
-    "BB.MENU_OTHER.24.name"
+    "BB.MENU_OTHER.29.name"
    ]
   },
   {
-   "fr": "Une maison historique de la bière en Auvergne. Bouteilles de 33 cl.",
-   "en": "A historic Auvergne brewing house. 33 cl bottles.",
+   "fr": "Bière artisanale auvergnate, brassée exclusivement avec de l'orge des hauts plateaux d'Auvergne. Bouteilles de 33 cl.",
+   "en": "Auvergne craft beer, brewed only with barley from the Auvergne high plateaus. 33 cl bottles.",
    "ou": [
-    "BB.MENU_OTHER.24.desc"
-   ]
-  },
-  {
-   "fr": "Flagrant Désir",
-   "en": "Flagrant Désir",
-   "ou": [
-    "BB.MENU_OTHER.24.variants.0.name"
-   ]
-  },
-  {
-   "fr": "Blanche · myrtille et céréales d'Auvergne · 6 %",
-   "en": "White beer · blueberry and Auvergne grain · 6%",
-   "ou": [
-    "BB.MENU_OTHER.24.variants.0.desc"
+    "BB.MENU_OTHER.29.desc"
    ]
   },
   {
    "fr": "Antidote bio",
    "en": "Antidote (organic)",
    "ou": [
-    "BB.MENU_OTHER.24.variants.1.name"
+    "BB.MENU_OTHER.29.variants.0.name"
    ]
   },
   {
-   "fr": "Ambrée bio · châtaigne et gentiane · 6 %",
+   "fr": "Ambrée bio · à la châtaigne et à la gentiane · 6 %",
    "en": "Organic amber · chestnut and gentian · 6%",
    "ou": [
-    "BB.MENU_OTHER.24.variants.1.desc"
-   ]
-  },
-  {
-   "fr": "Cloche Rouge",
-   "en": "Cloche Rouge",
-   "ou": [
-    "BB.MENU_OTHER.24.variants.2.name"
-   ]
-  },
-  {
-   "fr": "Blonde · céréales d'Auvergne, notes de sureau · 6 %",
-   "en": "Blonde · Auvergne grain, elderflower notes · 6%",
-   "ou": [
-    "BB.MENU_OTHER.24.variants.2.desc"
+    "BB.MENU_OTHER.29.variants.0.desc"
    ]
   },
   {
    "fr": "Noix de Dordogne",
    "en": "Noix de Dordogne",
    "ou": [
-    "BB.MENU_OTHER.24.variants.3.name"
+    "BB.MENU_OTHER.29.variants.1.name"
    ]
   },
   {
-   "fr": "Ambrée aux noix · 6 %",
-   "en": "Amber with walnuts · 6%",
+   "fr": "Ambrée · aux noix · 6 %",
+   "en": "Amber · with walnuts · 6%",
    "ou": [
-    "BB.MENU_OTHER.24.variants.3.desc"
+    "BB.MENU_OTHER.29.variants.1.desc"
    ]
   },
   {
-   "fr": "Fée de l'Effet",
-   "en": "Fée de l'Effet",
+   "fr": "La Cloche Rouge",
+   "en": "La Cloche Rouge",
    "ou": [
-    "BB.MENU_OTHER.24.variants.4.name"
+    "BB.MENU_OTHER.29.variants.2.name"
    ]
   },
   {
-   "fr": "Blonde · orge d'Auvergne, houblon d'Alsace, refermentée au miel d'Auvergne · 6 %",
-   "en": "Blonde · Auvergne barley, Alsace hops, bottle-conditioned with Auvergne honey · 6%",
+   "fr": "Rouge · aux baies rouges · 6 %",
+   "en": "Red · with red berries · 6%",
    "ou": [
-    "BB.MENU_OTHER.24.variants.4.desc"
+    "BB.MENU_OTHER.29.variants.2.desc"
+   ]
+  },
+  {
+   "fr": "Maux Croisés",
+   "en": "Maux Croisés",
+   "ou": [
+    "BB.MENU_OTHER.29.variants.3.name"
+   ]
+  },
+  {
+   "fr": "Cuivrée · triple fermentation · 8 %",
+   "en": "Copper · triple fermentation · 8%",
+   "ou": [
+    "BB.MENU_OTHER.29.variants.3.desc"
+   ]
+  },
+  {
+   "fr": "Lulu la Sucrée",
+   "en": "Lulu la Sucrée",
+   "ou": [
+    "BB.MENU_OTHER.29.variants.4.name"
+   ]
+  },
+  {
+   "fr": "Blanche · aux framboises · 5 %",
+   "en": "White beer · with raspberries · 5%",
+   "ou": [
+    "BB.MENU_OTHER.29.variants.4.desc"
+   ]
+  },
+  {
+   "fr": "Flagrant Désir",
+   "en": "Flagrant Désir",
+   "ou": [
+    "BB.MENU_OTHER.29.variants.5.name"
+   ]
+  },
+  {
+   "fr": "Blanche · aux myrtilles · 6 %",
+   "en": "White beer · with blueberries · 6%",
+   "ou": [
+    "BB.MENU_OTHER.29.variants.5.desc"
    ]
   },
   {
    "fr": "La Bière des Druides",
    "en": "La Bière des Druides",
    "ou": [
-    "BB.MENU_OTHER.24.variants.5.name"
+    "BB.MENU_OTHER.29.variants.6.name"
    ]
   },
   {
-   "fr": "Blanche · verveine, orge et blé d'Auvergne · 5 %",
-   "en": "White beer · verbena, Auvergne barley and wheat · 5%",
+   "fr": "Blanche · à la verveine · 5 %",
+   "en": "White beer · with verbena · 5%",
    "ou": [
-    "BB.MENU_OTHER.24.variants.5.desc"
+    "BB.MENU_OTHER.29.variants.6.desc"
    ]
   },
   {
    "fr": "La Planèze",
    "en": "La Planèze",
    "ou": [
-    "BB.MENU_OTHER.24.variants.6.name"
+    "BB.MENU_OTHER.29.variants.7.name"
    ]
   },
   {
    "fr": "Blonde · aux lentilles de Saint-Flour · 5 %",
    "en": "Blonde · with Saint-Flour lentils · 5%",
    "ou": [
-    "BB.MENU_OTHER.24.variants.6.desc"
+    "BB.MENU_OTHER.29.variants.7.desc"
+   ]
+  },
+  {
+   "fr": "Fée de l'Effet",
+   "en": "Fée de l'Effet",
+   "ou": [
+    "BB.MENU_OTHER.29.variants.8.name"
+   ]
+  },
+  {
+   "fr": "Blonde · au miel du Cantal · 6 %",
+   "en": "Blonde · with Cantal honey · 6%",
+   "ou": [
+    "BB.MENU_OTHER.29.variants.8.desc"
    ]
   },
   {
    "fr": "Organic bio",
    "en": "Organic",
    "ou": [
-    "BB.MENU_OTHER.24.variants.7.name"
+    "BB.MENU_OTHER.29.variants.9.name"
    ]
   },
   {
-   "fr": "Blonde bio · céréales d'Auvergne · 5 %",
+   "fr": "Blonde bio · aux céréales d'Auvergne · 5 %",
    "en": "Organic blonde · Auvergne grain · 5%",
    "ou": [
-    "BB.MENU_OTHER.24.variants.7.desc"
+    "BB.MENU_OTHER.29.variants.9.desc"
    ]
   },
   {
    "fr": "Bière de Lave",
    "en": "Bière de Lave",
    "ou": [
-    "BB.MENU_OTHER.24.variants.8.name"
+    "BB.MENU_OTHER.29.variants.10.name"
    ]
   },
   {
-   "fr": "Noire · céréales d'Auvergne · 7 %",
+   "fr": "Noire · aux céréales d'Auvergne · 7 %",
    "en": "Dark · Auvergne grain · 7%",
    "ou": [
-    "BB.MENU_OTHER.24.variants.8.desc"
+    "BB.MENU_OTHER.29.variants.10.desc"
    ]
   },
   {
-   "fr": "Vins bio et vins d'Auvergne",
-   "en": "Organic and Auvergne wines",
+   "fr": "Desprat sans alcool",
+   "en": "Desprat alcohol-free",
    "ou": [
-    "BB.MENU_OTHER.25.name"
+    "BB.MENU_OTHER.29.variants.11.name"
    ]
   },
   {
-   "fr": "À emporter à la bouteille (75 cl) ; au verre, sur place.",
-   "en": "To take away by the bottle (75 cl); by the glass in the restaurant.",
+   "fr": "Blonde · aux céréales d'Auvergne · 0 %",
+   "en": "Blonde · Auvergne grain · 0%",
    "ou": [
-    "BB.MENU_OTHER.25.desc"
+    "BB.MENU_OTHER.29.variants.11.desc"
+   ]
+  },
+  {
+   "fr": "Vins",
+   "en": "Wines",
+   "ou": [
+    "BB.MENU_OTHER.30.name"
+   ]
+  },
+  {
+   "fr": "D'Auvergne et d'ailleurs, à la bouteille (75 cl, ou 37,5 cl).",
+   "en": "From Auvergne and beyond, by the bottle (75 cl, or 37.5 cl).",
+   "ou": [
+    "BB.MENU_OTHER.30.desc"
    ]
   },
   {
    "fr": "Boudes",
    "en": "Boudes",
    "ou": [
-    "BB.MENU_OTHER.25.variants.0.name"
+    "BB.MENU_OTHER.30.variants.0.name"
    ]
   },
   {
-   "fr": "Rouge fruité · Côtes d'Auvergne AOC",
-   "en": "Fruity red · Côtes d'Auvergne AOC",
+   "fr": "Rouge · Côtes d'Auvergne AOC · 75 cl",
+   "en": "Red · Côtes d'Auvergne AOC · 75 cl",
    "ou": [
-    "BB.MENU_OTHER.25.variants.0.desc"
+    "BB.MENU_OTHER.30.variants.0.desc",
+    "BB.MENU_OTHER.30.variants.1.desc"
    ]
   },
   {
-   "fr": "Belleruche",
-   "en": "Belleruche",
+   "fr": "Chateaugay",
+   "en": "Chateaugay",
    "ou": [
-    "BB.MENU_OTHER.25.variants.1.name"
-   ]
-  },
-  {
-   "fr": "Rouge fruité · Côtes du Rhône AOC",
-   "en": "Fruity red · Côtes du Rhône AOC",
-   "ou": [
-    "BB.MENU_OTHER.25.variants.1.desc"
-   ]
-  },
-  {
-   "fr": "Pic Saint-Loup",
-   "en": "Pic Saint-Loup",
-   "ou": [
-    "BB.MENU_OTHER.25.variants.2.name"
-   ]
-  },
-  {
-   "fr": "Rouge épicé · Château de Lascaux, Languedoc AOC",
-   "en": "Spicy red · Château de Lascaux, Languedoc AOC",
-   "ou": [
-    "BB.MENU_OTHER.25.variants.2.desc"
+    "BB.MENU_OTHER.30.variants.1.name"
    ]
   },
   {
    "fr": "Corent",
    "en": "Corent",
    "ou": [
-    "BB.MENU_OTHER.25.variants.3.name"
+    "BB.MENU_OTHER.30.variants.2.name"
    ]
   },
   {
-   "fr": "Rosé floral · Côtes d'Auvergne AOC",
-   "en": "Floral rosé · Côtes d'Auvergne AOC",
+   "fr": "Rosé · Côtes d'Auvergne AOC · 75 cl",
+   "en": "Rosé · Côtes d'Auvergne AOC · 75 cl",
    "ou": [
-    "BB.MENU_OTHER.25.variants.3.desc"
+    "BB.MENU_OTHER.30.variants.2.desc"
+   ]
+  },
+  {
+   "fr": "Saint-Pourçain",
+   "en": "Saint-Pourçain",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.3.name",
+    "BB.MENU_OTHER.31.variants.4.name"
+   ]
+  },
+  {
+   "fr": "Blanc · Saint-Pourçain AOP · 75 cl",
+   "en": "White · Saint-Pourçain PDO · 75 cl",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.3.desc"
+   ]
+  },
+  {
+   "fr": "Belle Ruche",
+   "en": "Belle Ruche",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.4.name"
+   ]
+  },
+  {
+   "fr": "Rouge · Côtes du Rhône AOC · 75 cl",
+   "en": "Red · Côtes du Rhône AOC · 75 cl",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.4.desc"
+   ]
+  },
+  {
+   "fr": "Belle Ruche (demi-bouteille)",
+   "en": "Belle Ruche (half bottle)",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.5.name"
+   ]
+  },
+  {
+   "fr": "Rouge · Côtes du Rhône AOC · 37,5 cl",
+   "en": "Red · Côtes du Rhône AOC · 37.5 cl",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.5.desc"
+   ]
+  },
+  {
+   "fr": "Château Guibon",
+   "en": "Château Guibon",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.6.name",
+    "BB.MENU_OTHER.31.variants.0.name"
+   ]
+  },
+  {
+   "fr": "Rouge · Bordeaux AOC · 75 cl",
+   "en": "Red · Bordeaux AOC · 75 cl",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.6.desc"
+   ]
+  },
+  {
+   "fr": "Château Vieux Chevrol bio",
+   "en": "Château Vieux Chevrol (organic)",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.7.name"
+   ]
+  },
+  {
+   "fr": "Rouge · Lalande-de-Pomerol AOC · 75 cl",
+   "en": "Red · Lalande-de-Pomerol AOC · 75 cl",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.7.desc"
+   ]
+  },
+  {
+   "fr": "Château de Lascaux bio",
+   "en": "Château de Lascaux (organic)",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.8.name",
+    "BB.MENU_OTHER.31.variants.1.name"
+   ]
+  },
+  {
+   "fr": "Rouge · Pic Saint-Loup, Languedoc AOC · 75 cl",
+   "en": "Red · Pic Saint-Loup, Languedoc AOC · 75 cl",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.8.desc"
    ]
   },
   {
    "fr": "Charme des Demoiselles",
    "en": "Charme des Demoiselles",
    "ou": [
-    "BB.MENU_OTHER.25.variants.4.name"
+    "BB.MENU_OTHER.30.variants.9.name",
+    "BB.MENU_OTHER.31.variants.2.name"
    ]
   },
   {
-   "fr": "Rosé frais · Château des Demoiselles, Côtes de Provence AOP",
-   "en": "Fresh rosé · Château des Demoiselles, Côtes de Provence PDO",
+   "fr": "Rosé · Côtes de Provence AOP · 75 cl",
+   "en": "Rosé · Côtes de Provence PDO · 75 cl",
    "ou": [
-    "BB.MENU_OTHER.25.variants.4.desc"
+    "BB.MENU_OTHER.30.variants.9.desc"
    ]
   },
   {
-   "fr": "Domaine des Cailles",
-   "en": "Domaine des Cailles",
+   "fr": "Charme des Demoiselles (demi-bouteille)",
+   "en": "Charme des Demoiselles (half bottle)",
    "ou": [
-    "BB.MENU_OTHER.25.variants.5.name"
+    "BB.MENU_OTHER.30.variants.10.name"
    ]
   },
   {
-   "fr": "Blanc sec · Saint-Pourçain AOP",
-   "en": "Dry white · Saint-Pourçain PDO",
+   "fr": "Rosé · Côtes de Provence AOP · 37,5 cl",
+   "en": "Rosé · Côtes de Provence PDO · 37.5 cl",
    "ou": [
-    "BB.MENU_OTHER.25.variants.5.desc"
+    "BB.MENU_OTHER.30.variants.10.desc"
+   ]
+  },
+  {
+   "fr": "Viognier",
+   "en": "Viognier",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.11.name"
+   ]
+  },
+  {
+   "fr": "Blanc · IGP Pays d'Oc · 75 cl",
+   "en": "White · Pays d'Oc PGI · 75 cl",
+   "ou": [
+    "BB.MENU_OTHER.30.variants.11.desc"
    ]
   },
   {
    "fr": "Villa Dria",
    "en": "Villa Dria",
    "ou": [
-    "BB.MENU_OTHER.25.variants.6.name"
+    "BB.MENU_OTHER.30.variants.12.name",
+    "BB.MENU_OTHER.31.variants.3.name"
    ]
   },
   {
-   "fr": "Blanc moelleux · Côtes de Gascogne IGP",
-   "en": "Sweet white · Côtes de Gascogne PGI",
+   "fr": "Blanc doux · Côtes de Gascogne AOC · 75 cl",
+   "en": "Sweet white · Côtes de Gascogne AOC · 75 cl",
    "ou": [
-    "BB.MENU_OTHER.25.variants.6.desc"
+    "BB.MENU_OTHER.30.variants.12.desc"
+   ]
+  },
+  {
+   "fr": "Vins au verre",
+   "en": "Wine by the glass",
+   "ou": [
+    "BB.MENU_OTHER.31.name"
+   ]
+  },
+  {
+   "fr": "Le verre de 12 cl.",
+   "en": "A 12 cl glass.",
+   "ou": [
+    "BB.MENU_OTHER.31.desc"
+   ]
+  },
+  {
+   "fr": "Rouge · Bordeaux AOC",
+   "en": "Red · Bordeaux AOC",
+   "ou": [
+    "BB.MENU_OTHER.31.variants.0.desc"
+   ]
+  },
+  {
+   "fr": "Rouge · Pic Saint-Loup, Languedoc AOC",
+   "en": "Red · Pic Saint-Loup, Languedoc AOC",
+   "ou": [
+    "BB.MENU_OTHER.31.variants.1.desc"
+   ]
+  },
+  {
+   "fr": "Rosé · Côtes de Provence AOP",
+   "en": "Rosé · Côtes de Provence PDO",
+   "ou": [
+    "BB.MENU_OTHER.31.variants.2.desc"
+   ]
+  },
+  {
+   "fr": "Blanc doux · Côtes de Gascogne AOC",
+   "en": "Sweet white · Côtes de Gascogne AOC",
+   "ou": [
+    "BB.MENU_OTHER.31.variants.3.desc"
+   ]
+  },
+  {
+   "fr": "Blanc · Saint-Pourçain AOP",
+   "en": "White · Saint-Pourçain PDO",
+   "ou": [
+    "BB.MENU_OTHER.31.variants.4.desc"
    ]
   },
   {
    "fr": "Apéritifs",
    "en": "Aperitifs",
    "ou": [
-    "BB.MENU_OTHER.26.name"
+    "BB.MENU_OTHER.32.name"
    ]
   },
   {
-   "fr": "Rhum, vodka, whisky, tequila, pastis.",
-   "en": "Rum, vodka, whisky, tequila, pastis.",
+   "fr": "Rhum, vodka, whisky, Ricard.",
+   "en": "Rum, vodka, whisky, Ricard.",
    "ou": [
-    "BB.MENU_OTHER.26.desc"
+    "BB.MENU_OTHER.32.desc"
+   ]
+  },
+  {
+   "fr": "Kir",
+   "en": "Kir",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.0.name"
+   ]
+  },
+  {
+   "fr": "Cassis, mûre ou châtaigne · 8 cl",
+   "en": "Blackcurrant, blackberry or chestnut · 8 cl",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.0.desc"
+   ]
+  },
+  {
+   "fr": "Birlou",
+   "en": "Birlou",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.1.name"
+   ]
+  },
+  {
+   "fr": "Châtaigne et pomme · 8 cl",
+   "en": "Chestnut and apple · 8 cl",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.1.desc"
+   ]
+  },
+  {
+   "fr": "Martini",
+   "en": "Martini",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.2.name"
+   ]
+  },
+  {
+   "fr": "Blanc ou rouge · 4 cl",
+   "en": "White or red · 4 cl",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.2.desc"
+   ]
+  },
+  {
+   "fr": "Suze",
+   "en": "Suze",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.3.name"
+   ]
+  },
+  {
+   "fr": "4 cl",
+   "en": "4 cl",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.3.desc",
+    "BB.MENU_OTHER.32.variants.6.desc",
+    "BB.MENU_OTHER.32.variants.7.desc"
+   ]
+  },
+  {
+   "fr": "Porto",
+   "en": "Port",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.4.name"
+   ]
+  },
+  {
+   "fr": "Rouge ou blanc · 4 cl",
+   "en": "Red or white · 4 cl",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.4.desc"
+   ]
+  },
+  {
+   "fr": "Ricard",
+   "en": "Ricard",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.5.name",
+    "BB.MENU_OTHER.32.variants.6.name"
+   ]
+  },
+  {
+   "fr": "2 cl",
+   "en": "2 cl",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.5.desc",
+    "BB.MENU_OTHER.32.variants.8.desc",
+    "BB.MENU_OTHER.32.variants.10.desc"
+   ]
+  },
+  {
+   "fr": "Vodka",
+   "en": "Vodka",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.7.name"
+   ]
+  },
+  {
+   "fr": "Baby vodka",
+   "en": "Baby vodka",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.8.name"
+   ]
+  },
+  {
+   "fr": "Whisky",
+   "en": "Whisky",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.9.name"
+   ]
+  },
+  {
+   "fr": "Baby whisky",
+   "en": "Baby whisky",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.10.name"
+   ]
+  },
+  {
+   "fr": "Black Magic",
+   "en": "Black Magic",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.11.name"
+   ]
+  },
+  {
+   "fr": "Rhum · 4 cl",
+   "en": "Rum · 4 cl",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.11.desc",
+    "BB.MENU_OTHER.32.variants.12.desc"
+   ]
+  },
+  {
+   "fr": "Diplomático",
+   "en": "Diplomático",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.12.name"
+   ]
+  },
+  {
+   "fr": "Monaco",
+   "en": "Monaco",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.13.name",
+    "BB.MENU_OTHER.32.variants.14.name"
+   ]
+  },
+  {
+   "fr": "Bière, limonade, grenadine · 25 cl",
+   "en": "Beer, lemonade, grenadine · 25 cl",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.13.desc"
+   ]
+  },
+  {
+   "fr": "Bière, limonade, grenadine · 50 cl",
+   "en": "Beer, lemonade, grenadine · 50 cl",
+   "ou": [
+    "BB.MENU_OTHER.32.variants.14.desc"
+   ]
+  },
+  {
+   "fr": "Digestifs",
+   "en": "Digestifs",
+   "ou": [
+    "BB.MENU_OTHER.33.name"
+   ]
+  },
+  {
+   "fr": "Le verre de 4 cl.",
+   "en": "A 4 cl glass.",
+   "ou": [
+    "BB.MENU_OTHER.33.desc"
+   ]
+  },
+  {
+   "fr": "Verveine",
+   "en": "Verveine",
+   "ou": [
+    "BB.MENU_OTHER.33.variants.0.name"
+   ]
+  },
+  {
+   "fr": "Génépi",
+   "en": "Génépi",
+   "ou": [
+    "BB.MENU_OTHER.33.variants.1.name"
+   ]
+  },
+  {
+   "fr": "Vieille Prune",
+   "en": "Vieille Prune",
+   "ou": [
+    "BB.MENU_OTHER.33.variants.2.name"
+   ]
+  },
+  {
+   "fr": "Get 27",
+   "en": "Get 27",
+   "ou": [
+    "BB.MENU_OTHER.33.variants.3.name"
+   ]
+  },
+  {
+   "fr": "Poire Williams",
+   "en": "Poire Williams",
+   "ou": [
+    "BB.MENU_OTHER.33.variants.4.name"
+   ]
+  },
+  {
+   "fr": "Pulpeuse",
+   "en": "Pulpeuse",
+   "ou": [
+    "BB.MENU_OTHER.33.variants.5.name"
+   ]
+  },
+  {
+   "fr": "Mentheuse",
+   "en": "Mentheuse",
+   "ou": [
+    "BB.MENU_OTHER.33.variants.6.name"
+   ]
+  },
+  {
+   "fr": "Boissons chaudes",
+   "en": "Hot drinks",
+   "ou": [
+    "BB.MENU_OTHER.34.name"
+   ]
+  },
+  {
+   "fr": "Café",
+   "en": "Espresso",
+   "ou": [
+    "BB.MENU_OTHER.34.variants.0.name"
+   ]
+  },
+  {
+   "fr": "Déca",
+   "en": "Decaf",
+   "ou": [
+    "BB.MENU_OTHER.34.variants.1.name"
+   ]
+  },
+  {
+   "fr": "Café double",
+   "en": "Double espresso",
+   "ou": [
+    "BB.MENU_OTHER.34.variants.2.name"
+   ]
+  },
+  {
+   "fr": "Thé",
+   "en": "Tea",
+   "ou": [
+    "BB.MENU_OTHER.34.variants.3.name"
    ]
   },
   {
@@ -1945,8 +2567,8 @@
    ]
   },
   {
-   "fr": "steak haché façon bouchère VBF",
-   "en": "butcher-style French beef patty (VBF)",
+   "fr": "steak haché bouchère",
+   "en": "butcher-style beef patty",
    "ou": [
     "BB.ING.steak"
    ]
@@ -1963,6 +2585,20 @@
    "en": "potato rösti",
    "ou": [
     "BB.ING.galette"
+   ]
+  },
+  {
+   "fr": "lard grillé",
+   "en": "grilled bacon",
+   "ou": [
+    "BB.ING.lard"
+   ]
+  },
+  {
+   "fr": "galette de pommes de terre (à la place du pain)",
+   "en": "potato rösti (instead of the bun)",
+   "ou": [
+    "BB.ING.sansGluten"
    ]
   },
   {
@@ -1987,7 +2623,7 @@
    ]
   },
   {
-   "fr": "Cantal Salers AOP",
+   "fr": "Salers AOP",
    "en": "Salers PDO cheese",
    "ou": [
     "BB.ING.salers"
@@ -2001,8 +2637,8 @@
    ]
   },
   {
-   "fr": "fromage de chèvre moulé à la louche",
-   "en": "ladle-moulded goat's cheese",
+   "fr": "fromage de chèvre",
+   "en": "goat's cheese",
    "ou": [
     "BB.ING.chevre"
    ]
@@ -2022,15 +2658,15 @@
    ]
   },
   {
-   "fr": "poivrons",
-   "en": "roasted peppers",
+   "fr": "poivron au paprika mariné maison",
+   "en": "homemade paprika-marinated peppers",
    "ou": [
     "BB.ING.poivrons"
    ]
   },
   {
-   "fr": "tomates",
-   "en": "tomatoes",
+   "fr": "tomate",
+   "en": "tomato",
    "ou": [
     "BB.ING.tomates"
    ]
@@ -2057,43 +2693,43 @@
    ]
   },
   {
-   "fr": "salade et mesclun maison",
-   "en": "house salad and mesclun",
+   "fr": "salade mélangée",
+   "en": "mixed salad",
    "ou": [
     "BB.ING.salade"
    ]
   },
   {
-   "fr": "sauce au Saint-Nectaire fermier AOP",
-   "en": "farmhouse Saint-Nectaire PDO sauce",
+   "fr": "sauce au Saint-Nectaire fermier AOP maison",
+   "en": "homemade farmhouse Saint-Nectaire PDO sauce",
    "ou": [
     "BB.ING.sStn"
    ]
   },
   {
-   "fr": "sauce au Bleu d'Auvergne AOP",
-   "en": "Bleu d'Auvergne PDO sauce",
+   "fr": "sauce au Bleu d'Auvergne AOP maison",
+   "en": "homemade Bleu d'Auvergne PDO sauce",
    "ou": [
     "BB.ING.sBleu"
    ]
   },
   {
-   "fr": "sauce chili",
-   "en": "chili sauce",
+   "fr": "sauce chili maison",
+   "en": "homemade chili sauce",
    "ou": [
     "BB.ING.sChili"
    ]
   },
   {
-   "fr": "sauce crème ciboulette",
-   "en": "sour cream and chive sauce",
+   "fr": "sauce crème ciboulette maison",
+   "en": "homemade sour cream and chive sauce",
    "ou": [
     "BB.ING.sCiboulette"
    ]
   },
   {
-   "fr": "Servi avec frites faites maison et salade maison.",
-   "en": "Served with homemade fries and house salad.",
+   "fr": "Servi avec frites maison et salade.",
+   "en": "Served with homemade fries and salad.",
    "ou": [
     "BB.SIDES"
    ]
@@ -2106,17 +2742,10 @@
    ]
   },
   {
-   "fr": "Fromage au lait cru : chèvre.",
-   "en": "Raw-milk cheese: goat's cheese.",
+   "fr": "Fromages au lait cru : Salers et Saint-Nectaire fermier.",
+   "en": "Raw-milk cheeses: Salers and farmhouse Saint-Nectaire.",
    "ou": [
-    "BB.RAW.chevre"
-   ]
-  },
-  {
-   "fr": "Fromages au lait cru : Saint-Nectaire fermier et chèvre.",
-   "en": "Raw-milk cheeses: farmhouse Saint-Nectaire and goat's cheese.",
-   "ou": [
-    "BB.RAW.both"
+    "BB.RAW.salers"
    ]
   },
   {
@@ -2253,33 +2882,38 @@
    ]
   },
   {
+   "fr": "Un café",
+   "en": "A coffee",
+   "ou": [
+    "BB.FIDELITE.paliers.0.cadeau"
+   ]
+  },
+  {
+   "fr": "Un demi",
+   "en": "A half pint",
+   "ou": [
+    "BB.FIDELITE.paliers.1.cadeau"
+   ]
+  },
+  {
+   "fr": "Une pinte",
+   "en": "A pint",
+   "ou": [
+    "BB.FIDELITE.paliers.2.cadeau"
+   ]
+  },
+  {
    "fr": "Le mug du Bougnat",
    "en": "The Bougnat mug",
    "ou": [
-    "BB.FIDELITE.paliers.0.cadeau"
+    "BB.FIDELITE.paliers.3.cadeau"
    ]
   },
   {
    "fr": "Le t-shirt du Bougnat",
    "en": "The Bougnat T-shirt",
    "ou": [
-    "BB.FIDELITE.paliers.1.cadeau"
-   ]
-  },
-  {
-   "fr": "Cadeau surprise",
-   "en": "Surprise gift",
-   "ou": [
-    "BB.FIDELITE.paliers.2.cadeau",
-    "BB.FIDELITE.paliers.3.cadeau",
     "BB.FIDELITE.paliers.4.cadeau"
-   ]
-  },
-  {
-   "fr": "Le grand cadeau du sommet",
-   "en": "The big summit gift",
-   "ou": [
-    "BB.FIDELITE.paliers.5.cadeau"
    ]
   },
   {
@@ -2332,8 +2966,8 @@
    ]
   },
   {
-   "fr": "double steak haché façon bouchère VBF",
-   "en": "double butcher-style French beef patty (VBF)",
+   "fr": "double steak haché bouchère",
+   "en": "double butcher-style beef patty",
    "ou": [
     "BB.burgerDesc (double)"
    ]
@@ -2346,24 +2980,17 @@
    ]
   },
   {
-   "fr": "steak haché VBF",
-   "en": "VBF beef patty",
+   "fr": "galettes de pommes de terre à la place du pain",
+   "en": "potato röstis instead of the bun",
    "ou": [
-    "bb-burger.js (étiquette du Petiot)"
-   ]
-  },
-  {
-   "fr": "salade et mesclun",
-   "en": "salad and mesclun",
-   "ou": [
-    "bb-burger.js (étiquette du Petiot)"
+    "BB.burgerDesc (sans gluten)"
    ]
   }
  ],
  "consignes": [
   "Traduire depuis le français (l'anglais aide pour le sens). Garder les balises HTML et les {variables} telles quelles.",
   "Noms propres en alphabet latin : noms des burgers (Mefia Te, Bougnat, Vulcano…), fromages (Saint-Nectaire, Cantal, Salers, Bleu d'Auvergne), bières, vins, lieux ; « Ti' » reste « Ti' ».",
-  "AOP : « DOP » en espagnol ; en chinois, garder « AOP » (原产地保护) après le nom. VBF : garder « VBF » (viande bovine française).",
+  "AOP : « DOP » en espagnol ; en chinois, garder « AOP » (原产地保护) après le nom.",
   "Listes des descriptions de plats : mêmes éléments, même ordre, séparés par « , » (es) ou « 、 » (zh) : chaque élément devient une étiquette du dessin.",
   "Chinois : simplifié (zh-Hans), ton chaleureux et simple ; heures au format 22:00 ; les jours et mois en chinois.",
   "Les avis Google restent en français (citations) : ils ne sont pas dans cette liste."

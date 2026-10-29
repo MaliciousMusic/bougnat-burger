@@ -3,8 +3,8 @@
    blanc, vectorisés tels quels (js/bb-logo.js), posés sur un écusson charbon comme sur leur
    enseigne. « BOUGNAT » et « BURGER » s'enroulent autour, dans une police plus belle.
    · Avant le geste : l'écusson se pose, le vert se peint d'un coup de pinceau, puis le contour ;
-     les mots en filigrane ; bouton « Entrer ».
-   · « Entrer » (le geste qui autorise le son) : les lettres éclosent une à une, chacune sur sa note,
+     les mots, déjà pleins, en blanc crème (ils ne se remplissent plus) ; bouton « Entrer ».
+   · « Entrer » (le geste qui autorise le son) : les lettres sautent une à une, chacune sur sa note,
      puis accord final, un reflet traverse le volcan.
    · Son coupé : elle part toute seule. Une fois par session ; ?intro la rejoue ; un tap la passe.
    · ?font=ultra | alfa | holtwood | bagel pour comparer d'autres polices (Shrikhand par défaut).
@@ -105,8 +105,9 @@
         const g = S('g', { transform: `translate(${BB.f(x)} ${BB.f(y)}) rotate(${BB.f(rot)})` }, words);
         const inner = S('g', { class: 'sp-l' }, g); // on anime ce groupe (jamais le <text> : WebKit)
         const attrs = { 'text-anchor': 'middle', 'font-family': `'${font.family}', Georgia, serif`, 'font-size': font.size };
-        const shadow = S('text', { ...attrs, x: 1.8, y: 2.4, fill: '#7C8A3A', opacity: 0 }, inner); // impression en deux couleurs : crème et olive
-        const body = S('text', { ...attrs, fill: 'none', stroke: '#FBF4E6', 'stroke-width': 1, 'stroke-opacity': 0.35 }, inner);
+        // le nom se lit en blanc crème du début à la fin (impression en deux couleurs : crème et olive)
+        const shadow = S('text', { ...attrs, x: 1.8, y: 2.4, fill: '#7C8A3A' }, inner);
+        const body = S('text', { ...attrs, fill: '#FBF4E6' }, inner);
         shadow.textContent = ch; body.textContent = ch;
         letters.push({ g: inner, body, shadow });
       });
@@ -162,13 +163,8 @@
       const delay = i * step + (i >= 7 ? 140 : 0); // petite respiration entre les deux mots
       l.g.style.transformBox = 'fill-box';
       l.g.style.transformOrigin = '50% 70%';
-      setTimeout(() => {
-        l.body.setAttribute('fill', '#FBF4E6');
-        l.body.setAttribute('stroke', 'none');
-        l.shadow.setAttribute('opacity', '1');
-        if (withSound) BB.sfx.play('tab', { i: i >= 7 ? i - 5 : i });
-      }, delay);
-      anim(l.g, [{ transform: 'scale(0.3)', opacity: 0.4 }, { transform: 'scale(1.22)', opacity: 1, offset: 0.55 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+      if (withSound) setTimeout(() => BB.sfx.play('tab', { i: i >= 7 ? i - 5 : i }), delay);
+      anim(l.g, [{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: 0.55 }, { transform: 'scale(1)' }], { duration: 420, delay, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'none' });
     });
     const end = (n - 1) * step + 140 + 420;
     setTimeout(() => {

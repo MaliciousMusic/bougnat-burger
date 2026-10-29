@@ -22,7 +22,7 @@
   const BB = (window.BB = window.BB || {});
   const CARTES = 'fid-cartes', MOI = 'fid-moi';
 
-  const max = () => BB.FIDELITE.pas * BB.FIDELITE.paliers.length;
+  const max = () => BB.fidMax();
   const lire = () => BB.store.get(CARTES, {}) || {};
   const ecrire = (c) => BB.store.set(CARTES, c);
   const copie = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
@@ -30,8 +30,8 @@
   const non = (msg) => Promise.reject(new Error(msg));
   const telNorm = (v) => String(v || '').replace(/[^\d+]/g, '').replace(/^\+33/, '0').replace(/\D/g, '');
   const idNorm = (v) => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^BB/, '').replace(/^(.{4})(.{4})$/, 'BB-$1-$2');
-  // les cadeaux débloqués : un tous les « pas » points, six au plus
-  const debloques = (c) => Math.min(BB.FIDELITE.paliers.length, Math.floor(c.points / BB.FIDELITE.pas));
+  // les cadeaux débloqués : un par palier atteint (BB.FIDELITE : 1, 3, 6, 9 et 12 points)
+  const debloques = (c) => BB.fidAtteints(c.points);
 
   // la première version gardait la carte du téléphone seule, sous « bb:fidelite » : on la range avec les autres
   (function migrer() {

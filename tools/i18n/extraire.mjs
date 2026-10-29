@@ -52,10 +52,9 @@ const r = await send('Runtime.evaluate', { returnByValue: true, expression: `(()
   };
   ['INFO', 'CATS', 'BURGER_LIST', 'MENU_OTHER', 'ING', 'SIDES', 'RAW', 'ALLERGEN_LABELS', 'GROSSESSE_LABELS', 'FIDELITE', 'AVIS', 'HOURS', 'WEEK'].forEach((k) => BB[k] && walk(BB[k], 'BB.' + k));
   // les formules écrites dans le code (bb-data.js, burgerDesc)
-  [{ fr: 'double steak haché façon bouchère VBF', en: 'double butcher-style French beef patty (VBF)', ou: 'BB.burgerDesc (double)' },
+  [{ fr: 'double steak haché bouchère', en: 'double butcher-style beef patty', ou: 'BB.burgerDesc (double)' },
    { fr: 'double galette de pommes de terre', en: 'double potato rösti', ou: 'BB.burgerDesc (double)' },
-   { fr: 'steak haché VBF', en: 'VBF beef patty', ou: 'bb-burger.js (étiquette du Petiot)' },
-   { fr: 'salade et mesclun', en: 'salad and mesclun', ou: 'bb-burger.js (étiquette du Petiot)' }]
+   { fr: 'galettes de pommes de terre à la place du pain', en: 'potato röstis instead of the bun', ou: 'BB.burgerDesc (sans gluten)' }]
     .forEach((o) => data.set(o.fr, { fr: o.fr, en: o.en, ou: [o.ou] }));
   return { ui, dyn, data: [...data.values()] };
 })()` });
@@ -64,7 +63,7 @@ const out = r.result.result.value;
 out.consignes = [
   'Traduire depuis le français (l\'anglais aide pour le sens). Garder les balises HTML et les {variables} telles quelles.',
   'Noms propres en alphabet latin : noms des burgers (Mefia Te, Bougnat, Vulcano…), fromages (Saint-Nectaire, Cantal, Salers, Bleu d\'Auvergne), bières, vins, lieux ; « Ti\' » reste « Ti\' ».',
-  'AOP : « DOP » en espagnol ; en chinois, garder « AOP » (原产地保护) après le nom. VBF : garder « VBF » (viande bovine française).',
+  'AOP : « DOP » en espagnol ; en chinois, garder « AOP » (原产地保护) après le nom.',
   'Listes des descriptions de plats : mêmes éléments, même ordre, séparés par « , » (es) ou « 、 » (zh) : chaque élément devient une étiquette du dessin.',
   'Chinois : simplifié (zh-Hans), ton chaleureux et simple ; heures au format 22:00 ; les jours et mois en chinois.',
   'Les avis Google restent en français (citations) : ils ne sont pas dans cette liste.',

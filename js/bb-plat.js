@@ -163,8 +163,7 @@
     ] },
     aperitifs: { kind: 'boisson', phi: 25, base: 'ardoise-b', layers: [
       { tex: 'verre-rhum', k: 'verre', pour: 'spiritueux', w: 0 }, { tex: 'verre-whisky', k: 'verre', pour: 'spiritueux', w: 2 },
-      { tex: 'verre-pastis', k: 'verre', pour: 'spiritueux', w: 4 }, { tex: 'verre-vodka', k: 'verre', pour: 'spiritueux', w: 1 },
-      { tex: 'verre-tequila', k: 'verre', pour: 'spiritueux', w: 3 },
+      { tex: 'verre-pastis', k: 'verre', pour: 'spiritueux', w: 3 }, { tex: 'verre-vodka', k: 'verre', pour: 'spiritueux', w: 1 },
     ] },
   };
   Object.keys(SCENES).forEach((id) => { SCENES[id].id = id; });

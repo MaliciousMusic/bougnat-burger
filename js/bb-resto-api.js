@@ -16,7 +16,8 @@
        carte.regler        PUT   /api/carte/reglages/:plat      (admin)
        reglages            GET/PUT /api/reglages                (pause des commandes en ligne)
        sms.campagnes       GET/POST/DELETE /api/sms/campagnes   (admin ; le serveur envoie à l'heure dite)
-       sms.envoyer         POST  /api/sms                       (admin : prestataire SMS, ex. Brevo, OVH, Twilio)
+       sms.envoyer         POST  /api/sms { type, messages }    (admin : par Brevo ; déjà prêt, voir SMS_ENVOI plus bas)
+       sms.expediteur      GET   /api/sms                       (admin : le nom d'expéditeur réglé sur le serveur)
      onChange se branche alors sur des notifications du serveur (SSE ou WebSocket) au lieu de l'événement « storage ».
    ========================================================================== */
 (function () {
@@ -162,7 +163,8 @@
   if (BB.allergens && !BB.allergens._regle) {
     const deduits = BB.allergens;
     BB.allergensDeduits = deduits;
-    BB.allergens = (item) => (item && Array.isArray(item._allergenes) ? item._allergenes.slice() : deduits(item));
+    // (sansGluten : un burger servi entre deux galettes, sans le gluten du pain)
+    BB.allergens = (item, sansGluten) => (item && Array.isArray(item._allergenes) ? item._allergenes.filter((k) => !(sansGluten && k === 'gluten')) : deduits(item, sansGluten));
     BB.allergens._regle = true;
   }
 
@@ -183,9 +185,31 @@
   };
 
   /* ---------- Les SMS ----------
-     Une campagne : { id, modele, titre, texte, cible, quand (ISO), repete: 'non' | 'semaine', statut, cree, envois: [{ d, nb }] }
-     statut : programmee → envoyee ; ou annulee. Le journal garde les derniers SMS « partis » (simulés ici). */
+     Une campagne : { id, modele, titre, texte, cible, filtre, quand (ISO), repete: 'non' | 'semaine', statut, cree, envois: [{ d, nb }] }
+     statut : programmee → envoyee ; ou annulee. filtre : à qui (les cartes inscrites aux SMS, triées par
+     passages ; voir ad-sms.js du comptoir) : { parmi: 'tous' | 'cadeau' | 'complete', min, venus, absents, top },
+     réévalué à chaque envoi (une campagne de chaque semaine suit les cartes du moment).
+     Le journal garde les derniers SMS partis : { d, tel, texte, type, ok, erreur? }.
+
+     L'ENVOI. SMS_ENVOI est l'interrupteur :
+       null        MAQUETTE : rien ne part, les SMS s'écrivent seulement dans le journal (la démo) ;
+       '/api/sms'  PROD : la fonction du comptoir (comptoir/functions/api/sms.js, sur Cloudflare Pages, derrière
+                   Cloudflare Access) envoie par Brevo, au nom du restaurant (l'expéditeur est réglé côté serveur).
+     POST /api/sms { type, messages: [{ tel, texte }] } → { envoyes, refuses, resultats: [{ tel, ok, id | erreur }] },
+     par paquets de 40 (une fonction Cloudflare gratuite ne fait que 50 appels sortants). type 'offre' (ou 'test'
+     d'une offre) = SMS commercial : refusé hors des heures d'envoi, et finit par « STOP au [STOP_CODE] », que
+     Brevo remplace par son numéro court. 'commande' et 'resa' = SMS de service : à toute heure, sans STOP. */
+  const SMS_ENVOI = null;
+  const SMS_PAQUET = 40;
+  // l'expéditeur affiché sur le téléphone du client, dans la maquette (en vrai : la variable SMS_EXPEDITEUR du serveur)
+  const SMS_EXPEDITEUR = 'BougnatBurg';
+  function journaliser(lignes) {
+    const j = lire(K.journal, []);
+    lignes.forEach((l) => j.push(l));
+    ecrire(K.journal, j.slice(-300));
+  }
   const sms = {
+    reel: !!SMS_ENVOI,
     campagnes() { return ok(lire(K.camp, []).slice().sort((a, b) => (a.quand || '').localeCompare(b.quand || ''))); },
     programmer(c) {
       const l = lire(K.camp, []);
@@ -202,13 +226,36 @@
         if (o.repete === 'semaine') { const q = new Date(o.quand); do q.setDate(q.getDate() + 7); while (q.getTime() <= Date.now()); o.quand = q.toISOString(); } else o.statut = 'envoyee';
       });
     },
-    // MAQUETTE : rien ne part, le SMS est écrit dans le journal ; PROD : POST /api/sms { messages }
-    envoyer(messages, type) {
-      const j = lire(K.journal, []);
+    // ne rejette jamais : un SMS qui ne part pas ne doit pas bloquer une commande ou une réservation.
+    // → { envoyes, refuses, erreur? (la raison quand tout l'envoi est refusé), resultats }
+    async envoyer(messages, type) {
+      type = type || 'offre';
       const d = maintenant();
-      messages.forEach((m) => j.push({ d, tel: telNorm(m.tel), texte: m.texte, type: type || 'offre' }));
-      ecrire(K.journal, j.slice(-300));
-      return ok(messages.length);
+      if (!SMS_ENVOI) {
+        journaliser(messages.map((m) => ({ d, tel: telNorm(m.tel), texte: m.texte, type, ok: true })));
+        return { envoyes: messages.length, refuses: 0, resultats: messages.map((m) => ({ tel: telNorm(m.tel), ok: true })) };
+      }
+      const resultats = [];
+      let erreur = null;
+      for (let i = 0; i < messages.length; i += SMS_PAQUET) {
+        const paquet = messages.slice(i, i + SMS_PAQUET);
+        let r = null;
+        try {
+          const rep = await fetch(SMS_ENVOI, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, messages: paquet }) });
+          r = await rep.json().catch(() => null);
+          if (!rep.ok || !r || !Array.isArray(r.resultats)) { erreur = (r && r.message) || `le serveur a répondu ${rep.status}`; r = null; }
+        } catch (e) { erreur = 'pas de réseau'; }
+        if (r) resultats.push(...r.resultats);
+        else { paquet.forEach((m) => resultats.push({ tel: telNorm(m.tel), ok: false, erreur })); }
+      }
+      journaliser(messages.map((m, i) => Object.assign({ d, tel: telNorm(m.tel), texte: m.texte, type, ok: !!resultats[i].ok }, resultats[i].ok ? {} : { erreur: resultats[i].erreur })));
+      const envoyes = resultats.filter((x) => x.ok).length;
+      return Object.assign({ envoyes, refuses: resultats.length - envoyes, resultats }, erreur ? { erreur } : {});
+    },
+    // le nom qui s'affiche comme expéditeur (PROD : GET /api/sms le donne, réglé côté serveur)
+    expediteur() {
+      if (!SMS_ENVOI) return ok(SMS_EXPEDITEUR);
+      return fetch(SMS_ENVOI, { credentials: 'same-origin' }).then((r) => r.json()).then((r) => r.expediteur || SMS_EXPEDITEUR, () => SMS_EXPEDITEUR);
     },
     journal() { return ok(lire(K.journal, []).slice().reverse()); },
     onChange(fn) { ecoute([K.camp, K.journal], fn); },

@@ -38,7 +38,8 @@
      'compose'   la composition commence                     { }
      'couche'    une couche se pose sur la pile              { id, kind, index, force (0..1), again }
                  kind : 'pain-bas' | 'pain-haut' | 'steak' | 'galette' | 'fromage' | 'salade' | 'tomate' |
-                        'oignon' | 'jambon' | 'autre' ; again : true quand elle retombe après l'éclaté
+                        'oignon' | 'jambon' | 'lard' | 'autre' ; again : true quand elle retombe après l'éclaté
+                        (sans gluten : les galettes qui remplacent le pain sont des 'galette')
      'fond'      un fromage se met à fondre sur le steak     { id, index }
      'sauce'     la sauce s'étale et coule                    { id, index }
      'eclate'    l'éclaté commence                            { }
@@ -47,7 +48,8 @@
      'envol'     les couches s'envolent                       { }
      'fige'      une carte se fige en image                  { }
    BB.BURGERS : les recettes (clés 'ti-mefia-te', 'mefia-te' (double), …, 'petiot') ;
-   BB.INGREDIENTS : libellés FR/EN ; BB.withPatty(r, 'galette').
+   BB.INGREDIENTS : libellés FR/EN ; BB.withPatty(r, 'galette') ;
+   BB.sansGluten(r) : le pain remplacé par deux galettes de pommes de terre (se combine avec withPatty).
    Étiquettes : crème cernée de sombre, lisibles sur tout fond ; variables CSS
    --bb-lab-ink, --bb-lab-halo, --bb-lab-dot, --bb-lab-ring.
    Script classique (pas de module) ; charger bb-core.js, bb-data.js puis bb-bake.js avant.
@@ -78,7 +80,7 @@
      ====================================================================== */
   const WORDS = {
     pain: { fr: 'pain burger artisanal', en: 'artisan burger bun' },
-    steak: { fr: 'steak haché façon bouchère VBF', en: 'butcher-style French beef patty (VBF)' },
+    steak: { fr: 'steak haché bouchère', en: 'butcher-style beef patty' },
     galette: { fr: 'galette de pommes de terre', en: 'potato rösti' },
     stn: { fr: 'Saint-Nectaire fermier AOP', en: 'farmhouse Saint-Nectaire PDO' },
     bleu: { fr: "Bleu d'Auvergne AOP", en: "Bleu d'Auvergne PDO" },
@@ -86,6 +88,7 @@
     salers: { fr: 'Cantal Salers AOP', en: 'Salers PDO cheese' },
     aurillac: { fr: "Carré d'Aurillac", en: "Carré d'Aurillac soft cheese" },
     chevre: { fr: 'fromage de chèvre moulé à la louche', en: "ladle-moulded goat's cheese" },
+    lard: { fr: 'lard grillé', en: 'grilled bacon' },
     jambon: { fr: 'jambon sec', en: 'dry-cured ham' },
     chorizo: { fr: 'chorizo', en: 'chorizo' },
     poivrons: { fr: 'poivrons', en: 'roasted peppers' },
@@ -98,6 +101,8 @@
     sBleu: { fr: "sauce au Bleu d'Auvergne AOP", en: "Bleu d'Auvergne PDO sauce" },
     sChili: { fr: 'sauce chili', en: 'chili sauce' },
     sCiboulette: { fr: 'sauce crème ciboulette', en: 'sour cream and chive sauce' },
+    // (pas sur la carte : l'option sans gluten de la fiche)
+    sansGluten: { fr: 'galette de pommes de terre (à la place du pain)', en: 'potato rösti (instead of the bun)' },
   };
   const words = (k) => (BB.ING && BB.ING[k]) || WORDS[k];
   // toute langue : bb-i18n.js (BB.trLang : la langue, sinon son dictionnaire, sinon l'anglais) ; à défaut, la langue ou le français
@@ -111,11 +116,12 @@
   const KEY = {
     'bun-top': 'pain', 'bun-bottom': 'pain', steak: 'steak', galette: 'galette',
     'st-nectaire': 'stn', bleu: 'bleu', cantal: 'cantal', salers: 'salers', aurillac: 'aurillac', chevre: 'chevre',
-    jambon: 'jambon', chorizo: 'chorizo', poivrons: 'poivrons', tomato: 'tomates', paillasson: 'paillasson', noix: 'noix', miel: 'miel',
+    lard: 'lard', jambon: 'jambon', chorizo: 'chorizo', poivrons: 'poivrons', tomato: 'tomates', paillasson: 'paillasson', noix: 'noix', miel: 'miel',
     salad: 'salade', 'sauce-sn': 'sStn', 'sauce-bleu': 'sBleu', 'sauce-chili': 'sChili', 'sauce-ciboulette': 'sCiboulette',
+    'galette-bas': 'sansGluten', 'galette-haut': 'sansGluten',
   };
   const LAYER = {};
-  Object.keys(KEY).forEach((id) => { if (id !== 'bun-bottom' && id !== 'bun-top') LAYER[KEY[id]] = id; });
+  Object.keys(KEY).forEach((id) => { if (!/^(bun|galette)-/.test(id)) LAYER[KEY[id]] = id; });
 
   /* ======================================================================
      La place de chaque couche dans la pile (unité = rayon du pain)
@@ -123,12 +129,17 @@
      sprite : texture de l'éclaté ; melt : texture de l'assemblé (fromage fondu,
      sauce nappée) ; melt2 : fromage posé sous un autre (juste une lèvre, pas de
      coulures : un seul rideau par pile) ; fb : couleurs de repli (dessus, tranche).
+     Sans gluten : deux galettes de pommes de terre à la place du pain ; celle du
+     dessous est la galette de la carte (même texture), celle du dessus un chapeau
+     plus doré, plus croustillant.
      ====================================================================== */
   const GEO = {
     'bun-top': { th: 0.6, top: 0.62, r: 1.0, dome: true, fb: ['#C98840', '#E3B877'] },
     'bun-bottom': { th: 0.22, top: 0.235, r: 0.975, label: false, fb: ['#E6C58E', '#C48A46'] },
     steak: { th: 0.245, top: 0.26, r: 0.97, patty: true, fb: ['#5E3524', '#6E4231'] },
     galette: { th: 0.235, top: 0.25, r: 0.97, patty: true, fb: ['#D79A42', '#B47530'] },
+    'galette-bas': { th: 0.235, top: 0.25, r: 0.97, sprite: 'galette', label: false, fb: ['#D79A42', '#B47530'] },
+    'galette-haut': { th: 0.24, top: 0.27, r: 0.98, fb: ['#C98A36', '#A86A26'] },
     paillasson: { th: 0.07, top: 0.1, r: 0.95, fb: ['#DDA650', '#B8782E'] },
     salad: { th: 0.055, top: 0.09, r: 1.12, fb: ['#93C25A', '#5E8F34'] },
     tomato: { th: 0.07, top: 0.1, r: 0.9, fb: ['#E0553C', '#B32A1E'] },
@@ -138,6 +149,7 @@
     salers: { th: 0.02, top: 0.04, r: 0.97, cheese: true, melt: 'salers-melt', fb: ['#E9BC5C', '#D3A246'] },
     aurillac: { th: 0.02, top: 0.04, r: 0.97, cheese: true, melt: 'aurillac-melt', fb: ['#F3E2B6', '#E6D0A0'] },
     chevre: { th: 0.045, top: 0.06, r: 0.62, cheese: true, rounds: true, melt: 'chevre-melt', fb: ['#F8F5EC', '#E8E2D2'] },
+    lard: { th: 0.05, top: 0.09, r: 1.02, fb: ['#A04A36', '#7A3022'] },
     jambon: { th: 0.05, top: 0.09, r: 1.02, fb: ['#9E2E3A', '#7C2029'] },
     chorizo: { th: 0.035, top: 0.06, r: 0.66, fb: ['#C1432A', '#8E2A1A'] },
     poivrons: { th: 0.04, top: 0.07, r: 0.75, fb: ['#D0341F', '#9E2616'] },
@@ -158,23 +170,23 @@
   /* ======================================================================
      Les recettes : à la lettre de la carte (bb-data.js). L'ordre d'empilement,
      lui, n'est pas écrit sur la carte : pain du bas, salade, tomates, steak,
-     fromages fondus dessus (miel sur le chèvre), jambon, chorizo, poivrons,
+     fromages fondus dessus (miel sur le chèvre), lard (ou jambon), chorizo, poivrons,
      pomme paillasson, noix, la sauce glissée sous le pain du haut, pain du haut.
      ====================================================================== */
   const CHEESES = ['st-nectaire', 'bleu', 'cantal', 'salers', 'aurillac', 'chevre'];
-  const ABOVE = ['miel', 'jambon', 'chorizo', 'poivrons', 'paillasson', 'noix'];
+  const ABOVE = ['miel', 'lard', 'jambon', 'chorizo', 'poivrons', 'paillasson', 'noix'];
   // repli, identique à bb-data.js (les ingrédients de chaque burger, dans l'ordre de la carte)
   const LIST = [
-    ['mefia-te', 'Mefia Te', 18.9, 23.9, ['pain', 'steak', 'ouGalette', 'stn', 'bleu', 'cantal', 'jambon', 'tomates', 'paillasson', 'noix', 'salade', 'sStn']],
-    ['bougnat', 'Bougnat', 16.9, 21.9, ['pain', 'steak', 'ouGalette', 'stn', 'jambon', 'paillasson', 'salade', 'sStn']],
-    ['gourmand', 'Gourmand', 18.9, 23.9, ['pain', 'steak', 'ouGalette', 'stn', 'bleu', 'jambon', 'paillasson', 'noix', 'salade', 'sStn']],
-    ['vulcano', 'Vulcano', 16.9, 21.9, ['pain', 'steak', 'ouGalette', 'cantal', 'poivrons', 'chorizo', 'paillasson', 'salade', 'sChili']],
-    ['blue', 'Blue', 16.9, 21.9, ['pain', 'steak', 'ouGalette', 'bleu', 'cantal', 'paillasson', 'noix', 'salade', 'sBleu']],
+    ['vegetario', 'Vegetario', 15.9, 18.9, ['pain', 'galette', 'cantal', 'tomates', 'poivrons', 'salade', 'sCiboulette']],
+    ['bougnat', 'Bougnat', 16.9, 21.9, ['pain', 'steak', 'ouGalette', 'lard', 'stn', 'paillasson', 'salade', 'sStn']],
+    ['blue', 'Blue', 16.9, 21.9, ['pain', 'steak', 'ouGalette', 'bleu', 'paillasson', 'noix', 'salade', 'sBleu']],
+    ['mefia-te', 'Mefia Te', 18.9, 23.9, ['pain', 'steak', 'ouGalette', 'lard', 'bleu', 'stn', 'tomates', 'paillasson', 'noix', 'salade', 'sStn']],
+    ['gourmand', 'Gourmand', 18.9, 23.9, ['pain', 'steak', 'ouGalette', 'lard', 'bleu', 'stn', 'paillasson', 'noix', 'salade', 'sStn']],
+    ['salers', 'Salers', 20.9, 25.9, ['pain', 'steak', 'ouGalette', 'lard', 'salers', 'paillasson', 'salade', 'sStn']],
+    ['vulcano', 'Vulcano', 16.9, 21.9, ['pain', 'steak', 'ouGalette', 'cantal', 'chorizo', 'paillasson', 'poivrons', 'salade', 'sChili']],
+    ['cabri', 'Cabri', 18.9, 23.9, ['pain', 'steak', 'ouGalette', 'lard', 'chevre', 'miel', 'salade', 'sCiboulette']],
     ['rillac', 'Rillac', 17.9, 22.9, ['pain', 'steak', 'ouGalette', 'aurillac', 'paillasson', 'noix', 'salade', 'sBleu']],
-    ['salers', 'Salers', 20.9, 25.9, ['pain', 'steak', 'ouGalette', 'salers', 'jambon', 'paillasson', 'salade', 'sStn']],
-    ['cabri', 'Cabri', 18.9, 23.9, ['pain', 'steak', 'ouGalette', 'chevre', 'jambon', 'miel', 'salade', 'sCiboulette']],
-    ['vegetario', 'Vegetario', 15.9, 18.9, ['pain', 'galette', 'cantal', 'poivrons', 'tomates', 'salade', 'sCiboulette']],
-    ['mefiano', 'Mefiano', 21.9, 26.9, ['pain', 'steak', 'ouGalette', 'stn', 'bleu', 'cantal', 'chevre', 'jambon', 'chorizo', 'tomates', 'paillasson', 'poivrons', 'noix', 'salade', 'sStn']],
+    ['mefiano', 'Mefiano', 21.9, 26.9, ['pain', 'steak', 'ouGalette', 'lard', 'bleu', 'stn', 'chevre', 'paillasson', 'noix', 'tomates', 'chorizo', 'poivrons', 'salade', 'sStn']],
   ];
 
   function stackOf(ids, patty, double) {
@@ -216,15 +228,15 @@
     BURGERS['ti-' + key] = recipeFrom('ti-' + key, "Ti' " + name, p1, false, ings);
     BURGERS[key] = recipeFrom(key, name, p2, true, ings);
   });
-  // Le Petiot (menu enfant) : sa carte a ses propres mots (« steak haché VBF », « salade et mesclun »)
+  // Le Petiot (menu enfant) : sa carte a ses propres mots (« steak haché bouchère », « salade mélangée »)
   const petiotItem = BB.MENU_OTHER && BB.MENU_OTHER.find((it) => it.id === 'petiot');
   BURGERS.petiot = recipeFrom('petiot', petiotItem ? petiotItem.name.fr : 'Le Petiot', petiotItem ? petiotItem.price : 13.9, false,
-    ['pain', 'steak', 'ouGalette', 'cantal', 'tomates', 'salade', 'sStn'], {
+    ['pain', 'steak', 'ouGalette', 'salade', 'tomates', 'cantal', 'sStn'], {
       kids: true,
       words: {
         pain: { fr: 'pain burger artisanal', en: 'artisan bun' },
-        steak: { fr: 'steak haché VBF', en: 'French beef patty' },
-        salade: { fr: 'salade et mesclun', en: 'salad and mesclun' },
+        steak: { fr: 'steak haché bouchère', en: 'beef patty' },
+        salade: { fr: 'salade mélangée', en: 'mixed salad' },
       },
     });
   BB.BURGERS = BURGERS;
@@ -238,12 +250,22 @@
     return Object.assign({}, r, { patty, veggie: patty === 'galette', layers: sw(r.layers), ingredients: sw(r.ingredients) });
   };
 
+  /* la même recette sans gluten : le pain remplacé par deux galettes de pommes de terre (dessous et chapeau) ;
+     se combine avec withPatty, dans un sens comme dans l'autre (galette + sans gluten : trois galettes) */
+  const SANS_GLUTEN = { 'bun-bottom': 'galette-bas', 'bun-top': 'galette-haut' };
+  BB.sansGluten = function (recipe) {
+    const r = typeof recipe === 'string' ? BURGERS[recipe] : recipe;
+    if (!r || !r.layers || r.sansGluten) return r;
+    const sw = (a) => a.map((i) => SANS_GLUTEN[i] || i);
+    return Object.assign({}, r, { sansGluten: true, layers: sw(r.layers), ingredients: sw(r.ingredients) });
+  };
+
   // le libellé d'une couche dans une recette, avec les mots de la carte
   function labelOf(L, recipe, lang) {
     const key = KEY[L.id];
     const w = (recipe.words && recipe.words[key]) || words(key);
     let t = w ? trL(w, lang) : L.id;
-    if (L.g.patty && recipe.double) t = (DOUBLE[lang] || 'double ') + t; // « double steak haché façon bouchère VBF »
+    if (L.g.patty && recipe.double) t = (DOUBLE[lang] || 'double ') + t; // « double steak haché bouchère »
     return cap(t);
   }
 
@@ -260,7 +282,10 @@
   const DROP = 1.7; // hauteur d'où tombent les couches
   const PORT_W = 1.1, PORT_DY = 0.05; // devant un hublot : burger assemblé ≈ 1,1 × son diamètre, un peu sous son centre
   // pour le son : la nature d'une couche qui se pose, et la force de l'impact (l'épaisseur fait le poids)
-  const KIND = { 'bun-bottom': 'pain-bas', 'bun-top': 'pain-haut', steak: 'steak', galette: 'galette', salad: 'salade', tomato: 'tomate', jambon: 'jambon', oignon: 'oignon' };
+  const KIND = {
+    'bun-bottom': 'pain-bas', 'bun-top': 'pain-haut', steak: 'steak', galette: 'galette', 'galette-bas': 'galette', 'galette-haut': 'galette',
+    salad: 'salade', tomato: 'tomate', lard: 'lard', jambon: 'jambon', oignon: 'oignon',
+  };
   const kindOf = (L) => KIND[L.id] || (L.cheese ? 'fromage' : 'autre');
   const forceOf = (L) => r2(clamp(0.25 + 2.5 * L.th, 0.2, 1));
 
@@ -1268,7 +1293,7 @@
     /* ---------- l'image figée (cartes) : le burger assemblé, peint une fois dans un canvas ---------- */
     _stillKey() {
       const dpr = Math.min(2.5, window.devicePixelRatio || 1);
-      return [this.recipe.id, this.recipe.patty, this._w, this._h, dpr].join('|');
+      return [this.recipe.id, this.recipe.patty, this.recipe.sansGluten ? 'sg' : '', this._w, this._h, dpr].join('|');
     }
     _showCached() {
       if (!this._w || !this._h) return false;

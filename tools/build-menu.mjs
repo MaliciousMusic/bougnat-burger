@@ -33,8 +33,9 @@ for (const cat of BB.CATS) {
     for (const it of BB.MENU_OTHER.filter((x) => x.cat === cat.id)) {
       const ps = it.variants ? it.variants.map((v) => v.price) : [];
       const prix = it.variants ? (Math.min(...ps) !== Math.max(...ps) ? 'dès ' : '') + eur(Math.min(...ps)) : it.price != null ? eur(it.price) : it.surPlace ? 'sur place uniquement' : '';
-      const vars = it.variants ? `<ul>${it.variants.map((v) => `<li>${esc(v.name.fr)}${v.desc ? ` (${esc(v.desc.fr)})` : ''} : ${eur(v.price)}</li>`).join('')}</ul>` : '';
-      out += `<li class="item plain"><h4>${esc(it.name.fr)}</h4>${prix ? `<span class="price">${prix}</span>` : ''}${it.desc ? `<p>${esc(it.desc.fr)}</p>` : ''}${vars}</li>\n`;
+      const vars = it.variants ? `<ul>${it.variants.map((v) => `<li>${esc(v.name.fr)}${v.desc ? ` (${esc(v.desc.fr)})` : ''} : ${eur(v.price)}${v.surPlace && !it.surPlace ? ', sur place' : ''}</li>`).join('')}</ul>` : '';
+      const surPlace = it.surPlace && (it.price != null || it.variants) ? ' · sur place uniquement' : '';
+      out += `<li class="item plain"><h4>${esc(it.name.fr)}</h4>${prix ? `<span class="price">${prix}${surPlace}</span>` : ''}${it.desc ? `<p>${esc(it.desc.fr)}</p>` : ''}${vars}</li>\n`;
     }
     out += '</ul>\n';
   }
@@ -57,6 +58,7 @@ const menu = {
           // végétarien seulement s'il l'est tel que servi (le Vegetario) : la galette « possible » ne suffit pas (jambon, chorizo…)
           { '@type': 'MenuItem', name: "Ti' " + b.name.fr, description: BB.burgerDesc(b, 'fr', false), offers: offer(b.price), ...(b.id === 'vegetario' ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {}) },
           { '@type': 'MenuItem', name: b.name.fr + ' (double)', description: BB.burgerDesc(b, 'fr', true), offers: offer(b.double), ...(b.id === 'vegetario' ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {}) },
+          { '@type': 'MenuItem', name: "Ti' " + b.name.fr + ' sans gluten', description: BB.burgerDesc(b, 'fr', false, true), offers: offer(b.price), suitableForDiet: 'https://schema.org/GlutenFreeDiet' },
         ])
       : BB.MENU_OTHER.filter((x) => x.cat === cat.id && !x.variants).map((it) => ({
           '@type': 'MenuItem', name: it.name.fr,
@@ -66,7 +68,7 @@ const menu = {
     // les familles de boissons (softs, bières, vins) : une sous-section chacune, un article par bouteille
     const subs = BB.MENU_OTHER.filter((x) => x.cat === cat.id && x.variants).map((it) => ({
       '@type': 'MenuSection', name: it.name.fr, ...(it.desc ? { description: it.desc.fr } : {}),
-      hasMenuItem: it.variants.map((v) => ({ '@type': 'MenuItem', name: v.name.fr, ...(v.desc ? { description: v.desc.fr } : {}), offers: offer(v.price) })),
+      hasMenuItem: it.variants.map((v) => { const sp = it.surPlace || v.surPlace; return { '@type': 'MenuItem', name: v.name.fr, ...(v.desc || sp ? { description: [v.desc ? v.desc.fr : '', sp ? 'Sur place uniquement.' : ''].filter(Boolean).join('. ') } : {}), offers: offer(v.price) }; }),
     }));
     return { '@type': 'MenuSection', name: cat.name.fr, ...(items.length ? { hasMenuItem: items } : {}), ...(subs.length ? { hasMenuSection: subs } : {}) };
   }),
@@ -81,7 +83,7 @@ const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'sa
 const hours = [1, 2, 3, 4, 5, 6, 0].map((d) => `- ${days[d]} : ${I.hours[d].length ? I.hours[d].map(([a, b]) => `${a}–${b}`).join(' et ') : 'fermé'}`).join('\n');
 let llms = `# Bougnat Burger
 
-> Restaurant de burgers au terroir auvergnat à Clermont-Ferrand, ouvert depuis le 2 février 2012. Burgers maison au Saint-Nectaire fermier, Cantal, Salers et Bleu d'Auvergne (AOP), steak haché façon bouchère VBF (viande bovine française) ou galette de pommes de terre, pain artisanal, frites et salade maison. Sur place, à emporter, en livraison. Réservation possible.
+> Restaurant de burgers au terroir auvergnat à Clermont-Ferrand, ouvert depuis le 2 février 2012. Burgers maison au Saint-Nectaire fermier, Cantal, Salers et Bleu d'Auvergne (AOP), steak haché bouchère (viande bovine origine France) ou galette de pommes de terre, pain artisanal, frites et salade maison. Sur place, à emporter, en livraison. Réservation possible.
 
 ## Informations pratiques
 - Adresse : ${I.address.street}, ${I.address.zip} ${I.address.city}
@@ -95,26 +97,30 @@ let llms = `# Bougnat Burger
 ${hours}
 
 ## La carte (prix en euros, service compris)
-Chaque burger existe en « Ti' » (un steak) ou en double, et peut se faire avec une galette de pommes de terre à la place du steak (option végétarienne). Tous sont servis avec frites maison et salade maison.
+Chaque burger existe en « Ti' » (un steak) ou en double (+5 € avec un second steak, +3 € avec une seconde galette). Le steak peut être remplacé par une galette de pommes de terre (option végétarienne) ; sans gluten, des galettes de pommes de terre remplacent le pain (des traces restent possibles). Tous sont servis avec frites maison et salade.
+Fromages au lait cru : Saint-Nectaire fermier et Salers ; pasteurisés : Bleu d'Auvergne, Cantal jeune, Carré d'Aurillac, chèvre.
 `;
 for (const b of BB.BURGER_LIST) llms += `- Ti' ${b.name.fr} : ${eur(b.price)} ; ${b.name.fr} double ${eur(b.double)}. ${BB.burgerDesc(b, 'fr', false)}\n`;
 for (const cat of BB.CATS.filter((c) => c.id !== 'burgers')) {
   llms += `\n### ${cat.name.fr}\n`;
   for (const it of BB.MENU_OTHER.filter((x) => x.cat === cat.id)) {
-    llms += `- ${it.name.fr}${it.price != null ? ` : ${eur(it.price)}` : it.surPlace ? ' (sur place uniquement)' : ''}${it.desc ? `. ${it.desc.fr}` : ''}\n`;
-    if (it.variants) for (const v of it.variants) llms += `  - ${v.name.fr}${v.desc ? ` (${v.desc.fr})` : ''} : ${eur(v.price)}\n`;
+    llms += `- ${it.name.fr}${it.price != null ? ` : ${eur(it.price)}` : ''}${it.surPlace ? ' (sur place uniquement)' : ''}${it.desc ? `. ${it.desc.fr}` : ''}\n`;
+    if (it.variants) for (const v of it.variants) llms += `  - ${v.name.fr}${v.desc ? ` (${v.desc.fr})` : ''} : ${eur(v.price)}${v.surPlace && !it.surPlace ? ' (sur place)' : ''}\n`;
   }
 }
 llms += `
 ## Commander à emporter
-Burgers, plats, desserts et boissons se commandent dans le site, onglet « Commander » : on choisit un créneau de retrait (midi ou soir, les jours d'ouverture), on laisse son prénom, son téléphone et un mot pour la cuisine (allergies). Les desserts et boissons à emporter sont ceux qui ont un prix ci-dessus ; les autres se dégustent sur place. Alcool : vente interdite aux mineurs, une pièce d'identité peut être demandée au retrait. L'abus d'alcool est dangereux pour la santé.
+Burgers, grillades, salades, wraps et menu enfant se commandent dans le site, onglet « Commander », tels qu'ils sont à la carte : pas de supplément à emporter. En boissons, seulement les canettes et les bières en bouteille ; desserts, vins, apéritifs et boissons chaudes se dégustent sur place. On choisit un créneau de retrait (midi, et le soir du mercredi et du jeudi : pas de vente à emporter le vendredi et le samedi soir) ; une commande est prête en 30 minutes environ. Au-delà de 4 commandes en cours en cuisine, il faut appeler le restaurant. On laisse son prénom, son téléphone et un mot pour la cuisine (allergies). Alcool : vente interdite aux mineurs, une pièce d'identité peut être demandée au retrait. L'abus d'alcool est dangereux pour la santé.
 Dans cette maquette, le paiement est simulé : pour commander pour de vrai aujourd'hui, appeler le ${I.phoneLabel} ou passer par les plateformes de livraison ci-dessous.
 
 ## Réserver une table
 Onglet « Réserver » : jour, midi ou soir, heure, nombre de couverts, prénom et téléphone ; le restaurant confirme par SMS. À partir de 10 personnes, il faut appeler le restaurant (${I.phoneLabel}) pour confirmer.
 
 ## Allergènes
-La fiche de chaque plat indique les allergènes déduits de sa composition (gluten, lait, œufs, fruits à coque, poisson, sulfites) ; la liste complète est à confirmer auprès du restaurant.
+Les burgers et le menu enfant suivent la fiche allergènes du restaurant : gluten, œufs, lait, moutarde et sésame pour tous ; fruits à coque en plus pour le Mefia Te, le Blue, le Gourmand, le Rillac et le Mefiano. Pour les autres plats, la fiche indique les allergènes déduits de leur composition, à confirmer auprès du restaurant. Le restaurant ne peut pas garantir l'absence de traces.
+
+## Carte de fidélité
+Un point par personne et par passage. Cinq cadeaux : un café (1 point), un demi (3 points), une pinte (6 points), le mug (9 points), le t-shirt (12 points).
 `;
 llms += `
 ## Livraison
@@ -124,7 +130,7 @@ ${I.delivery.map((d) => `- ${d.name} : ${d.url}`).join('\n')}
 Français (par défaut), anglais, espagnol et chinois simplifié : ${canonical}/?lang=en · ${canonical}/?lang=es · ${canonical}/?lang=zh
 
 ## English
-Bougnat Burger is a burger restaurant in Clermont-Ferrand (Auvergne, France), open since 2012, serving homemade burgers made with local PDO cheeses (Saint-Nectaire, Cantal, Salers, Bleu d'Auvergne), French beef or a potato rösti, homemade fries and salad. Open Wednesday to Saturday, lunch and dinner. Takeaway orders (burgers, desserts, soft drinks, local craft beers and wines) and table bookings on the site; for 10 people or more, call ${I.phoneLabel}. English version: ${canonical}/?lang=en
+Bougnat Burger is a burger restaurant in Clermont-Ferrand (Auvergne, France), open since 2012, serving homemade burgers made with local PDO cheeses (Saint-Nectaire, Cantal, Salers, Bleu d'Auvergne), French beef or a potato rösti, homemade fries and salad. Open Wednesday to Saturday, lunch and dinner. Takeaway orders (dishes, canned soft drinks and bottled local craft beers; not on Friday and Saturday evenings) and table bookings on the site; for 10 people or more, call ${I.phoneLabel}. English version: ${canonical}/?lang=en
 
 ## Español
 Bougnat Burger es un restaurante de hamburguesas en Clermont-Ferrand (Auvernia, Francia), abierto desde 2012: hamburguesas caseras con quesos DOP de Auvernia (Saint-Nectaire, Cantal, Salers, Bleu d'Auvergne), ternera francesa o tortita de patata, patatas fritas caseras. Abre de miércoles a sábado, mediodía y noche. Pedidos para llevar y reservas en la web; a partir de 10 personas, llamar al ${I.phoneLabel}. Versión en español: ${canonical}/?lang=es
