@@ -9,7 +9,7 @@
   'use strict';
   const BB = (window.BB = window.BB || {});
   const $ = (s, r = document) => r.querySelector(s);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 
   const st = { day: null, service: 'midi', time: null, guests: 2 };
@@ -114,7 +114,7 @@
     // la demande part au restaurant (MAQUETTE : le comptoir de ce navigateur)
     suivie = null;
     if (BB.restoApi) {
-      const r = await BB.restoApi.resas.creer({ nom: name.value.trim(), tel: phone.value, jour: BB.restoApi.jourDe(d), heure: st.time, couverts: st.guests });
+      const r = await BB.restoApi.resas.creer({ nom: name.value.trim(), tel: phone.value, jour: BB.restoApi.jourDe(d), heure: st.time, couverts: st.guests, note: ($('#resa-note') || { value: '' }).value.trim() });
       suivie = r.id;
     }
     const done = $('#resa-done');

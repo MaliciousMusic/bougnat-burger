@@ -9,7 +9,7 @@
   'use strict';
   const BB = (window.BB = window.BB || {});
   const $ = (s, r = document) => r.querySelector(s);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
   const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
   const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
@@ -280,10 +280,10 @@
       num = cmd.id;
       suivie = cmd.id;
     }
-    const lines = cart.map((l) => `<li><span>${l.qty} × ${esc(lineName(l))}${lineOption(l) ? ` <small>(${esc(lineOption(l))})</small>` : ''}</span><b>${esc(BB.fmtPriceL(l.unit * l.qty))}</b></li>`).join('');
+    const lines = cart.map((l) => `<li><span>${Number(l.qty) || 0} × ${esc(lineName(l))}${lineOption(l) ? ` <small>(${esc(lineOption(l))})</small>` : ''}</span><b>${esc(BB.fmtPriceL(l.unit * l.qty))}</b></li>`).join('');
     const t = $('#ticket');
     t.innerHTML = `<svg class="ticket-stamp" aria-hidden="true"><use href="#tampon"/></svg><h3>${esc(BB.t('thanks', { n: name.value.trim() }))}</h3>
-      <p>${esc(BB.t('orderNum'))}</p><p class="num">${num}</p>
+      <p>${esc(BB.t('orderNum'))}</p><p class="num">${esc(num)}</p>
       ${suivie ? `<p class="co-statut" id="co-statut" data-statut="nouvelle" aria-live="polite"><i aria-hidden="true"></i><span>${esc(BB.t('cmdNouvelle'))}</span></p>` : ''}
       <p><b>${esc(BB.t('pickupAt', { d: dayLabel(slot.date), t: BB.fmtTime(slot.t) }))}</b></p>
       ${note && note.value.trim() ? `<p class="note-cuisine"><b>${esc(BB.t('noteCuisine'))}</b> ${esc(note.value.trim())}</p>` : ''}

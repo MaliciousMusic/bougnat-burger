@@ -19,6 +19,30 @@
        sms.envoyer         POST  /api/sms { type, messages }    (admin : par Brevo ; déjà prêt, voir SMS_ENVOI plus bas)
        sms.expediteur      GET   /api/sms                       (admin : le nom d'expéditeur réglé sur le serveur)
      onChange se branche alors sur des notifications du serveur (SSE ou WebSocket) au lieu de l'événement « storage ».
+   · SÉCURITÉ : ce que le serveur DOIT faire en PROD (la maquette croit le navigateur ; le serveur, jamais) :
+     - Tout ce qui vient du site est tapé par n'importe qui : types vérifiés, longueurs bornées (nom 40, téléphone
+       20, note 240), id / statut / cree / maj / imprime jamais repris du client ; gardé comme du texte, jamais
+       interprété (requêtes SQL préparées, pas de HTML) ; le comptoir l'échappe à l'affichage (esc d'admin.js).
+     - Commande : prix et total RECALCULÉS au serveur depuis la carte et ses réglages (ids de plats et de variantes
+       vérifiés ; épuisés, masqués, « sur place seulement » refusés ; quantités entières de 1 à 20, 30 lignes au
+       plus), créneau revérifié (jour ouvert, pas de retrait le vendredi ni le samedi soir, 30 min de préparation,
+       pause, plafond des commandes en cuisine). La commande n'existe qu'après le webhook Stripe signé
+       (checkout.session.completed, signature vérifiée), jamais sur la seule parole du navigateur.
+     - Réservation : jour et heure parmi les créneaux ouverts, couverts de 1 à BB.INFO.maxGuests (au-delà : le
+       téléphone), capacité du service vérifiée au serveur.
+     - Contre les abus : limites par IP et par numéro (par ex. 5 commandes et 5 réservations par heure et par IP,
+       3 demandes en attente par numéro), Cloudflare Turnstile sur les formulaires si ça déborde, mobile valide.
+     - Le suivi côté client (le ticket qui passe à « Prête », la réservation « Confirmée ») : à la création, le
+       serveur rend un jeton secret (128 bits, crypto) et le client ne lit que SA commande avec. Jamais de
+       GET /api/commandes/B-102 ouvert : les numéros se suivent (et les R-XXXX n'ont que 20 bits), n'importe qui
+       lirait les noms et téléphones des autres.
+     - Les appels « admin » exigent la session du comptoir (derrière Cloudflare Access ; cookie HttpOnly, Secure,
+       SameSite=Strict) et vérifient l'en-tête Origin (pas de requête forgée par un autre site) ; le public ne fait
+       que lire carte.reglages et la pause.
+     - RGPD : nom et téléphone sont des données personnelles, pour cette commande ou réservation seulement : effacés
+       ou anonymisés après quelques mois (la maquette garde 60 jours de commandes, 90 de réservations), numéros du
+       journal des SMS masqués, durées écrites dans la politique de confidentialité et le registre des traitements.
+     - Les SMS ne partent que par functions/api/sms.js du comptoir : la clé Brevo ne va jamais dans un navigateur.
    ========================================================================== */
 (function () {
   'use strict';
@@ -35,12 +59,19 @@
   // le jour à Paris, AAAA-MM-JJ (les épuisés « du jour » et la numérotation des commandes en dépendent)
   const jourDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const aujourdhui = () => jourDe(BB.parisNow ? BB.parisNow() : new Date());
+  // n caractères tirés au hasard (crypto, sans biais : les octets au-delà de 247 sont rejetés, 248 = 8 × 31)
   const alea = (n) => {
     const A = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-    const r = new Uint8Array(n);
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(r); else r.forEach((_, i) => { r[i] = Math.random() * 256; });
-    return Array.from(r, (b) => A[b % A.length]).join('');
+    let s = '';
+    while (s.length < n) {
+      const r = new Uint8Array(n * 2);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(r); else r.forEach((_, i) => { r[i] = Math.random() * 256; });
+      for (const b of r) if (b < 248 && s.length < n) s += A[b % A.length];
+    }
+    return s;
   };
+  // un texte tapé par le client : borné (le serveur refait ce contrôle, voir plus haut)
+  const texte = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
   function changer(cle, id, fn) {
     const l = lire(cle, []);
     const x = l.find((o) => o.id === id);
@@ -66,7 +97,8 @@
       // le numéro du jour : B-101, B-102… (court, facile à crier au comptoir)
       const duJour = l.filter((o) => jourDe(new Date(o.cree)) === jour).length;
       const cmd = Object.assign({ note: '', alcool: false, lang: 'fr' }, copie(c), {
-        id: 'B-' + (101 + duJour), cree: maintenant(), maj: maintenant(), statut: 'nouvelle', imprime: 0, tel: telNorm(c.tel),
+        id: 'B-' + (101 + duJour), cree: maintenant(), maj: maintenant(), statut: 'nouvelle', imprime: 0, tel: telNorm(c.tel).slice(0, 20),
+        nom: texte(c.nom, 40), note: texte(c.note, 240),
       });
       l.push(cmd);
       // on garde 60 jours de commandes dans la maquette
@@ -93,7 +125,8 @@
     creer(r) {
       const l = lire(K.resa, []);
       const resa = Object.assign({ note: '', source: 'site' }, copie(r), {
-        id: 'R-' + alea(4), cree: maintenant(), maj: maintenant(), tel: telNorm(r.tel), couverts: Math.max(1, Math.round(Number(r.couverts) || 1)),
+        id: 'R-' + alea(4), cree: maintenant(), maj: maintenant(), tel: telNorm(r.tel).slice(0, 20), couverts: Math.max(1, Math.min(60, Math.round(Number(r.couverts) || 1))),
+        nom: texte(r.nom, 40), note: texte(r.note, 240),
         statut: r.source === 'telephone' ? 'confirmee' : 'demande',
       });
       l.push(resa);

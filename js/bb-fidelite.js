@@ -12,7 +12,7 @@
   const BB = (window.BB = window.BB || {});
   const $ = (s, r = document) => r.querySelector(s);
   const NS = 'http://www.w3.org/2000/svg';
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const f1 = (n) => Math.round(n * 10) / 10;
   const svgEl = (tag, attrs, parent) => {
     const e = document.createElementNS(NS, tag);
@@ -21,6 +21,7 @@
     return e;
   };
 
+  const VERSION = ((document.currentScript && /\?v=[^&"]+/.exec(document.currentScript.src)) || [''])[0]; // (la peinture suit l'estampille)
   const F = () => BB.FIDELITE;
   const MAX = () => BB.fidMax();
   const seuil = (k) => F().paliers[k].seuil; // les points du k-ième cadeau (1, 3, 6, 9, 12)
@@ -31,56 +32,27 @@
   const marquerVu = () => { if (carte) BB.store.set('fid-vu:' + carte.id, carte.points); rendreEtat(); };
 
   /* ---------- la chaîne des Puys, du nord au sud : de la Louchadière au puy de Dôme ----------
-     Treize puys dans leur ordre réel, chacun avec sa forme (cône de scories et son cratère, cône égueulé,
-     dôme de lave en cloche, le puy de Dôme et son antenne) et son altitude ; relief exagéré (×3 environ),
-     comme sur les tables d'orientation. Les cinq puys à cadeau portent un palier (BB.FIDELITE.paliers),
-     espacés à peu près comme leurs points.
+     Les cinq puys à cadeau, peints comme l'ouverture (assets/img/puys/chaine.svg, tools/puys/fidelite.py) :
+     la Louchadière égueulée, le dôme de Chopine, le grand cône boisé de Côme, Pariou et son cratère, le puy de Dôme
+     (profil relevé sur photo) ; relief exagéré (×3 environ), comme sur les tables d'orientation, et espacés à peu
+     près comme leurs points. Le bougnat marche sur leur crête (CRETE, la ligne même de la peinture).
      La bande est plus large que l'écran : on la fait glisser, et elle suit le bougnat quand il marche. */
-  const W = 1780, H = 212, SOL = 198, X0 = 40;
-  // altitude (m) → hauteur dans le dessin ; au-dessus de 1 300 m on tasse un peu, pour que le Dôme tienne sous les noms
-  const haut = (alt) => (Math.min(alt, 1300) - 920) * 0.3 + Math.max(0, alt - 1300) * 0.19;
-  const PUYS = [
-    { nom: 'Puy de la Louchadière', alt: 1200, x: 174, w: 78, type: 'cone', top: 0.2, cratere: 0.1, egueule: -1, foret: 0.9, palier: 0 },
-    { nom: 'Puy de Jume', alt: 1162, x: 300, w: 48, type: 'cone', top: 0.14, foret: 1 },
-    { nom: 'Puy de la Coquille', alt: 1153, x: 383, w: 42, type: 'cone', top: 0.18, foret: 1 },
-    { nom: 'Puy Chopine', alt: 1181, x: 478, w: 40, type: 'dome', k: 0.55, foret: 0.45, palier: 1 },
-    { nom: 'Puy des Gouttes', alt: 1137, x: 582, w: 52, type: 'cone', top: 0.24, cratere: 0.08, foret: 1 },
-    { nom: 'Grand Suchet', alt: 1233, x: 706, w: 64, type: 'cone', top: 0.2, cratere: 0.06, foret: 0.8 },
-    { nom: 'Puy de Côme', alt: 1253, x: 860, w: 88, type: 'cone', top: 0.24, cratere: 0.07, foret: 0.95, palier: 2 },
-    { nom: 'Puy de Clierzou', alt: 1185, x: 996, w: 48, type: 'dome', k: 0.8, foret: 1 },
-    { nom: 'Puy de Pariou', alt: 1209, x: 1116, w: 66, type: 'cone', top: 0.26, cratere: 0.14, foret: 0.2, palier: 3 },
-    { nom: 'Puy des Goules', alt: 1146, x: 1246, w: 52, type: 'cone', top: 0.2, cratere: 0.08, foret: 0.7 },
-    { nom: 'Grand Sarcoui', alt: 1147, x: 1348, w: 42, type: 'dome', k: 0.45, foret: 0.3 },
-    { nom: 'Petit Puy de Dôme', alt: 1288, x: 1498, w: 58, type: 'cone', top: 0.22, cratere: 0.1, foret: 0 },
-    { nom: 'Puy de Dôme', alt: 1465, x: 1648, w: 100, type: 'pdd', foret: 0.3, palier: 4, dxCadeau: -14 },
-  ];
-  PUYS.forEach((p) => { p.h = haut(p.alt); });
-  const CADEAUX = PUYS.filter((p) => p.palier != null).sort((a, b) => a.palier - b.palier);
-  const plateau = (x) => 18 + 3 * Math.sin(x * 0.011) + 2 * Math.sin(x * 0.027 + 1.3);
-  const lisse = (v) => v * v * (3 - 2 * v);
-  function forme(p, x) {
-    const u = (x - p.x) / p.w, a = Math.abs(u);
-    if (a >= 1) return 0;
-    let t;
-    if (p.type === 'dome') t = Math.pow(1 - a * a, p.k); // dôme de lave : une cloche
-    else if (p.type === 'pdd') { // le puy de Dôme : large, épaulé, plus raide côté sud
-      const b = u < 0 ? a * 1.04 : a * 0.96;
-      t = b >= 1 ? 0 : Math.pow(1 - Math.pow(b, 2.2), 1.25);
-    } else { // cône de scories : flancs droits, rebord du cratère, pied qui s'évase
-      t = a <= p.top ? 1 : lisse(1 - (a - p.top) / (1 - p.top));
-      if (p.cratere && a < p.top) t -= p.cratere * (1 - (a / p.top) ** 2);
-      if (p.egueule && u * p.egueule > 0) t -= 0.24 * Math.exp(-(((a - p.top * 0.7) / 0.2) ** 2)); // le cratère ouvert d'un côté
-    }
-    const base = plateau(p.x);
-    return base + (p.h - base) * Math.max(0, t);
+  // CHAINE:START (généré par tools/puys/fidelite.py : la crête peinte dans assets/img/puys/chaine.svg)
+  const W = 1130, H = 212, SOL = 194, X0 = 36;
+  const CRETE = '0,182.6 8,181.8 15,181.4 22,181.2 29,181.3 32,180.2 36,178.3 42,174.9 49,170.2 55,165.5 62,159.5 67,154.8 73,148.8 80,141.3 92,127.7 95,124.7 97,123.2 99,122 103,120.2 105,118.6 108,119.7 110,119.7 113,119 122,115.9 125,115.1 127,114.9 132,115.2 134,114.8 135,114.9 137,117 142,121.1 144,122.9 163,144.6 170,151.9 177,158.6 184,164.7 190,169.4 196,173.6 202,177.3 206,179.3 210,181 222,180.3 232,180.2 243,180.8 255,182.1 257,180.1 260,176.7 265,170 270,162.5 283,142.3 287,136.4 291,131 294,127.2 304,115.7 306,114 307,113.6 308,113.6 309,113.7 311,114.7 318,119.3 322,122.9 326,127.2 330,132.3 335,139.3 351,164.1 357,172.8 361,177.9 365,182.1 368,184.5 370,185.6 371,185.9 372,190.1 383,190.4 393,190.1 404,189.2 422,187.1 423,185 427,183.9 432,181.7 437,178.8 442,175.6 451,168.7 460,160.8 470,151 480,140.2 489,129.8 504,111.5 507,108.4 513,103.4 516,100.1 517,99.6 519,99.1 523,97.4 525,96.9 527,96.7 532,97.4 534,97.3 536,96.8 540,95.3 543,94.8 546,95.1 551,96.9 557,98 561,99.2 563,99.6 564,100.1 567,103.4 573,108.4 576,111.5 590,128.6 598,138 607,147.9 616,157 625,165.3 633,171.9 641,177.6 648,181.7 661,181.1 680,181.1 683,180 686,178.7 689,177.1 693,174.6 698,171 704,166.1 709,161.6 715,155.6 721,149 727,142 743,121.5 745,119.4 750,114.8 752,112.3 753,112.2 754,112.8 756,113.2 761,113.1 768,113.7 775,113.1 780,113.2 782,112.8 783,112.2 784,112.3 786,114.8 791,119.4 793,121.5 805,137 811,144.4 819,153.4 826,160.6 834,167.8 841,173.2 845,175.9 849,178.2 852,179.6 853,179.5 873,166 884,158.9 902,148 920,137.8 933,128.9 943,121.4 953,113.2 962,104.9 976,91.5 981,87 988,81.5 995,76.6 1001,73.1 1005,71.3 1009,69.8 1013,68.6 1017,67.7 1022,66.9 1026,66.5 1030,66.5 1034,66.9 1038,67.5 1042,68.5 1045,69.5 1049,71.3 1053,73.5 1056,75.6 1064,81.8 1074,90.5 1084,100.1 1101,117 1112,127.5 1123,137.5 1130,143.0';
+  const PUYS = [{"nom": "Puy de la Louchadière", "alt": 1200, "x": 134.6, "y": 114.5, "palier": 0}, {"nom": "Puy Chopine", "alt": 1181, "x": 307.8, "y": 113.5, "palier": 1}, {"nom": "Puy de Côme", "alt": 1253, "x": 543.4, "y": 94.8, "palier": 2}, {"nom": "Puy de Pariou", "alt": 1209, "x": 752.4, "y": 111.8, "palier": 3}, {"nom": "Puy de Dôme", "alt": 1465, "x": 1015.0, "y": 48.7, "palier": 4}];
+  // CHAINE:END
+  const CX = [], CY = [];
+  CRETE.split(' ').forEach((c) => { const [x, y] = c.split(','); CX.push(+x); CY.push(+y); });
+  function relief(x) { // la ligne de crête en x (y du dessin), interpolée
+    if (x <= CX[0]) return CY[0];
+    let i = 1;
+    while (i < CX.length - 1 && CX[i] < x) i++;
+    const t = Math.min(1, (x - CX[i - 1]) / (CX[i] - CX[i - 1] || 1));
+    return CY[i - 1] + (CY[i] - CY[i - 1]) * t;
   }
-  function relief(x) { // la ligne de crête en x (y du dessin)
-    let best = plateau(x);
-    PUYS.forEach((p) => { if (Math.abs(x - p.x) < p.w) best = Math.max(best, forme(p, x)); });
-    return SOL - best;
-  }
-  const domine = (p, x) => forme(p, x) >= SOL - relief(x) - 0.01;
-  const sommet = (p) => ({ x: p.x, y: SOL - p.h });
+  const CADEAUX = PUYS.slice().sort((a, b) => a.palier - b.palier);
+  const sommet = (p) => ({ x: p.x, y: p.y });
   // la position du bougnat pour un nombre de points : d'un puy à cadeau au suivant, posé sur la crête
   function position(pts) {
     const p = Math.max(0, Math.min(MAX(), pts));
@@ -109,78 +81,16 @@
     S.piste = piste;
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fid-svg', 'aria-hidden': 'true' }, piste);
     svg.style.aspectRatio = `${W} / ${H}`;
-    const defs = svgEl('defs', {}, svg);
-    defs.innerHTML = `
-      <linearGradient id="fid-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C2238"/><stop offset=".38" stop-color="#6E4757"/><stop offset=".66" stop-color="#E2AFA4"/><stop offset=".9" stop-color="#F9DE9E"/></linearGradient>
-      <linearGradient id="fid-puys" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C8A3A"/><stop offset=".5" stop-color="#5D6A2A"/><stop offset="1" stop-color="#3F4A1C"/></linearGradient>
-      <radialGradient id="fid-soleil"><stop offset="0" stop-color="#FFF1C6"/><stop offset=".55" stop-color="#F9DE9E" stop-opacity=".85"/><stop offset="1" stop-color="#F2B48C" stop-opacity="0"/></radialGradient>
-      <linearGradient id="fid-brume" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C9B0" stop-opacity="0"/><stop offset="1" stop-color="#F2C9B0" stop-opacity=".35"/></linearGradient>`;
     const g = svgEl('g', {}, svg);
-    svgEl('rect', { width: W, height: H, fill: 'url(#fid-ciel)' }, g);
-    // les étoiles du haut du ciel, le soleil couchant derrière le puy de Dôme
+    svgEl('image', { href: 'assets/img/puys/chaine.svg' + VERSION, width: W, height: H, preserveAspectRatio: 'none' }, g);
+    // quelques étoiles au plus haut du ciel ; le puy de Dôme : son antenne et son feu
     const r = BB.rng ? BB.rng(7) : Math.random;
-    for (let i = 0; i < 100; i++) svgEl('circle', { cx: f1(r() * W), cy: f1(r() * 60), r: f1(0.35 + r() * 0.75), fill: '#FFF6D8', opacity: f1(0.2 + r() * 0.5) }, g);
-    svgEl('circle', { cx: 1690, cy: 92, r: 96, fill: 'url(#fid-soleil)' }, g);
-    svgEl('circle', { cx: 1690, cy: 92, r: 22, fill: '#FFE7B0', opacity: 0.95 }, g);
-    // au loin : les monts Dore, puis une première ligne de collines, en aplats lavés, et la brume du soir
-    const loin = (y0, a, f, ph, col, op) => {
-      let d = `M0 ${H}`;
-      for (let x = 0; x <= W; x += 6) d += `L${x} ${f1(y0 - a * (0.5 + 0.5 * Math.sin(x * f + ph)) * (0.6 + 0.4 * Math.sin(x * f * 2.7 + ph * 2)))}`;
-      svgEl('path', { d: d + `L${W} ${H}Z`, fill: col, opacity: op }, g);
-    };
-    loin(160, 38, 0.009, 2.2, '#B6A9C0', 0.5);
-    loin(172, 20, 0.022, 0.4, '#9A98AE', 0.55);
-    svgEl('rect', { y: 120, width: W, height: 80, fill: 'url(#fid-brume)' }, g);
-    // la chaîne
-    svgEl('path', { d: crete(0, W) + `L${W} ${H}L0 ${H}Z`, fill: 'url(#fid-puys)' }, g);
-    PUYS.forEach((p) => {
-      // le flanc tourné vers le couchant (à droite) éclairé, l'autre dans l'ombre
-      let clair = '';
-      for (let x = p.x; x <= p.x + p.w; x += 2) if (domine(p, x)) clair += `${clair ? 'L' : 'M'}${f1(x)} ${f1(relief(x))}`;
-      if (clair) svgEl('path', { d: clair + `L${f1(p.x + p.w * 0.6)} ${SOL + 8}L${f1(p.x + p.w * 0.06)} ${SOL + 8}Z`, fill: '#A3B061', opacity: p.foret > 0.6 ? 0.18 : 0.3 }, g);
-      let ombre = '';
-      for (let x = p.x - p.w; x <= p.x - p.w * 0.08; x += 2) if (domine(p, x)) ombre += `${ombre ? 'L' : 'M'}${f1(x)} ${f1(relief(x) + 1)}`;
-      if (ombre) svgEl('path', { d: ombre + `L${f1(p.x - p.w * 0.14)} ${SOL + 8}L${f1(p.x - p.w * 0.85)} ${SOL + 8}Z`, fill: '#252B12', opacity: 0.24 }, g);
-    });
-    // les forêts : des houppiers serrés sur les flancs boisés (Côme, Jume, la Coquille…), pas sur les puys d'herbe
-    const bois = svgEl('g', {}, g);
-    const rb = BB.rng ? BB.rng(23) : Math.random;
-    PUYS.forEach((p) => {
-      if (!p.foret) return;
-      const limite = plateau(p.x) + (p.h - plateau(p.x)) * p.foret;
-      for (let x = p.x - p.w * 0.97; x <= p.x + p.w * 0.97; x += 2.6) {
-        if (!domine(p, x)) continue;
-        const y = relief(x), hauteur = SOL - y;
-        if (hauteur > limite) continue;
-        for (let rang = 0; rang < 3; rang++) {
-          const yy = y + 2 + rang * 5 + rb() * 2;
-          if (yy > SOL + 4) break;
-          svgEl('circle', { cx: f1(x + (rb() - 0.5) * 2), cy: f1(yy), r: f1(2 + rb() * 1.4), fill: rb() < 0.5 ? '#34401A' : '#3F4A1C', opacity: f1(0.8 - rang * 0.2) }, bois);
-        }
-      }
-    });
-    svgEl('path', { d: crete(0, W), fill: 'none', stroke: '#C8E3A0', 'stroke-width': 1.2, 'stroke-linejoin': 'round', opacity: 0.5 }, g);
-    // le puy de Dôme : le chemin des Muletiers en lacets, l'observatoire, l'antenne et son feu
-    const dome = PUYS[PUYS.length - 1], ds = sommet(dome);
-    // (la demi-largeur du Dôme à une hauteur donnée, côté est : on inverse sa forme)
-    const base = plateau(dome.x);
-    const demi = (hh) => dome.w * Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, (hh - base) / (dome.h - base)), 1 / 1.25)), 1 / 2.2) / 0.96;
-    let lacets = '';
-    for (let k = 0; k <= 10; k++) {
-      const hh = base + 10 + k * ((dome.h - base - 18) / 10);
-      const l = demi(hh);
-      lacets += `${k ? 'L' : 'M'}${f1(dome.x + l * (k % 2 ? 0.5 : 0.82))} ${f1(SOL - hh)}`;
-    }
-    svgEl('path', { d: lacets, fill: 'none', stroke: '#F5EAD4', 'stroke-width': 0.5, opacity: 0.32, 'stroke-linejoin': 'round' }, g);
-    const xo = dome.x - 34, yo = relief(xo);
-    svgEl('rect', { x: xo - 4, y: f1(yo - 3), width: 8, height: 4, fill: '#D8C6A8' }, g);
-    svgEl('path', { d: `M${xo - 4} ${f1(yo - 3)}l4-2.2 4 2.2z`, fill: '#D8C6A8' }, g);
-    svgEl('rect', { x: dome.x + 4.2, y: f1(ds.y - 24), width: 2.2, height: 24.5, fill: '#F5EAD4' }, g);
-    svgEl('rect', { x: dome.x + 4.2, y: f1(ds.y - 18), width: 2.2, height: 3, fill: '#E5673A' }, g);
-    svgEl('rect', { x: dome.x + 4.2, y: f1(ds.y - 10), width: 2.2, height: 3, fill: '#E5673A' }, g);
-    S.feu = svgEl('circle', { cx: dome.x + 5.3, cy: f1(ds.y - 25.5), r: 1.5, fill: '#E5673A', class: 'fid-feu' }, g);
-    // le sol de devant
-    svgEl('path', { d: `M0 ${SOL + 6}C400 ${SOL - 1} 1000 ${SOL + 9} ${W} ${SOL + 3}V${H}H0Z`, fill: '#252B12' }, g);
+    for (let i = 0; i < 60; i++) svgEl('circle', { cx: f1(r() * W * 0.8), cy: f1(r() * 34), r: f1(0.35 + r() * 0.6), fill: '#FFF6D8', opacity: f1(0.2 + r() * 0.45) }, g);
+    const dome = CADEAUX[CADEAUX.length - 1], ds = sommet(dome);
+    svgEl('rect', { x: dome.x - 1.1, y: f1(ds.y - 24), width: 2.2, height: 24.8, fill: '#F5EAD4' }, g);
+    svgEl('rect', { x: dome.x - 1.1, y: f1(ds.y - 18), width: 2.2, height: 3, fill: '#E5673A' }, g);
+    svgEl('rect', { x: dome.x - 1.1, y: f1(ds.y - 10), width: 2.2, height: 3, fill: '#E5673A' }, g);
+    S.feu = svgEl('circle', { cx: dome.x, cy: f1(ds.y - 25.5), r: 1.5, fill: '#E5673A', class: 'fid-feu' }, g);
     // le sentier : tout le chemin en pointillés crème, la part déjà faite en pomme
     const fin = CADEAUX[CADEAUX.length - 1].x;
     svgEl('path', { d: crete(X0, fin), fill: 'none', stroke: '#F5EAD4', 'stroke-width': 1.2, 'stroke-dasharray': '1.5 3.5', 'stroke-linecap': 'round', opacity: 0.6 }, g);
@@ -194,8 +104,8 @@
     PUYS.forEach((p, i) => {
       const s = sommet(p);
       const cadeau = p.palier != null;
-      const yNom = i % 2 ? 36 : 14;
-      const xc = p.x + (p.dxCadeau || 0);
+      const yNom = 14;
+      const xc = p.x;
       const bas = cadeau ? s.y - 26 : s.y - 4;
       svgEl('path', { d: `M${xc} ${yNom + 11}V${f1(bas)}`, class: 'fid-trait' }, noms);
       const t = svgEl('text', { x: xc, y: yNom, 'text-anchor': 'middle', class: 'fid-nom' + (cadeau ? ' cadeau' : '') }, noms);

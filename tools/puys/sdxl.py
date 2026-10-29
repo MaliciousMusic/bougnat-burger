@@ -52,6 +52,21 @@ PRESETS = {
              "jagged mountains, torch, flame, fire, smoke, minimalist, simple, plain, empty, flat vector, cartoon, "
              "neon green, lime green, oversaturated, sepia, grunge, paper texture, film grain, noise, speckles, dots, "
              "blurry, lowres, jpeg artifacts")),
+    # chaine : la bande de la carte de fidélité (tools/puys/fidelite.py), cinq puys en panorama
+    "chaine": dict(
+        prompt=("highly detailed vintage travel poster painting, wide panorama of five extinct volcanoes of the Chaine des Puys "
+                "in Auvergne at sunset, from left to right: a forested breached scoria cone, a steep wooded lava dome, a large "
+                "cone covered in dense beech forest, a perfect grassy cone with a round crater rim, and the large rounded "
+                "Puy de Dome with a winding mule path, golden rim light on the right slopes, long evening shadows on the left "
+                "slopes, dense forest canopy with individually painted tree crowns lit on one side, distant lavender blue "
+                "hills, pastel green meadows with hedgerows on the plateau, dark grassy foreground bank, dusk sky"),
+        style=("gouache and airbrush illustration in the style of Roger Broders and Cassandre, 1930s art deco railway poster, "
+               "crisp shapes, subtle soft gradients, intricate fine detail, calm refined harmonious palette, masterpiece"),
+        neg=("text, letters, words, typography, title, watermark, signature, logo, frame, border, margin, photo, "
+                            "photograph, photorealistic, 3d render, cgi, people, animals, houses, village, castle, snow, glacier, "
+                            "alpine peaks, sharp peaks, jagged mountains, tv mast, antenna, tower, smoke, fire, minimalist, flat "
+                            "vector, cartoon, neon green, lime green, oversaturated, sepia, grunge, paper texture, film grain, "
+                            "noise, speckles, dots, blurry, lowres, jpeg artifacts")),
 }
 
 

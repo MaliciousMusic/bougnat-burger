@@ -110,7 +110,7 @@
     'fid.kicker': 'The loyalty card',
     'fid.title': 'Heading for the Puy de Dôme',
     'fid.lede': 'One point per person, every visit. A coffee from your very first point, then a half pint, a pint, the Bougnat mug and T-shirt, each at the top of a volcano.',
-    'fid.alt': 'The Chaîne des Puys, a gift on five of its summits; the little bougnat walks from one summit to the next as the points add up.',
+    'fid.alt': 'Five volcanoes of the Chaîne des Puys, a gift at the top of each; the little bougnat walks from one summit to the next as the points add up.',
     'fid.step1': 'Create your card',
     'fid.step1.t': 'Your first name, surname and phone number: that\'s all.',
     'fid.step2': 'Show your QR code',

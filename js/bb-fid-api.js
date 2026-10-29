@@ -16,6 +16,21 @@
      (ou des notifications du serveur) au lieu de l'événement « storage ».
    Une carte : { id, prenom, nom, tel, cree, points, remis, passages: [{ d, n }], sms }.
    sms : le client a accepté de recevoir les offres et les soirées par SMS (case à part, jamais cochée d'office).
+   · SÉCURITÉ : ce que le serveur DOIT faire en PROD (la maquette croit le navigateur ; le serveur, jamais) :
+     - L'id (BB-XXXX-XXXX : 8 caractères parmi 31, ≈ 40 bits, tirés au hasard cryptographique, sans biais) est créé
+       par le serveur, unique. Il désigne la carte au comptoir (le QR code) mais NE SUFFIT PAS à la lire : moi, get,
+       reglerSms et supprimer côté client exigent un jeton secret (128 bits) remis à la création et gardé sur le
+       téléphone ; sans lui, un id deviné (ou lu par-dessus l'épaule) ne donne ni le nom ni le numéro. Lectures par
+       id limitées par IP.
+     - creer : prénom et nom de 40 caractères au plus, mobile français valide, une seule carte par numéro, limite
+       par IP (par ex. 5 par heure, Cloudflare Turnstile si ça déborde) ; points, remis, passages et id jamais
+       repris du client. sms = consentement : jamais coché d'office, date gardée (smsLe), retiré par STOP (Brevo).
+     - crediter, annuler, remettre, chercher, toutes : admin seulement (session du comptoir derrière Cloudflare
+       Access, en-tête Origin vérifié) ; n entier de 1 à 40 ; chaque passage tracé (qui, quand) ; un plafond par
+       carte et par jour (par ex. 2 passages) contre les points fabriqués au comptoir.
+     - Les noms viennent des clients : échappés à l'affichage (le comptoir passe tout par esc), jamais interprétés.
+     - RGPD : une carte sans passage depuis 3 ans est effacée (durée conseillée par la CNIL pour un client inactif),
+       supprimer efface vraiment (pas un simple drapeau), la politique de confidentialité dit tout cela.
    ========================================================================== */
 (function () {
   'use strict';
@@ -43,13 +58,17 @@
     BB.store.del('fidelite');
   })();
 
+  // 8 caractères tirés au hasard (crypto ; sans biais : les octets au-delà de 247 sont rejetés, 248 = 8 × 31)
   function nouvelId(existe) {
     const A = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
     for (;;) {
-      const r = new Uint8Array(8);
-      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(r);
-      else r.forEach((_, i) => { r[i] = Math.random() * 256; });
-      const s = Array.from(r, (b) => A[b % A.length]).join('');
+      let s = '';
+      while (s.length < 8) {
+        const r = new Uint8Array(16);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(r);
+        else r.forEach((_, i) => { r[i] = Math.random() * 256; });
+        for (const b of r) if (b < 248 && s.length < 8) s += A[b % A.length];
+      }
       const id = `BB-${s.slice(0, 4)}-${s.slice(4)}`;
       if (!existe[id]) return id;
     }
@@ -74,7 +93,7 @@
     },
     creer({ prenom, nom, tel, sms }) {
       const c = lire();
-      const carte = { id: nouvelId(c), prenom: String(prenom).trim(), nom: String(nom).trim(), tel: telNorm(tel), cree: new Date().toISOString(), points: 0, remis: 0, passages: [], sms: !!sms, smsLe: sms ? new Date().toISOString() : null };
+      const carte = { id: nouvelId(c), prenom: String(prenom).trim().slice(0, 40), nom: String(nom).trim().slice(0, 40), tel: telNorm(tel).slice(0, 20), cree: new Date().toISOString(), points: 0, remis: 0, passages: [], sms: !!sms, smsLe: sms ? new Date().toISOString() : null };
       c[carte.id] = carte;
       ecrire(c);
       BB.store.set(MOI, carte.id);

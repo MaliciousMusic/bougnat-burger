@@ -8,7 +8,7 @@
   const BB = (window.BB = window.BB || {});
   const $ = (s, r = document) => r.querySelector(s);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 
   /* ---------- le tampon « frites maison » de la fiche : les mots courbés en haut et en bas, le cornet gravé au centre ---------- */

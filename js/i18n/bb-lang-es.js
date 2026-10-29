@@ -104,7 +104,7 @@
       'fid.kicker': 'La tarjeta de fidelidad',
       'fid.title': 'Rumbo al Puy de Dôme',
       'fid.lede': 'Un punto por persona en cada visita. Un café desde el primer punto, luego una caña, una pinta, la taza y la camiseta del Bougnat, cada uno en la cima de un volcán.',
-      'fid.alt': 'La Chaîne des Puys, con un regalo en cinco de sus cimas; el pequeño bougnat avanza de una cima a otra a medida que suma puntos.',
+      'fid.alt': 'Cinco volcanes de la Chaîne des Puys, con un regalo en la cima de cada uno; el pequeño bougnat avanza de una cima a otra a medida que suma puntos.',
       'fid.step1': 'Crea tu tarjeta',
       'fid.step1.t': 'Tu nombre, tu apellido y tu número de teléfono: nada más.',
       'fid.step2': 'Enseña tu código QR',

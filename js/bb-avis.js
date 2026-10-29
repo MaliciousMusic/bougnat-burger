@@ -8,7 +8,7 @@
   'use strict';
   const BB = (window.BB = window.BB || {});
   const $ = (s, r = document) => r.querySelector(s);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const etoile = '<svg aria-hidden="true"><use href="#i-etoile"/></svg>';
 
   function carte(a) {

@@ -44,7 +44,8 @@
 
   /* ---------- onglets ---------- */
   function route(first) {
-    const raw = decodeURIComponent((location.hash || '#accueil').slice(1));
+    let raw = '';
+    try { raw = decodeURIComponent((location.hash || '#accueil').slice(1)); } catch (e) { /* adresse mal formée (%) : l'accueil */ }
     let view = VIEWS.includes(raw) ? raw : null;
     let target = null;
     if (!view) {

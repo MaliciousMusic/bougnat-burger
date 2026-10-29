@@ -1,0 +1,32 @@
+# Les en-têtes du site pour l'hébergement de production (Cloudflare Pages ou Netlify : même format).
+# GitHub Pages les ignore : la page porte déjà sa CSP et sa politique de référent en <meta> (index.html).
+# · CSP : tout vient du site (polices hébergées ici, aucun script d'ailleurs) ; pas de script en ligne ; les workers
+#   des textures naissent d'une adresse blob: ; styles en ligne permis (attributs style des dessins). Le paiement
+#   Stripe Checkout est une simple redirection : rien à ajouter ; une intégration Stripe dans la page demanderait
+#   https://js.stripe.com (script-src, frame-src) et https://api.stripe.com (connect-src).
+# · Jamais dans le cadre d'un autre site ; HSTS (à n'allonger avec preload qu'une fois le domaine définitif) ;
+#   aucune permission sensible (le site n'utilise ni caméra, ni micro, ni position).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), display-capture=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# La page : toujours revalidée (les CSS et JS portent leur ?v=, estampillé par tools/bump.mjs)
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+
+# Polices et images : une semaine
+/assets/*
+  Cache-Control: public, max-age=604800
+
+# Les outils et labos de l'atelier n'ont rien à faire dans les moteurs (mieux : ne pas les publier du tout)
+/tools/*
+  X-Robots-Tag: noindex, nofollow
+/lab/*
+  X-Robots-Tag: noindex, nofollow
