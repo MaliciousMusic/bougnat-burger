@@ -82,7 +82,8 @@
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fid-svg', 'aria-hidden': 'true' }, piste);
     svg.style.aspectRatio = `${W} / ${H}`;
     const g = svgEl('g', {}, svg);
-    svgEl('image', { href: 'assets/img/puys/chaine.svg' + VERSION, width: W, height: H, preserveAspectRatio: 'none' }, g);
+    // la peinture : posée quand on ouvre l'onglet (voirChaine), pas au démarrage
+    S.peinture = svgEl('image', { width: W, height: H, preserveAspectRatio: 'none' }, g);
     // quelques étoiles au plus haut du ciel ; le puy de Dôme : son antenne et son feu
     const r = BB.rng ? BB.rng(7) : Math.random;
     for (let i = 0; i < 60; i++) svgEl('circle', { cx: f1(r() * W * 0.8), cy: f1(r() * 34), r: f1(0.35 + r() * 0.6), fill: '#FFF6D8', opacity: f1(0.2 + r() * 0.45) }, g);
@@ -213,6 +214,7 @@
     } else D.poseProfil(B.P, D.POSES.debout, t, false);
   }
   function placer(pts, dy = 0) {
+    if (!S.perso) return; // (la bande n'est dessinée qu'à la première ouverture de l'onglet)
     const p = position(pts);
     S.perso.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y + dy)})`);
     if (suivi) cadrer(p.x);
@@ -439,9 +441,24 @@
     });
   }
 
+  /* la bande se dessine à la première ouverture de l'onglet, pas au démarrage ; le bougnat vient du film
+     (bb-bougnat-dessin.js, chargé à la demande par bb-app.js) : en attendant, sa silhouette de repli */
+  function assurerDessin() {
+    if (S.piste) return;
+    dessiner();
+    placer(B.pts);
+    if (!BB.BougnatDessin && BB.chargerFilm) BB.chargerFilm().then(() => {
+      if (!S.perso || B.P || !BB.BougnatDessin) return;
+      S.perso.innerHTML = '';
+      monterBougnat(S.perso);
+      mesurer();
+      placer(B.pts);
+      pose(0);
+    });
+  }
+
   BB.fidelite = {
     init() {
-      dessiner();
       initForm();
       initMembre();
       rendre();
@@ -460,8 +477,11 @@
         if (!c) { if (carte) { carte = null; B.pts = 0; cible = 0; rendre(); placer(0); } return; }
         if (!carte || c.points !== carte.points) arrivee(c, true); else { carte = c; rendre(); }
       }));
+      const voirChaine = () => { assurerDessin(); if (S.peinture && !S.peinture.getAttribute('href')) S.peinture.setAttribute('href', 'assets/img/puys/chaine.svg' + VERSION); };
+      if (document.getElementById('fidelite') && document.getElementById('fidelite').classList.contains('is-active')) voirChaine();
       BB.on('view', (v) => {
         if (v !== 'fidelite') return;
+        voirChaine();
         requestAnimationFrame(() => {
           mesurer();
           if (suivi) cadrer(position(B.pts).x);

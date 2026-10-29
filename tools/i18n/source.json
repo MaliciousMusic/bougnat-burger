@@ -28,6 +28,10 @@
    "fr": "Horaires d'ouverture",
    "en": "Opening hours"
   },
+  "home.kicker": {
+   "fr": "Burgers · Clermont-Ferrand",
+   "en": "Burgers in Clermont-Ferrand"
+  },
   "home.title1": {
    "fr": "Le burger d'Auvergne,",
    "en": "The Auvergne burger,"
@@ -164,6 +168,98 @@
    "fr": "Itinéraire",
    "en": "Directions"
   },
+  "faq.title": {
+   "fr": "Questions fréquentes",
+   "en": "Frequently asked questions"
+  },
+  "faq.ou.q": {
+   "fr": "Où se trouve le Bougnat Burger à Clermont-Ferrand ?",
+   "en": "Where is Bougnat Burger in Clermont-Ferrand?"
+  },
+  "faq.ou.a": {
+   "fr": "Au 10 boulevard Léon-Malfreyt, 63000 Clermont-Ferrand, en centre-ville : à quelques minutes à pied de la place de Jaude (tram A, arrêt Jaude), à deux pas du jardin Lecoq et du musée Bargoin.",
+   "en": "At 10 boulevard Léon-Malfreyt, 63000 Clermont-Ferrand, in the city centre: a few minutes' walk from Place de Jaude (tram A, Jaude stop), close to the Jardin Lecoq park and the Bargoin museum."
+  },
+  "faq.horaires.q": {
+   "fr": "Quand est-ce ouvert, le samedi soir aussi ?",
+   "en": "When are you open? Saturday evenings too?"
+  },
+  "faq.horaires.a": {
+   "fr": "Du mercredi au samedi, midi et soir : de 11h30 à 14h, puis de 18h30 à 22h (22h15 le vendredi et le samedi). Fermé le dimanche, le lundi et le mardi.",
+   "en": "Wednesday to Saturday, lunch and dinner: 11:30 am to 2 pm, then 6:30 pm to 10 pm (10:15 pm on Friday and Saturday). Closed on Sunday, Monday and Tuesday."
+  },
+  "faq.emporter.q": {
+   "fr": "Peut-on prendre un burger à emporter ?",
+   "en": "Can I get a burger to take away?"
+  },
+  "faq.emporter.a": {
+   "fr": "Oui : burgers, grillades, salades, wraps et menu enfant, tels qu'à la carte, avec les canettes et les bières en bouteille. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le <a href=\"tel:+33760120063\">07 60 12 00 63</a>. On commande dans l'onglet <a href=\"#commander\">Commander</a> ; en livraison, avec Uber Eats, Deliveroo ou Raboule.",
+   "en": "Yes: burgers, grills, salads, wraps and the kids' menu, as on the menu, plus canned soft drinks and bottled beers. An order is ready 30 minutes later. No takeaway on Friday and Saturday evenings; when 4 orders are already being prepared, please call <a href=\"tel:+33760120063\">07 60 12 00 63</a>. Order in the <a href=\"#commander\">Order</a> tab; for delivery, use Uber Eats, Deliveroo or Raboule."
+  },
+  "faq.gluten.q": {
+   "fr": "Y a-t-il des burgers sans gluten ?",
+   "en": "Do you have gluten-free burgers?"
+  },
+  "faq.gluten.a": {
+   "fr": "Oui, chaque burger existe sans gluten : il se sert entre deux galettes de pommes de terre, à la place du pain. La cuisine travaille aussi le pain : des traces restent possibles.",
+   "en": "Yes, every burger can be made gluten-free: it comes between two potato röstis instead of the bun. Our kitchen also handles bread, so traces remain possible."
+  },
+  "faq.veggie.q": {
+   "fr": "Et pour les végétariens ?",
+   "en": "What about vegetarians?"
+  },
+  "faq.veggie.a": {
+   "fr": "Le Ti' Vegetario : galette de pommes de terre, Cantal jeune AOP, tomate, poivron au paprika mariné maison, salade, sauce crème ciboulette (15,90 €, double 18,90 €). Dans les autres burgers, une galette de pommes de terre peut remplacer le steak : le Blue et le Rillac n'ont alors ni viande ni charcuterie ; les autres gardent du lard ou du chorizo.",
+   "en": "The Ti' Vegetario: potato rösti, young Cantal PDO, tomato, homemade paprika-marinated peppers, salad, sour cream and chive sauce (€15.90, double €18.90). In the other burgers, a potato rösti can replace the beef patty: the Blue and the Rillac then have no meat at all; the others still have bacon or chorizo."
+  },
+  "faq.fromages.q": {
+   "fr": "Quels fromages d'Auvergne, et lesquels sont au lait cru ?",
+   "en": "Which Auvergne cheeses, and which are raw-milk?"
+  },
+  "faq.fromages.a": {
+   "fr": "Quatre AOP d'Auvergne : Saint-Nectaire fermier, Cantal, Salers et Bleu d'Auvergne, plus du Carré d'Aurillac et du chèvre. Le Saint-Nectaire fermier et le Salers sont au lait cru, les autres sont pasteurisés. Pendant la grossesse, le Blue, le Rillac, le Cabri et le Vegetario n'ont ni lait cru ni charcuterie crue : le filtre « femme enceinte » de la <a href=\"#carte\">carte</a> les montre, et l'équipe vous renseigne en cas de doute.",
+   "en": "Four Auvergne PDO cheeses: farmhouse Saint-Nectaire, Cantal, Salers and Bleu d'Auvergne, plus Carré d'Aurillac and goat's cheese. Farmhouse Saint-Nectaire and Salers are raw-milk cheeses; the others are pasteurised. During pregnancy, the Blue, the Rillac, the Cabri and the Vegetario have neither raw milk nor cured meats: the “Pregnant” filter on the <a href=\"#carte\">menu</a> shows them, and the team is happy to help if in doubt."
+  },
+  "faq.frites.q": {
+   "fr": "Les frites sont-elles maison ?",
+   "en": "Are the fries homemade?"
+  },
+  "faq.frites.a": {
+   "fr": "Oui : chaque burger est servi avec des frites maison et une salade. Sur place, l'assiette de frites maison se prend aussi en supplément (5,90 €).",
+   "en": "Yes: every burger comes with homemade fries and a salad. When eating in, you can also order an extra plate of homemade fries (€5.90)."
+  },
+  "faq.bieres.q": {
+   "fr": "Quelles bières artisanales d'Auvergne ?",
+   "en": "Which Auvergne craft beers do you serve?"
+  },
+  "faq.bieres.a": {
+   "fr": "La Brasserie des Sagnes, installée dans les Combrailles, à la pression et en bouteille, et la Brasserie Desprat en bouteille ; côté vins, des Côtes d'Auvergne (Boudes, Chateaugay, Corent) et du Saint-Pourçain. Les bières en bouteille se prennent aussi à emporter.",
+   "en": "Brasserie des Sagnes, brewed in the Combrailles, on draught and in bottles, and Brasserie Desprat in bottles; for wine, Côtes d'Auvergne (Boudes, Chateaugay, Corent) and Saint-Pourçain. Bottled beers can also be taken away."
+  },
+  "faq.prix.q": {
+   "fr": "Combien coûte un burger ?",
+   "en": "How much is a burger?"
+  },
+  "faq.prix.a": {
+   "fr": "De 15,90 € (Ti' Vegetario) à 21,90 € (Ti' Mefiano), frites maison et salade comprises. En double : 5 € de plus avec un second steak, 3 € avec une seconde galette. Le menu enfant Lo Petiot, pour les moins de 12 ans : 13,90 €. Prix nets, service compris.",
+   "en": "From €15.90 (Ti' Vegetario) to €21.90 (Ti' Mefiano), homemade fries and salad included. Double: €5 more with a second beef patty, €3 more with a second rösti. The Lo Petiot kids' menu, for under-12s: €13.90. Prices include service."
+  },
+  "faq.resa.q": {
+   "fr": "Comment réserver une table ?",
+   "en": "How do I book a table?"
+  },
+  "faq.resa.a": {
+   "fr": "Dans l'onglet <a href=\"#reserver\">Réserver</a> : le jour, midi ou soir, l'heure et le nombre de couverts ; le restaurant confirme par SMS. À partir de 10 personnes, appelez le <a href=\"tel:+33760120063\">07 60 12 00 63</a>.",
+   "en": "In the <a href=\"#reserver\">Book</a> tab: the day, lunch or dinner, the time and the number of guests; the restaurant confirms by text message. For 10 people or more, call <a href=\"tel:+33760120063\">07 60 12 00 63</a>."
+  },
+  "faq.fid.q": {
+   "fr": "Comment marche la carte de fidélité ?",
+   "en": "How does the loyalty card work?"
+  },
+  "faq.fid.a": {
+   "fr": "Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café dès 1 point, un demi à 3, une pinte à 6, le mug du Bougnat à 9 et le t-shirt à 12. La carte se crée dans l'onglet <a href=\"#fidelite\">Fidélité</a>.",
+   "en": "One point per person on every visit, by showing your QR code at the counter. Five gifts: a coffee from 1 point, a half pint at 3, a pint at 6, the Bougnat mug at 9 and the T-shirt at 12. Create your card in the <a href=\"#fidelite\">Rewards</a> tab."
+  },
   "foot.legal": {
    "fr": "Mentions légales et confidentialité",
    "en": "Legal notice and privacy"
@@ -187,6 +283,10 @@
   "carte.fine": {
    "fr": "Prix nets, service compris. Allergènes : demandez à l'équipe, elle vous renseigne plat par plat.",
    "en": "Prices include service. Allergies: ask the team, they will go through each dish with you."
+  },
+  "carte.faq": {
+   "fr": "Sans gluten, végétarien, à emporter : les questions fréquentes",
+   "en": "Gluten-free, vegetarian, takeaway: frequently asked questions"
   },
   "cmd.title": {
    "fr": "Commander",
@@ -459,8 +559,8 @@
    "attr": "aria-label"
   },
   "fid.alt": {
-   "fr": "La chaîne des Puys, un cadeau sur cinq de ses sommets ; le petit bougnat avance d'un sommet à l'autre au fil des points.",
-   "en": "The Chaîne des Puys, a gift on five of its summits; the little bougnat walks from one summit to the next as the points add up.",
+   "fr": "Cinq puys de la chaîne, un cadeau au sommet de chacun ; le petit bougnat avance d'un sommet à l'autre au fil des points.",
+   "en": "Five volcanoes of the Chaîne des Puys, a gift at the top of each; the little bougnat walks from one summit to the next as the points add up.",
    "attr": "aria-label"
   },
   "close": {
@@ -479,12 +579,12 @@
    "attr": "aria-label"
   },
   "meta.title": {
-   "fr": "Bougnat Burger · Le burger d'Auvergne à Clermont-Ferrand depuis 2012",
-   "en": "Bougnat Burger · The Auvergne burger in Clermont-Ferrand since 2012"
+   "fr": "Bougnat Burger · Restaurant de burgers auvergnats à Clermont-Ferrand",
+   "en": "Bougnat Burger · Auvergne burger restaurant in Clermont-Ferrand"
   },
   "meta.desc": {
-   "fr": "Bougnat Burger, 10 bd Léon-Malfreyt à Clermont-Ferrand : burgers au Saint-Nectaire, Cantal et Bleu d'Auvergne AOP, steak haché bouchère, frites maison. Du mercredi au samedi, midi et soir. Réservation, à emporter, livraison.",
-   "en": "Bougnat Burger, 10 bd Léon-Malfreyt in Clermont-Ferrand: burgers with Saint-Nectaire, Cantal and Bleu d'Auvergne PDO cheeses, butcher-style French beef, homemade fries. Wednesday to Saturday, lunch and dinner. Book a table, take away, delivery."
+   "fr": "Restaurant de burgers maison à Clermont-Ferrand, près de la place de Jaude : Saint-Nectaire, Cantal et Bleu d'Auvergne AOP, frites maison, bières artisanales d'Auvergne. Du mercredi au samedi, midi et soir ; sur place, à emporter, sans gluten ou végétarien.",
+   "en": "Homemade burger restaurant in Clermont-Ferrand, near Place de Jaude: Saint-Nectaire, Cantal and Bleu d'Auvergne PDO cheeses, homemade fries, Auvergne craft beers. Wednesday to Saturday, lunch and dinner; eat in, take away, gluten-free or vegetarian."
   },
   "tab.us": {
    "fr": null,

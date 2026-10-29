@@ -62,6 +62,7 @@
     }
     if (BB.on) BB.on('view', replay);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  // (scripts différés : ils s'exécutent avant DOMContentLoaded, qui attend qu'ils soient tous là)
+  if (document.readyState === 'complete') init();
+  else document.addEventListener('DOMContentLoaded', init);
 })();

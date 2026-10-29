@@ -64,7 +64,7 @@
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html, body { height: 100%; }
+html, body { height: 100%; touch-action: manipulation; }
 body {
   margin: 0;
   background: var(--charbon) var(--grain);
@@ -78,6 +78,18 @@ body {
   color-scheme: dark;
 }
 img { max-width: 100%; display: block; }
+/* les barres de défilement (ordinateur) : fines, sans flèches, une pastille pomme sur fond transparent, plus franche
+   au survol ; les rangées qu'on fait glisser au doigt les cachent toujours (scrollbar-width: none, plus bas) */
+::-webkit-scrollbar { width: 10px; height: 10px; } /* Chrome, Edge, Safari : la pastille seule, sans flèches */
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-thumb { background: rgba(200, 227, 160, 0.28) padding-box; border: 3px solid transparent; border-radius: 999px; }
+:hover::-webkit-scrollbar-thumb { background-color: rgba(200, 227, 160, 0.45); }
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: rgba(200, 227, 160, 0.7); }
+@supports (-moz-appearance: none) { /* Firefox : les propriétés standard (Chrome ignorerait les pseudo-éléments) */
+  * { scrollbar-width: thin; scrollbar-color: rgba(200, 227, 160, 0.28) transparent; }
+  *:hover { scrollbar-color: rgba(200, 227, 160, 0.55) transparent; }
+}
 svg { display: block; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -1364,8 +1376,9 @@ li.ecarte .ecarte-ic b { font-size: 30px; }
 .splash-paysage .pl-lointain { animation-duration: 2.2s; }
 .splash-paysage .pl-dome { animation-duration: 1.9s; animation-delay: 0.05s; }
 .splash-paysage .pl-plaine { animation-duration: 1.5s; animation-delay: 0.1s; }
-.splash-paysage .pl-premier { animation-duration: 1.2s; animation-delay: 0.15s; }
+.splash-paysage .pl-premier { animation: monte-net 1.2s var(--ease) both; } /* sans fondu : l'image se peint tout de suite (LCP) */
 @keyframes monte { from { transform: translate(-50%, 36%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@keyframes monte-net { from { transform: translate(-50%, 36%); } to { transform: translate(-50%, 0); } }
 .splash > :not(.splash-paysage) { position: relative; z-index: 1; }
 .splash.is-gone { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
 .splash-stage { width: 100%; max-width: 420px; align-self: center; }
@@ -1487,3 +1500,24 @@ li.sur-place .item .price .p-alt { color: var(--creme-2); }
 @keyframes statut-bat { 50% { transform: scale(1.35); opacity: 0.6; } }
 .fid-sms-membre { display: flex; align-items: flex-start; gap: 10px; margin: 22px 2px 0; font-size: 14px; line-height: 1.4; color: var(--creme-2); cursor: pointer; }
 .fid-sms-membre input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--vert); }
+
+/* ---------- Questions fréquentes (bas de « Nous ») : des volets qui s'ouvrent, lisibles sans JS ---------- */
+.faq-list { display: grid; gap: 10px; }
+.faq-q { border-radius: 20px; background: var(--charbon-2); box-shadow: inset 0 0 0 1px var(--line); transition: background 0.2s, box-shadow 0.2s; }
+.faq-q[open] { background: rgba(124, 138, 58, 0.14); box-shadow: inset 0 0 0 1px rgba(124, 138, 58, 0.45); }
+.faq-q summary { position: relative; display: block; list-style: none; padding: 14px 52px 14px 16px; min-height: 48px; font-size: 16px; font-weight: 650; line-height: 1.35; color: var(--creme); cursor: pointer; border-radius: 20px; }
+.faq-q summary::-webkit-details-marker { display: none; }
+.faq-q summary::after { /* le « + » dans un petit hublot, qui tourne en « × » quand le volet est ouvert */
+  content: '+'; position: absolute; top: 50%; right: 12px; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 20px/1 var(--f-ui); color: var(--pomme); background: var(--charbon);
+  box-shadow: 0 0 0 2px var(--olive); transition: transform 0.25s var(--ease);
+}
+.faq-q[open] summary::after { transform: rotate(45deg); }
+.faq-q summary:focus-visible { outline: 2px solid var(--pomme); outline-offset: 2px; }
+.faq-q p { margin: 0; padding: 0 16px 16px; font-size: 15px; line-height: 1.55; color: var(--creme-2); }
+.faq-q a { color: var(--pomme); font-weight: 650; }
+.faq-q a[href^="tel:"] { white-space: nowrap; }
+.faq-renvoi { margin: 14px 2px 0; }
+.faq-renvoi .link-more { white-space: normal; max-width: 100%; height: auto; min-height: 30px; padding-block: 7px; line-height: 1.3; text-align: left; }
+.faq-renvoi .link-more::after { flex: none; }
+@media (prefers-reduced-motion: reduce) { .faq-q summary::after { transition: none; } }

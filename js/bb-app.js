@@ -11,10 +11,22 @@
   let film = null;
   let filmAllowed = false;
 
-  /* ---------- le film de l'accueil ---------- */
+  /* ---------- le film de l'accueil ----------
+     Ses scripts (~300 Ko) ne bloquent pas l'affichage : ils se chargent pendant l'ouverture, dans l'ordre. */
+  const VERSION = ((document.currentScript && /\?v=[^&"]+/.exec(document.currentScript.src)) || [''])[0];
+  let filmCharge = null;
+  function chargerFilm() {
+    if (!filmCharge) {
+      const script = (f) => new Promise((ok) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js' + VERSION; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+      filmCharge = script('film/bb-bougnat-dessin').then(() => script('film/bb-histoire')).then(() => script('bb-film-sound'));
+    }
+    return filmCharge;
+  }
+  BB.chargerFilm = chargerFilm; // (le bougnat de la carte de fidélité en a besoin aussi)
   function startFilm() {
     const host = $('#film');
     if (!host) return;
+    if (!BB.Histoire && !film) { chargerFilm().then(syncFilm); return; }
     if (!film) {
       // le film : l'histoire du bougnat (js/film/bb-histoire.js, personnage dans bb-bougnat-dessin.js)
       if (BB.Histoire) {
@@ -331,9 +343,12 @@
     initRetour();
     suivreFilm();
     BB.splash(() => { filmAllowed = true; syncFilm(); });
+    // le film se charge pendant que l'ouverture joue (après la première image)
+    requestAnimationFrame(() => setTimeout(chargerFilm, 60));
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopFilm(); else syncFilm(); });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  // (scripts différés : ils s'exécutent avant DOMContentLoaded, qui attend qu'ils soient tous là)
+  if (document.readyState === 'complete') init();
+  else document.addEventListener('DOMContentLoaded', init);
 })();

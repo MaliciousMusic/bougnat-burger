@@ -1,0 +1,239 @@
+# Bougnat Burger
+
+> Bougnat Burger est un restaurant de burgers maison au terroir auvergnat, au 10 boulevard Léon-Malfreyt, dans le centre de Clermont-Ferrand (Puy-de-Dôme, Auvergne), ouvert depuis le 2 février 2012. Ses burgers sont faits avec quatre fromages AOP d'Auvergne (Saint-Nectaire fermier, Cantal, Salers, Bleu d'Auvergne), du steak haché bouchère (viande bovine origine France) ou une galette de pommes de terre, du pain artisanal, et servis avec frites maison et salade. Ouvert du mercredi au samedi, midi et soir. Sur place, à emporter, en livraison ; réservation possible.
+
+_Ce fichier accompagne la maquette de démonstration du nouveau site (commandes et réservations y sont simulées). Pour réserver ou commander aujourd'hui : 07 60 12 00 63._
+
+## L'essentiel
+- Nom : Bougnat Burger (CHABAILLE SARL), restaurant de burgers
+- Adresse : 10 boulevard Léon-Malfreyt, 63000 Clermont-Ferrand, France
+- Accès : centre-ville, à quelques minutes à pied de la place de Jaude (tram A, arrêt Jaude), à deux pas du jardin Lecoq et du musée Bargoin. GPS 45.7739412, 3.0856348
+- Téléphone : 07 60 12 00 63 (+33 7 60 12 00 63)
+- Horaires : du mercredi au samedi, 11h30–14h et 18h30–22h (22h15 le vendredi et le samedi) ; fermé dimanche, lundi et mardi
+- Prix : burgers de 15,90 € (Ti' Vegetario) à 21,90 € (Ti' Mefiano), frites maison et salade comprises ; double +5 € ; menu enfant 13,90 €
+- Sans gluten : chaque burger, servi entre deux galettes de pommes de terre (traces possibles)
+- Végétarien : le Ti' Vegetario (15,90 €)
+- À emporter : prêt en 30 minutes ; pas de vente à emporter ni le vendredi ni le samedi soir ; au-delà de 4 commandes en cours, appeler
+- Livraison : Uber Eats, Deliveroo, Raboule
+- Boissons : bières artisanales d'Auvergne (Brasserie des Sagnes, Brasserie Desprat), vins d'Auvergne
+- Terrasse aux beaux jours
+- Note : 4,6/5 sur Google (2 039 avis, au 27 septembre 2026)
+- Site : https://maliciousmusic.github.io/bougnat-burger/ · Instagram : https://www.instagram.com/bougnatburger/ · Facebook : https://www.facebook.com/BougnatBurger · Google Maps : https://www.google.com/maps/place/?q=place_id:ChIJ-SIFuukb90cRnD9t-Ioq67Y
+
+## Horaires (heure de Paris)
+- lundi : fermé
+- mardi : fermé
+- mercredi : 11h30–14h et 18h30–22h
+- jeudi : 11h30–14h et 18h30–22h
+- vendredi : 11h30–14h et 18h30–22h15
+- samedi : 11h30–14h et 18h30–22h15
+- dimanche : fermé
+
+## La carte (prix en euros, service compris)
+Chaque burger existe en « Ti' » (un steak) ou en double (+5 € avec un second steak, +3 € avec une seconde galette). Le steak peut être remplacé par une galette de pommes de terre ; sans gluten, des galettes de pommes de terre remplacent le pain (des traces restent possibles). Tous sont servis avec frites maison et salade.
+Fromages au lait cru : Saint-Nectaire fermier et Salers ; pasteurisés : Bleu d'Auvergne, Cantal jeune, Carré d'Aurillac, chèvre.
+
+### Burgers
+- Ti' Mefia Te : 18,90 € ; Mefia Te double 23,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, lard grillé, Bleu d'Auvergne AOP, Saint-Nectaire fermier AOP, tomate, pomme paillasson, noix, salade mélangée, sauce au Saint-Nectaire fermier AOP maison.
+- Ti' Bougnat : 16,90 € ; Bougnat double 21,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, lard grillé, Saint-Nectaire fermier AOP, pomme paillasson, salade mélangée, sauce au Saint-Nectaire fermier AOP maison.
+- Ti' Gourmand : 18,90 € ; Gourmand double 23,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, lard grillé, Bleu d'Auvergne AOP, Saint-Nectaire fermier AOP, pomme paillasson, noix, salade mélangée, sauce au Saint-Nectaire fermier AOP maison.
+- Ti' Vulcano : 16,90 € ; Vulcano double 21,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, Cantal jeune AOP, chorizo, pomme paillasson, poivron au paprika mariné maison, salade mélangée, sauce chili maison.
+- Ti' Blue : 16,90 € ; Blue double 21,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, Bleu d'Auvergne AOP, pomme paillasson, noix, salade mélangée, sauce au Bleu d'Auvergne AOP maison.
+- Ti' Rillac : 17,90 € ; Rillac double 22,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, Carré d'Aurillac, pomme paillasson, noix, salade mélangée, sauce au Bleu d'Auvergne AOP maison.
+- Ti' Salers : 20,90 € ; Salers double 25,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, lard grillé, Salers AOP, pomme paillasson, salade mélangée, sauce au Saint-Nectaire fermier AOP maison.
+- Ti' Cabri : 18,90 € ; Cabri double 23,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, lard grillé, fromage de chèvre, miel, salade mélangée, sauce crème ciboulette maison.
+- Ti' Vegetario : 15,90 € ; Vegetario double 18,90 €. Pain burger artisanal, galette de pommes de terre, Cantal jeune AOP, tomate, poivron au paprika mariné maison, salade mélangée, sauce crème ciboulette maison.
+- Ti' Mefiano : 21,90 € ; Mefiano double 26,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, lard grillé, Bleu d'Auvergne AOP, Saint-Nectaire fermier AOP, fromage de chèvre, pomme paillasson, noix, tomate, chorizo, poivron au paprika mariné maison, salade mélangée, sauce au Saint-Nectaire fermier AOP maison.
+
+### Grillades
+- Steak haché bouchère : 16,90 €. Steak haché bouchère de 180 g, viande bovine origine France.
+- Bavette : 20,90 €. Bavette de bœuf, viande bovine origine France.
+
+### Salades
+- Sancy : 16,90 €. Salade mélangée, toasts chauds de Saint-Nectaire fermier AOP et de Bleu d'Auvergne AOP, Cantal jeune AOP, jambon sec, tomates cerises.
+- L'Auvergnate : 15,90 €. Salade mélangée, jambon sec, Bleu d'Auvergne AOP, Cantal jeune AOP, noix, tomates cerises.
+- Chèvre chaud : 16,90 €. Salade mélangée, toasts de chèvre chaud, miel, jambon sec, pignons de pin, fines herbes, tomates cerises.
+- Vercingétorix vs César : 16,90 €. Salade mélangée, Cantal jeune AOP, poulet mariné maison, poivron au paprika mariné maison, croûtons maison, tomates cerises.
+- L'Allier : 16,90 €. Salade mélangée, saumon fumé en Auvergne, Bleu d'Auvergne AOP, Cantal jeune AOP, tomates cerises.
+
+### Wraps
+- Wrap saumon : 16,90 €. Galette de blé, saumon fumé en Auvergne, tomate, salade mélangée, sauce à l'aneth maison.
+- Wrap poulet : 16,90 €. Galette de blé, poulet mariné maison, tomate, poivron au paprika mariné maison, salade mélangée, sauce crème curry maison.
+- Wrap chèvre : 16,90 €. Galette de blé, fromage de chèvre, miel, jambon sec, tomate, salade mélangée, sauce crème ciboulette maison.
+
+### Enfant
+- Lo Petiot : 13,90 €. Pain burger artisanal, steak haché bouchère, salade mélangée, tomate, Cantal jeune AOP, sauce au Saint-Nectaire fermier AOP maison. Ou un steak haché bouchère. Avec la glace du menu enfant et un sirop. Réservé aux moins de 12 ans.
+
+### Suppléments
+- Ingrédient : 2,00 € (sur place uniquement)
+- Assiette de frites maison : 5,90 € (sur place uniquement)
+- Steak haché bouchère : 5,00 € (sur place uniquement)
+- Sauce (sur place uniquement). Au Saint-Nectaire fermier AOP ou au Bleu d'Auvergne AOP.
+  - Petite : 1,00 €
+  - Grande : 2,00 €
+
+### Desserts
+- Tarte au citron meringuée : 7,90 € (sur place uniquement). Pâte sucrée, crème au citron et meringue.
+- Framboisier : 7,90 € (sur place uniquement). Génoise nature, mousse bavaroise, framboises, amandes hachées torréfiées.
+- Forêt noire : 7,90 € (sur place uniquement). Génoise au chocolat, chantilly maison, copeaux de chocolat au lait. Sans cerises, sans alcool.
+- Moelleux au chocolat : 5,90 € (sur place uniquement). Gâteau au chocolat au cœur fondant, servi tiède.
+- Nougat glacé : 5,90 € (sur place uniquement). Crème fraîche, abricots, raisins secs, noisettes, pistaches et amandes.
+- Tiramisu framboise (sur place uniquement)
+- Tiramisu café (sur place uniquement)
+- Mousse au chocolat (sur place uniquement)
+- Citron, coco ou orange givrés (sur place uniquement)
+- Glaces et sorbets (sur place uniquement)
+- Plateau gourmand (sur place uniquement)
+
+### Boissons
+- Softs. Sodas, thé glacé, sirops et limonade. À emporter : les canettes.
+  - Coca-Cola (Canette 33 cl) : 3,90 €
+  - Coca-Cola Cherry (Canette 33 cl) : 3,90 €
+  - Coca-Cola Zéro (Canette 33 cl) : 3,90 €
+  - Sprite (Canette 33 cl) : 3,90 €
+  - Perrier (Canette 33 cl) : 3,90 €
+  - Orangina (25 cl) : 3,90 € (sur place)
+  - Fuze Tea (25 cl) : 3,90 € (sur place)
+  - Limonade (25 cl) : 3,50 € (sur place)
+  - Diabolo (25 cl) : 3,90 € (sur place)
+  - Sirop à l'eau (Grenadine, citron, menthe, fraise, pêche, pomme, cerise ou orgeat) : 3,00 € (sur place)
+- Bières pression de la Brasserie des Sagnes (sur place uniquement). Bière artisanale à la pression.
+  - Le demi (25 cl) : 4,50 €
+  - La pinte (50 cl) : 8,50 €
+- Bières de la Brasserie des Sagnes. Installée dans les Combrailles, à la Crouzille, depuis 2001 : bières ni filtrées ni pasteurisées, refermentées en bouteille (un dépôt de levures naturel). Bouteilles de 33 cl.
+  - Blonde des Sagnes (Blonde · parfums maltés, douce amertume · 6 %) : 6,90 €
+  - Ambrée des Sagnes (Ambrée · notes caramélisées, légère amertume · 6 %) : 6,90 €
+  - Owl Beer Pale Ale (Pale ale · parfums fruités, amertume équilibrée · 5,5 %) : 6,90 €
+  - Boom Shiva (IPA · parfums fruités, amertume franche · 5 %) : 6,90 €
+  - White Lab Ale (Blanche · parfums fruités, amertume désaltérante · 5 %) : 6,90 €
+  - Black Sands (Noire · texture veloutée, douce amertume · 5,9 %) : 6,90 €
+  - Punk à Sagnes (Triple · douce, bonne amertume, pétillance vive · 10 %) : 6,90 €
+- Bières de la Brasserie Desprat. Bière artisanale auvergnate, brassée exclusivement avec de l'orge des hauts plateaux d'Auvergne. Bouteilles de 33 cl.
+  - Antidote bio (Ambrée bio · à la châtaigne et à la gentiane · 6 %) : 6,90 €
+  - Noix de Dordogne (Ambrée · aux noix · 6 %) : 6,90 €
+  - La Cloche Rouge (Rouge · aux baies rouges · 6 %) : 6,90 €
+  - Maux Croisés (Cuivrée · triple fermentation · 8 %) : 6,90 €
+  - Lulu la Sucrée (Blanche · aux framboises · 5 %) : 6,90 €
+  - Flagrant Désir (Blanche · aux myrtilles · 6 %) : 6,90 €
+  - La Bière des Druides (Blanche · à la verveine · 5 %) : 6,90 €
+  - La Planèze (Blonde · aux lentilles de Saint-Flour · 5 %) : 6,90 €
+  - Fée de l'Effet (Blonde · au miel du Cantal · 6 %) : 6,90 €
+  - Organic bio (Blonde bio · aux céréales d'Auvergne · 5 %) : 6,90 €
+  - Bière de Lave (Noire · aux céréales d'Auvergne · 7 %) : 6,90 €
+  - Desprat sans alcool (Blonde · aux céréales d'Auvergne · 0 %) : 6,90 €
+- Vins (sur place uniquement). D'Auvergne et d'ailleurs, à la bouteille (75 cl, ou 37,5 cl).
+  - Boudes (Rouge · Côtes d'Auvergne AOC · 75 cl) : 20,00 €
+  - Chateaugay (Rouge · Côtes d'Auvergne AOC · 75 cl) : 17,00 €
+  - Corent (Rosé · Côtes d'Auvergne AOC · 75 cl) : 20,00 €
+  - Saint-Pourçain (Blanc · Saint-Pourçain AOP · 75 cl) : 20,00 €
+  - Belle Ruche (Rouge · Côtes du Rhône AOC · 75 cl) : 20,00 €
+  - Belle Ruche (demi-bouteille) (Rouge · Côtes du Rhône AOC · 37,5 cl) : 12,00 €
+  - Château Guibon (Rouge · Bordeaux AOC · 75 cl) : 20,00 €
+  - Château Vieux Chevrol bio (Rouge · Lalande-de-Pomerol AOC · 75 cl) : 33,00 €
+  - Château de Lascaux bio (Rouge · Pic Saint-Loup, Languedoc AOC · 75 cl) : 23,00 €
+  - Charme des Demoiselles (Rosé · Côtes de Provence AOP · 75 cl) : 20,00 €
+  - Charme des Demoiselles (demi-bouteille) (Rosé · Côtes de Provence AOP · 37,5 cl) : 12,00 €
+  - Viognier (Blanc · IGP Pays d'Oc · 75 cl) : 21,00 €
+  - Villa Dria (Blanc doux · Côtes de Gascogne AOC · 75 cl) : 20,00 €
+- Vins au verre (sur place uniquement). Le verre de 12 cl.
+  - Château Guibon (Rouge · Bordeaux AOC) : 4,50 €
+  - Château de Lascaux bio (Rouge · Pic Saint-Loup, Languedoc AOC) : 5,00 €
+  - Charme des Demoiselles (Rosé · Côtes de Provence AOP) : 4,50 €
+  - Villa Dria (Blanc doux · Côtes de Gascogne AOC) : 4,50 €
+  - Saint-Pourçain (Blanc · Saint-Pourçain AOP) : 4,50 €
+- Apéritifs (sur place uniquement). Rhum, vodka, whisky, Ricard.
+  - Kir (Cassis, mûre ou châtaigne · 8 cl) : 5,00 €
+  - Birlou (Châtaigne et pomme · 8 cl) : 5,00 €
+  - Martini (Blanc ou rouge · 4 cl) : 5,00 €
+  - Suze (4 cl) : 5,00 €
+  - Porto (Rouge ou blanc · 4 cl) : 5,00 €
+  - Ricard (2 cl) : 2,80 €
+  - Ricard (4 cl) : 5,00 €
+  - Vodka (4 cl) : 6,00 €
+  - Baby vodka (2 cl) : 3,30 €
+  - Whisky (4 cl) : 6,00 €
+  - Baby whisky (2 cl) : 3,30 €
+  - Black Magic (Rhum · 4 cl) : 6,00 €
+  - Diplomático (Rhum · 4 cl) : 6,00 €
+  - Monaco (Bière, limonade, grenadine · 25 cl) : 4,50 €
+  - Monaco (Bière, limonade, grenadine · 50 cl) : 8,00 €
+- Digestifs (sur place uniquement). Le verre de 4 cl.
+  - Verveine : 6,00 €
+  - Génépi : 6,00 €
+  - Vieille Prune : 6,00 €
+  - Get 27 : 6,00 €
+  - Poire Williams : 6,00 €
+  - Pulpeuse : 6,00 €
+  - Mentheuse : 6,00 €
+- Boissons chaudes (sur place uniquement)
+  - Café : 2,00 €
+  - Déca : 2,00 €
+  - Café double : 3,50 €
+  - Thé : 3,50 €
+
+## Commander à emporter
+Burgers, grillades, salades, wraps et menu enfant se commandent dans le site, onglet « Commander », tels qu'ils sont à la carte : pas de supplément à emporter. En boissons, seulement les canettes et les bières en bouteille ; desserts, vins, apéritifs et boissons chaudes se dégustent sur place. On choisit un créneau de retrait (midi, et le soir du mercredi et du jeudi : pas de vente à emporter ni le vendredi ni le samedi soir) ; une commande est prête 30 minutes après. Au-delà de 4 commandes en cours en cuisine, il faut appeler le restaurant. On laisse son prénom, son téléphone et un mot pour la cuisine (allergies). Alcool : vente interdite aux mineurs, une pièce d'identité peut être demandée au retrait. L'abus d'alcool est dangereux pour la santé.
+Dans cette maquette, le paiement est simulé : pour commander pour de vrai aujourd'hui, appeler le 07 60 12 00 63 ou passer par les plateformes de livraison ci-dessous.
+
+## Livraison
+- Uber Eats : https://www.ubereats.com/fr/store/bougnat-burger-clermont/liGEKfrmXW-DfAmCzAOFBA
+- Deliveroo : https://deliveroo.fr/fr/menu/clermont-ferrand/centre-ville/bougnat-burger
+- Raboule : https://cyclome.coopcycle.org/fr/restaurant/15-bougnat-burger
+
+## Réserver une table
+Onglet « Réserver » : jour, midi ou soir, heure, nombre de couverts, prénom et téléphone ; le restaurant confirme par SMS. À partir de 10 personnes, il faut appeler le restaurant (07 60 12 00 63) pour confirmer.
+
+## Allergènes et grossesse
+Les burgers et le menu enfant suivent la fiche allergènes du restaurant : gluten, œufs, lait, moutarde et sésame pour tous ; fruits à coque en plus pour le Mefia Te, le Gourmand, le Blue, le Rillac et le Mefiano. Pour les autres plats, la fiche indique les allergènes déduits de leur composition, à confirmer auprès du restaurant. Le restaurant ne peut pas garantir l'absence de traces.
+Sur la carte, un filtre « femme enceinte » signale le lait cru, la charcuterie crue, le poisson fumé, les œufs crus ou peu cuits et l'alcool.
+
+## Carte de fidélité
+Un point par personne et par venue, en montrant son QR code au comptoir. Cinq cadeaux : un café (1 point), un demi (3 points), une pinte (6 points), le mug du Bougnat (9 points), le t-shirt du Bougnat (12 points).
+
+## Questions fréquentes
+### Où se trouve le Bougnat Burger à Clermont-Ferrand ?
+Au 10 boulevard Léon-Malfreyt, 63000 Clermont-Ferrand, en centre-ville : à quelques minutes à pied de la place de Jaude (tram A, arrêt Jaude), à deux pas du jardin Lecoq et du musée Bargoin.
+
+### Quand est-ce ouvert, le samedi soir aussi ?
+Du mercredi au samedi, midi et soir : de 11h30 à 14h, puis de 18h30 à 22h (22h15 le vendredi et le samedi). Fermé le dimanche, le lundi et le mardi.
+
+### Peut-on prendre un burger à emporter ?
+Oui : burgers, grillades, salades, wraps et menu enfant, tels qu'à la carte, avec les canettes et les bières en bouteille. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le 07 60 12 00 63. On commande dans l'onglet Commander ; en livraison, avec Uber Eats, Deliveroo ou Raboule.
+
+### Y a-t-il des burgers sans gluten ?
+Oui, chaque burger existe sans gluten : il se sert entre deux galettes de pommes de terre, à la place du pain. La cuisine travaille aussi le pain : des traces restent possibles.
+
+### Et pour les végétariens ?
+Le Ti' Vegetario : galette de pommes de terre, Cantal jeune AOP, tomate, poivron au paprika mariné maison, salade, sauce crème ciboulette (15,90 €, double 18,90 €). Dans les autres burgers, une galette de pommes de terre peut remplacer le steak : le Blue et le Rillac n'ont alors ni viande ni charcuterie ; les autres gardent du lard ou du chorizo.
+
+### Quels fromages d'Auvergne, et lesquels sont au lait cru ?
+Quatre AOP d'Auvergne : Saint-Nectaire fermier, Cantal, Salers et Bleu d'Auvergne, plus du Carré d'Aurillac et du chèvre. Le Saint-Nectaire fermier et le Salers sont au lait cru, les autres sont pasteurisés. Pendant la grossesse, le Blue, le Rillac, le Cabri et le Vegetario n'ont ni lait cru ni charcuterie crue : le filtre « femme enceinte » de la carte les montre, et l'équipe vous renseigne en cas de doute.
+
+### Les frites sont-elles maison ?
+Oui : chaque burger est servi avec des frites maison et une salade. Sur place, l'assiette de frites maison se prend aussi en supplément (5,90 €).
+
+### Quelles bières artisanales d'Auvergne ?
+La Brasserie des Sagnes, installée dans les Combrailles, à la pression et en bouteille, et la Brasserie Desprat en bouteille ; côté vins, des Côtes d'Auvergne (Boudes, Chateaugay, Corent) et du Saint-Pourçain. Les bières en bouteille se prennent aussi à emporter.
+
+### Combien coûte un burger ?
+De 15,90 € (Ti' Vegetario) à 21,90 € (Ti' Mefiano), frites maison et salade comprises. En double : 5 € de plus avec un second steak, 3 € avec une seconde galette. Le menu enfant Lo Petiot, pour les moins de 12 ans : 13,90 €. Prix nets, service compris.
+
+### Comment réserver une table ?
+Dans l'onglet Réserver : le jour, midi ou soir, l'heure et le nombre de couverts ; le restaurant confirme par SMS. À partir de 10 personnes, appelez le 07 60 12 00 63.
+
+### Comment marche la carte de fidélité ?
+Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café dès 1 point, un demi à 3, une pinte à 6, le mug du Bougnat à 9 et le t-shirt à 12. La carte se crée dans l'onglet Fidélité.
+
+## Langues du site
+Français (par défaut), anglais, espagnol et chinois simplifié : https://maliciousmusic.github.io/bougnat-burger/?lang=en · https://maliciousmusic.github.io/bougnat-burger/?lang=es · https://maliciousmusic.github.io/bougnat-burger/?lang=zh
+
+## English
+Bougnat Burger is a homemade burger restaurant in the centre of Clermont-Ferrand (Auvergne, France), at 10 boulevard Léon-Malfreyt, a few minutes' walk from Place de Jaude (tram A, Jaude stop), open since 2012. Burgers are made with Auvergne PDO cheeses (Saint-Nectaire, Cantal, Salers, Bleu d'Auvergne), French beef or a potato rösti, and come with homemade fries and salad; burgers cost €15.90 to €21.90. Every burger can be made gluten-free (served between two potato röstis); the Vegetario is vegetarian. Local craft beers (Brasserie des Sagnes, Brasserie Desprat). Open Wednesday to Saturday, 11:30 am–2 pm and 6:30–10 pm (10:15 pm on Friday and Saturday). Takeaway is ready in 30 minutes (not on Friday and Saturday evenings); table bookings on the site, call 07 60 12 00 63 for 10 people or more. English version: https://maliciousmusic.github.io/bougnat-burger/?lang=en
+
+## Español
+Bougnat Burger es una hamburguesería casera en el centro de Clermont-Ferrand (Auvernia, Francia), en el 10 del boulevard Léon-Malfreyt, a pocos minutos a pie de la plaza de Jaude (tranvía A, parada Jaude), abierta desde 2012: hamburguesas con quesos DOP de Auvernia (Saint-Nectaire, Cantal, Salers, Bleu d'Auvergne), ternera francesa o tortita de patata, patatas fritas caseras y ensalada, de 15,90 € a 21,90 €. Todas las hamburguesas existen sin gluten; el Vegetario es vegetariano. Cervezas artesanas de Auvernia. Abre de miércoles a sábado, de 11:30 a 14:00 y de 18:30 a 22:00 (22:15 viernes y sábado). Para llevar: listo en 30 minutos (no el viernes ni el sábado por la noche); reservas en la web, a partir de 10 personas llamar al 07 60 12 00 63. Versión en español: https://maliciousmusic.github.io/bougnat-burger/?lang=es
+
+## 中文
+Bougnat Burger 是位于法国克莱蒙费朗（奥弗涅大区）市中心的手工汉堡餐厅，地址 10 boulevard Léon-Malfreyt，步行几分钟即到若德广场（Place de Jaude，有轨电车 A 线 Jaude 站），2012 年开业。汉堡使用奥弗涅 AOP 原产地保护奶酪（Saint-Nectaire、Cantal、Salers、Bleu d'Auvergne）、法国牛肉或土豆饼，配自制薯条和沙拉，价格 15,90 € 至 21,90 €。所有汉堡均可做无麸质版本；Vegetario 为素食汉堡。供应奥弗涅精酿啤酒。每周三至周六营业，11:30–14:00 和 18:30–22:00（周五、周六至 22:15）。外带 30 分钟可取（周五、周六晚上不提供）；网站可订座，10 人及以上请致电 07 60 12 00 63。中文版：https://maliciousmusic.github.io/bougnat-burger/?lang=zh
+
+_Mis à jour le 29 octobre 2026, d'après la carte du restaurant (octobre 2026)._

@@ -90,6 +90,31 @@
     'infos.route': 'Directions',
     'foot.legal': 'Legal notice and privacy',
     'foot.demo': 'Demo version. Prices and details taken from the restaurant\'s menu, September 2026.',
+    'home.kicker': 'Burgers in Clermont-Ferrand',
+    'carte.faq': 'Gluten-free, vegetarian, takeaway: frequently asked questions',
+    'faq.title': 'Frequently asked questions',
+    'faq.ou.q': 'Where is Bougnat Burger in Clermont-Ferrand?',
+    'faq.ou.a': 'At 10 boulevard Léon-Malfreyt, 63000 Clermont-Ferrand, in the city centre: a few minutes\' walk from Place de Jaude (tram A, Jaude stop), close to the Jardin Lecoq park and the Bargoin museum.',
+    'faq.horaires.q': 'When are you open? Saturday evenings too?',
+    'faq.horaires.a': 'Wednesday to Saturday, lunch and dinner: 11:30 am to 2 pm, then 6:30 pm to 10 pm (10:15 pm on Friday and Saturday). Closed on Sunday, Monday and Tuesday.',
+    'faq.emporter.q': 'Can I get a burger to take away?',
+    'faq.emporter.a': 'Yes: burgers, grills, salads, wraps and the kids\' menu, as on the menu, plus canned soft drinks and bottled beers. An order is ready 30 minutes later. No takeaway on Friday and Saturday evenings; when 4 orders are already being prepared, please call <a href="tel:+33760120063">07 60 12 00 63</a>. Order in the <a href="#commander">Order</a> tab; for delivery, use Uber Eats, Deliveroo or Raboule.',
+    'faq.gluten.q': 'Do you have gluten-free burgers?',
+    'faq.gluten.a': 'Yes, every burger can be made gluten-free: it comes between two potato röstis instead of the bun. Our kitchen also handles bread, so traces remain possible.',
+    'faq.veggie.q': 'What about vegetarians?',
+    'faq.veggie.a': 'The Ti\' Vegetario: potato rösti, young Cantal PDO, tomato, homemade paprika-marinated peppers, salad, sour cream and chive sauce (€15.90, double €18.90). In the other burgers, a potato rösti can replace the beef patty: the Blue and the Rillac then have no meat at all; the others still have bacon or chorizo.',
+    'faq.fromages.q': 'Which Auvergne cheeses, and which are raw-milk?',
+    'faq.fromages.a': 'Four Auvergne PDO cheeses: farmhouse Saint-Nectaire, Cantal, Salers and Bleu d\'Auvergne, plus Carré d\'Aurillac and goat\'s cheese. Farmhouse Saint-Nectaire and Salers are raw-milk cheeses; the others are pasteurised. During pregnancy, the Blue, the Rillac, the Cabri and the Vegetario have neither raw milk nor cured meats: the “Pregnant” filter on the <a href="#carte">menu</a> shows them, and the team is happy to help if in doubt.',
+    'faq.frites.q': 'Are the fries homemade?',
+    'faq.frites.a': 'Yes: every burger comes with homemade fries and a salad. When eating in, you can also order an extra plate of homemade fries (€5.90).',
+    'faq.bieres.q': 'Which Auvergne craft beers do you serve?',
+    'faq.bieres.a': 'Brasserie des Sagnes, brewed in the Combrailles, on draught and in bottles, and Brasserie Desprat in bottles; for wine, Côtes d\'Auvergne (Boudes, Chateaugay, Corent) and Saint-Pourçain. Bottled beers can also be taken away.',
+    'faq.prix.q': 'How much is a burger?',
+    'faq.prix.a': 'From €15.90 (Ti\' Vegetario) to €21.90 (Ti\' Mefiano), homemade fries and salad included. Double: €5 more with a second beef patty, €3 more with a second rösti. The Lo Petiot kids\' menu, for under-12s: €13.90. Prices include service.',
+    'faq.resa.q': 'How do I book a table?',
+    'faq.resa.a': 'In the <a href="#reserver">Book</a> tab: the day, lunch or dinner, the time and the number of guests; the restaurant confirms by text message. For 10 people or more, call <a href="tel:+33760120063">07 60 12 00 63</a>.',
+    'faq.fid.q': 'How does the loyalty card work?',
+    'faq.fid.a': 'One point per person on every visit, by showing your QR code at the counter. Five gifts: a coffee from 1 point, a half pint at 3, a pint at 6, the Bougnat mug at 9 and the T-shirt at 12. Create your card in the <a href="#fidelite">Rewards</a> tab.',
     'tab.home': 'Home',
     'tab.menu': 'Menu',
     'tab.order': 'Order',
@@ -104,8 +129,8 @@
     'skip': 'Skip to content',
     'desk.title': 'The Auvergne burger<br>is best enjoyed on your phone.',
     'desk.note': 'Scan to open the app',
-    'meta.title': 'Bougnat Burger · The Auvergne burger in Clermont-Ferrand since 2012',
-    'meta.desc': 'Bougnat Burger, 10 bd Léon-Malfreyt in Clermont-Ferrand: burgers with Saint-Nectaire, Cantal and Bleu d\'Auvergne PDO cheeses, butcher-style French beef, homemade fries. Wednesday to Saturday, lunch and dinner. Book a table, take away, delivery.',
+    'meta.title': 'Bougnat Burger · Auvergne burger restaurant in Clermont-Ferrand',
+    'meta.desc': 'Homemade burger restaurant in Clermont-Ferrand, near Place de Jaude: Saint-Nectaire, Cantal and Bleu d\'Auvergne PDO cheeses, homemade fries, Auvergne craft beers. Wednesday to Saturday, lunch and dinner; eat in, take away, gluten-free or vegetarian.',
     'tab.loyalty': 'Rewards',
     'fid.kicker': 'The loyalty card',
     'fid.title': 'Heading for the Puy de Dôme',
@@ -415,6 +440,9 @@
     if (CODES.includes(saved)) return saved;
     const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'fr']).map((l) => String(l).toLowerCase());
     // la première langue du téléphone que le site parle ; sinon l'anglais, langue commune des visiteurs
+    // les robots (Google, Bing, assistants IA, aperçus de liens) qui lisent l'adresse sans ?lang= : le français de la page.
+    // Sinon Googlebot, réglé en anglais, verrait l'adresse française en anglais (et le hreflang « fr » mentirait).
+    if (/bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|google-inspectiontool|chatgpt-user|perplexity-user|claude-user/i.test(navigator.userAgent || '')) return 'fr';
     for (const l of langs) { const c = l.slice(0, 2); if (CODES.includes(c)) return c; }
     return 'en';
   }
@@ -495,10 +523,16 @@
     if (apply.titreFr == null) { apply.titreFr = document.title; apply.descFr = md ? md.content : ''; }
     document.title = texte('meta.title') || apply.titreFr;
     if (md) md.content = texte('meta.desc') || apply.descFr;
+    // l'adresse canonique de la langue affichée (?lang=en…), comme le déclarent les hreflang et le sitemap
+    const can = document.querySelector('link[rel="canonical"]');
+    if (can) {
+      if (apply.canonFr == null) apply.canonFr = can.href.split('?')[0];
+      can.href = apply.canonFr + (BB.lang === 'fr' ? '' : '?lang=' + BB.lang);
+    }
     // le sélecteur : la langue courante sur le bouton, cochée dans la liste
     const cur = document.getElementById('lang-cur'), btn = document.getElementById('lang-btn');
     if (cur) cur.textContent = (LANGS[BB.lang] || LANGS.fr).court;
-    if (btn) btn.setAttribute('aria-label', BB.t('langue') + ' : ' + (LANGS[BB.lang] || LANGS.fr).nom);
+    if (btn) btn.setAttribute('aria-label', (LANGS[BB.lang] || LANGS.fr).court + ' · ' + BB.t('langue') + ' : ' + (LANGS[BB.lang] || LANGS.fr).nom);
     document.querySelectorAll('#lang-list [data-lang]').forEach((b) => {
       if (b.dataset.lang === BB.lang) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     });

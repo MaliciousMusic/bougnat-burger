@@ -68,7 +68,7 @@ js/film/bb-histoire.js  le film de l'accueil : les 17 plans, les décors, les ob
 js/film/bb-bougnat-dessin.js  le bougnat : vues de profil, de dos et de face, poses, mains, bretelles, cordon
 js/bb-film-sound.js     la bande-son du film (événements → sons synthétisés)
 css/puys.css            les masques de la chaîne (générés par tools/puys/build.py)
-tools/build-menu.mjs    carte HTML statique + données structurées + llms.txt, depuis bb-data.js
+tools/build-menu.mjs    carte HTML statique + JSON-LD (Menu, FAQPage) + llms.txt et llms-full.txt, depuis bb-data.js et la FAQ de index.html
 tools/logo/             vectorisation du logo officiel (vectorize_logo.py) et des marques : icône, favicon, écusson (make_marks.py)
 tools/salle/            la salle peinte en vectoriel (facettes à dégradés)
 tools/puys/             le puy de Dôme relevé sur photo (trace.py), les masques de la chaîne et le paysage de l'ouverture
@@ -81,11 +81,11 @@ tools/render-vignettes.mjs  les vignettes de la carte, cuites par le moteur 3D p
 tools/render-og.mjs     image de partage (assets/img/og-bougnat.png)
 assets/img/hublot-ciel.svg  le couchant d'affiche sur les Puys, au fond de chaque hublot
 tools/dev-server.py     serveur local sans cache
-tools/set-domain.mjs    mettre le vrai domaine partout
+tools/set-domain.mjs    mettre le vrai domaine partout (--prod : ouvrir l'indexation)
 tools/bump.mjs          estampiller CSS et JS avant chaque publication (cache GitHub Pages)
 ```
 
-Après une modification de la carte : `node tools/build-menu.mjs` ; d'un plat dessiné ou d'une texture : `node tools/render-vignettes.mjs`.
+Après une modification de la carte ou des questions fréquentes : `node tools/build-menu.mjs` (il signale un prix de la FAQ qui ne serait plus celui de la carte) ; d'un plat dessiné ou d'une texture : `node tools/render-vignettes.mjs`.
 
 ## À confirmer avec le restaurant
 
@@ -108,7 +108,7 @@ Après une modification de la carte : `node tools/build-menu.mjs` ; d'un plat de
 
 ## Passer en production
 
-1. **Hébergement statique** (Netlify, Cloudflare Pages…) + le domaine ; `node tools/set-domain.mjs https://www.bougnatburger.fr`, retirer le `noindex`.
+1. **Hébergement statique** (Netlify, Cloudflare Pages…) + le domaine ; `node tools/set-domain.mjs https://www.bougnatburger.fr --prod` : l'adresse partout, la balise robots passe à `index, follow`, llms.txt perd sa mention de maquette. Puis la check-list SEO ci-dessous.
 2. **Paiement** : une fonction serveur `/api/checkout` crée la session Stripe Checkout, prix recalculés côté serveur ; webhook → la commande part en cuisine (tablette ou imprimante) et un SMS confirme au client.
 3. **Réservations** : back-office simple (ou branchement sur leur outil) ; confirmation par SMS.
 4. **Livraison sans plateforme** : commande dans l'appli, course confiée à **Uber Direct** (la livraison d'Uber en marque blanche, par API, disponible en France) ou à la coopérative de coursiers locale (Raboule / CoopCycle). Le restaurant garde son client et ses prix, et paie la course au lieu d'une commission d'environ 30 %. Commander « à travers » l'appli Uber Eats elle-même n'est pas possible : son API sert à recevoir les commandes dans la caisse, pas à en passer.
@@ -118,10 +118,22 @@ Après une modification de la carte : `node tools/build-menu.mjs` ; d'un plat de
 
 ## SEO local, accessibilité et IA
 
+Les recherches visées (français d'abord) : « burger Clermont-Ferrand », « restaurant burger Clermont », « burger auvergnat », « burger Saint-Nectaire », « burger sans gluten / végétarien Clermont », « burger à emporter Clermont-Ferrand », « restaurant ouvert samedi soir Clermont », « frites maison », « bière artisanale Auvergne », « restaurant près de la place de Jaude » ; et leurs équivalents anglais et espagnols pour les touristes. Chacune a sa phrase dans la page, dite simplement : le titre, la description, le sur-titre « Burgers · Clermont-Ferrand », le bloc « Ce qu'il y a dans le pain », la carte, et surtout les **questions fréquentes**.
+
 En place :
-- quatre langues (FR dans le HTML, EN, ES, ZH par JS) avec `hreflang` et le sitemap qui les déclare ; titre et description de la page traduits ;
-- JSON-LD `Restaurant` (horaires, géo, actions « Réserver » et « Commander à emporter »), `WebSite` (langues), `Menu` généré (sous-sections pour les boissons, végétarien seulement pour le Vegetario) ;
-- la carte complète en HTML statique (lisible sans JS) et `llms.txt` : carte et prix, commande, réservation (groupes au téléphone), allergènes, résumés EN/ES/ZH ;
-- robots ouverts aux robots IA, manifest ;
+- titre « Restaurant de burgers auvergnats à Clermont-Ferrand », description (place de Jaude, AOP, frites maison, bières d'Auvergne, sans gluten, végétarien), Open Graph et Twitter complets (image et son texte, adresse `restaurant:contact_info`) ; textes alternatifs des photos situés (« boulevard Léon-Malfreyt à Clermont-Ferrand ») ;
+- quatre langues (FR dans le HTML, EN, ES, ZH par JS) avec `hreflang` et le sitemap qui les déclare ; titre, description et **canonique** suivent la langue (`?lang=en` se déclare lui-même canonique). Les robots (Googlebot, Bingbot, assistants IA, aperçus de liens) qui lisent l'adresse sans `?lang=` voient le français : sinon Googlebot, réglé en anglais, aurait indexé la page française en anglais ;
+- **questions fréquentes** en bas de « Nous » (`#faq`, onze volets `<details>`, lisibles sans JS ; un lien y mène depuis le bas de la carte) : adresse et accès, horaires (samedi soir), à emporter (pas le vendredi ni le samedi soir, prêt en 30 min, au-delà de 4 commandes on appelle), sans gluten, végétarien, fromages au lait cru et grossesse, frites maison, bières d'Auvergne, prix, réservation (10 personnes et plus au téléphone), fidélité. Rien que des faits de `js/bb-data.js` et de ce README ; l'accès (place de Jaude à quelques minutes, tram A arrêt Jaude, jardin Lecoq, musée Bargoin) relevé sur OpenStreetMap ; pas de parking cité (rien de vérifiable du côté du restaurant). Traduites en EN, ES, ZH ;
+- JSON-LD : `Restaurant` (raison sociale et SIRET, description, horaires, géo, `areaServed`, terrasse, photos du restaurant, `hasMenu`, actions « Réserver » et « Commander à emporter »), `WebSite`, `Menu` généré (végétarien seulement pour le Vegetario, sans gluten pour chaque burger), `FAQPage` généré depuis la section visible (mêmes mots). **Pas d'`aggregateRating`** : la note vient de Google, et Google exclut les avis « auto-servis » (une note affichée sur le site de l'établissement lui-même, widget Google compris) et les notes reprises d'un autre site. Pas de `BreadcrumbList` : une seule page. Les résultats enrichis FAQ ne s'affichent plus chez Google que pour les sites officiels de l'État et de santé : le `FAQPage` sert surtout aux assistants IA et à Bing ;
+- GEO (être cité par ChatGPT, Perplexity, les AI Overviews de Google) : `llms.txt` court et citable (l'essentiel en phrases-faits : qui, où, quand, combien, régimes, accès), les questions fréquentes, des résumés EN/ES/ZH, et `llms-full.txt` (la carte complète avec les prix, allergènes, fidélité) ; les deux sont générés par `tools/build-menu.mjs` et annoncés dans le `<head>` ; mêmes nom, adresse et téléphone partout (page, JSON-LD, llms, mentions légales) ;
+- `robots.txt` ouvert à tous, et nommément aux robots des assistants (OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot, PerplexityBot, Perplexity-User, Google-Extended, Applebot(-Extended), Bingbot, DuckAssistBot, MistralAI-User, Meta-ExternalAgent, CCBot), `tools/` et `lab/` fermés ; sitemap avec les quatre langues et les photos du restaurant (les mentions légales, en noindex, n'y sont plus) ;
+- **maquette** : la page reste en `noindex, nofollow` (balise robots de `index.html`) tant que commandes et paiements sont fictifs. Sur GitHub Pages, `robots.txt` n'est de toute façon pas lu (il doit être à la racine du domaine) ; le noindex suffit. `node tools/set-domain.mjs https://www.bougnatburger.fr --prod` lève tout d'un coup ;
+- manifest ;
 - accessibilité : lien d'évitement, un seul `h1`, contrôles tous nommés, vrais boutons radio pour les choix, annonces `aria-live` (couverts, groupe), cibles tactiles d'au moins 24 px, focus visible, `lang` sur chaque nom de langue ; audit : 0 problème relevé.
-Hors du site, le plus rentable : fiche Google à jour (lien de réservation, photos), Apple Plans, Bing, OpenStreetMap, et les mêmes nom, adresse, téléphone partout.
+À la mise en ligne (dans cet ordre) :
+1. `node tools/set-domain.mjs https://www.bougnatburger.fr --prod` puis `node tools/bump.mjs` ; vérifier la page avec le [test des résultats enrichis](https://search.google.com/test/rich-results) et le [validateur schema.org](https://validator.schema.org/).
+2. **Google Search Console** : valider le domaine (enregistrement DNS), envoyer `sitemap.xml`, demander l'indexation de la page et de `?lang=en`. **Bing Webmaster Tools** : importer depuis la Search Console, envoyer le sitemap, activer IndexNow si l'hébergeur le propose (Bing nourrit Copilot et une partie de ChatGPT).
+3. **Fiche Google (Google Business Profile)** : exactement les mêmes nom (« Bougnat Burger »), adresse (10 boulevard Léon-Malfreyt, 63000 Clermont-Ferrand), téléphone (07 60 12 00 63) et horaires que le site ; site web = le nouveau domaine ; liens « Réserver » et « Commander » vers `#reserver` et `#commander` ; catégorie principale « Restaurant de hamburgers », secondaires (restaurant, bar à bières…) ; attributs (terrasse, à emporter, options végétariennes) ; photos récentes ; menu ; questions-réponses reprises de la FAQ. Choisir une seule adresse e-mail (bougnatburger@hotmail.fr ou contact@bougnatburger.fr) et la mettre partout.
+4. Les mêmes nom, adresse, téléphone sur Apple Plans (Apple Business Connect), Bing Places, OpenStreetMap, Facebook, Instagram, TripAdvisor, TheFork le cas échéant, Uber Eats, Deliveroo, Raboule. Ce sont ces fiches que les assistants IA recoupent.
+5. **Avis** : demander l'avis au bon moment (le ticket, la carte de fidélité, un SMS après la commande pour ceux qui l'ont accepté), avec le lien direct `BB.INFO.google.review` ; répondre à tous, bons et moins bons ; jamais d'avis contre cadeau (interdit par Google et par la loi). Les avis qui citent « Saint-Nectaire », « frites maison », « sans gluten » nourrissent les recherches longues mieux que n'importe quelle page.
+6. Ensuite, tous les mois : la Search Console (requêtes qui montent, pages exclues), la fiche Google (questions, photos), et `node tools/build-menu.mjs` après chaque changement de carte.

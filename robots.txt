@@ -1,15 +1,37 @@
-# MAQUETTE : le site est en noindex tant que les commandes et paiements sont fictifs (balise robots de index.html).
-# À la mise en ligne, ce fichier reste ouvert aux moteurs et aux assistants IA.
+# Bougnat Burger · robots.txt
+# MAQUETTE : le site reste en noindex tant que les commandes et les paiements sont fictifs (balise robots de index.html) ;
+# ce fichier, lui, est déjà celui de la production : ouvert aux moteurs et aux assistants IA, qui doivent pouvoir lire la
+# page pour voir le noindex. À la mise en ligne : node tools/set-domain.mjs https://www.bougnatburger.fr --prod
+# Les ateliers (tools/, lab/) n'ont rien à faire dans les moteurs : mieux encore, ne pas les publier.
+
+# Tous les robots, moteurs de recherche et assistants IA compris (un robot nommé plus bas suit son propre groupe)
 User-agent: *
 Allow: /
+Disallow: /tools/
+Disallow: /lab/
 
+# Assistants IA, nommés un par un : la recherche et les réponses (citer le restaurant, ses horaires, sa carte),
+# et l'apprentissage des modèles
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
 User-agent: GPTBot
-Allow: /
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 User-agent: ClaudeBot
-Allow: /
 User-agent: PerplexityBot
-Allow: /
+User-agent: Perplexity-User
 User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: Meta-ExternalAgent
+User-agent: CCBot
 Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /tools/
+Disallow: /lab/
 
 Sitemap: https://maliciousmusic.github.io/bougnat-burger/sitemap.xml
