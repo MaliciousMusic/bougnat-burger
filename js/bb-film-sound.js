@@ -3,7 +3,9 @@
    Un vent d'altitude en fond, et chaque temps de l'histoire du bougnat sur son son : l'avion,
    le vent à la porte, la chute, la poignée, le sac qui s'ouvre, les prises, les bouchées,
    les gorgées, la force, le boum, le pouce, la dernière frite, l'iris.
-   Tout est synthétisé (bb-core.js) et suit le bouton son de la barre du haut.
+   Les sons viennent de la palette produite d'avance (BB.sfx, assets/audio/, tools/audio/build.py) :
+   le vent est une boucle, l'avion un vrai passage d'avion, le reste les bruits de la cuisine.
+   Tout suit le bouton son de la barre du haut. (La bande-son sera refaite avec le film.)
    Les noms d'événements viennent de BB.Histoire.EVENTS (js/film/bb-histoire.js).
    ========================================================================== */
 (function () {
@@ -26,10 +28,10 @@
     spin: ['whoosh'],
     fizz: ['fizz'],
     // l'histoire du bougnat
-    avion: ['pan', { dur: 2.4 }],      // l'avion passe au-dessus des Puys
+    avion: ['avion', { dur: 2.4 }],    // l'avion passe au-dessus des Puys
     vent: ['whoosh', { gain: 0.7 }],   // la porte ouverte, la lampe passe au vert
     chute: ['whoosh'],
-    poignee: ['flap'],
+    poignee: ['flap'],                 // le sac claque comme une voile
     ouvre: ['pop'],
     envol: ['whoosh', { gain: 0.5 }],
     attrape: ['catch'],
@@ -43,7 +45,7 @@
     toc: ['pop', { gain: 0.8 }],
     iris: ['close'],
     peur: ['nope'],
-    force: ['chord'],
+    force: ['cadeau', { gain: 0.8 }],  // la force : l'arpège de musette
     etincelle: ['dot'],                // les étincelles de la force
   };
 

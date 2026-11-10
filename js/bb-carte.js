@@ -213,6 +213,7 @@
       p.decoding = 'async';
       p.loading = 'lazy';
       p.draggable = false;
+      p.onload = () => photo.classList.add('pret'); // (le cadre n'apparaît qu'avec sa photo décodée : pas de disque vide)
       p.src = purl;
       photo.appendChild(p);
     } else {
@@ -531,7 +532,7 @@
     $('#p-name').textContent = (isBurger ? (sheet.double ? '' : BB.t('ti') + ' ') : '') + BB.tr(it.name);
     $('#p-tagline').textContent = it.tagline ? BB.tr(it.tagline) : '';
     $('#p-tagline').hidden = !it.tagline;
-    $('#p-desc').textContent = isBurger ? BB.burgerDesc(it, BB.lang, sheet.double, sheet.sansGluten) : BB.tr(it.desc || '');
+    $('#p-desc').textContent = isBurger ? BB.burgerDesc(it, BB.lang, sheet.double, sheet.sansGluten, sheet.veggie && it.id !== 'vegetario') : BB.tr(it.desc || '');
     const notes = [];
     if (isBurger || it.sides) notes.push(`<li class="frites">${icon('i-frites')}<span>${esc(BB.tr(BB.SIDES))}</span></li>`);
     // le tampon, à droite du nom : dessiné une fois par langue, montré pour tout ce qui vient avec des frites
@@ -556,7 +557,7 @@
     const al = [...new Set([...BB.allergens(it, sg), ...((v && v.allergens) || [])])];
     if (al.length) notes.push(`<li>${icon('i-fromage')}<span>${esc(BB.t(it.allergenesFiche ? 'allergensFiche' : 'allergens', { a: BB.liste(al.map((a) => BB.tr(BB.ALLERGEN_LABELS[a]))) }))}</span></li>`);
     if (sheet.sansGluten && !sheet.steakSeul) notes.push(`<li>${icon('i-feuille')}<span>${esc(BB.t('sansGlutenNote'))}</span></li>`);
-    const gr = BB.grossesse(it);
+    const gr = BB.grossesse(it).filter((k) => !(k === 'charcuterie' && isBurger && sheet.veggie)); // (en galette : plus de chorizo)
     if (gr.length) notes.push(`<li class="enceinte">${icon('al-enceinte')}<span>${esc(BB.t('fGrossesse', { r: BB.liste(gr.map((k) => BB.tr(BB.GROSSESSE_LABELS[k]))) }))}</span></li>`);
     if (it.compoInconnue) notes.push(`<li>${icon('i-fromage')}<span>${esc(BB.t('fInconnuLong'))}</span></li>`);
     if (it.alcool && !(v && v.alcool === false)) notes.push(`<li class="alcool">${icon('i-biere')}<span>${esc(BB.t('alcool'))}</span></li>`);

@@ -27,19 +27,24 @@
   function renderDays() {
     const box = $('#resa-days');
     if (!box) return;
-    const days = BB.nextOpenDays(14);
+    // deux semaines complètes à partir d'aujourd'hui : chaque jour du calendrier, les jours fermés grisés ;
     // aujourd'hui n'est proposé que s'il reste une heure possible
-    const usable = days.filter((d) => !isToday(d) || Object.values(BB.INFO.tableSlots).some((l) => l.some((t) => timeOk(d, t))));
+    const n = BB.parisNow();
+    const days = Array.from({ length: 14 }, (_, k) => new Date(n.getFullYear(), n.getMonth(), n.getDate() + k));
+    const ouvert = (d) => (BB.INFO.hours[d.getDay()] || []).length > 0 && (!isToday(d) || Object.values(BB.INFO.tableSlots).some((l) => l.some((t) => timeOk(d, t))));
+    const usable = days.filter(ouvert);
     if (!st.day || !usable.some((d) => d.toDateString() === st.day.toDateString())) st.day = usable[0];
     box.innerHTML = '';
-    usable.forEach((d, i) => {
+    days.forEach((d) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'day';
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(d.toDateString() === st.day.toDateString()));
       b.setAttribute('data-sfx', 'key');
-      b.innerHTML = `<small>${esc(i === 0 && isToday(d) ? BB.t('today') : BB.t('daysShort')[d.getDay()])}</small><b>${d.getDate()}</b><small>${esc(BB.t('months')[d.getMonth()])}</small>`;
+      const ferme = !ouvert(d);
+      b.disabled = ferme;
+      b.innerHTML = `<small>${esc(isToday(d) ? BB.t('today') : BB.t('daysShort')[d.getDay()])}</small><b>${d.getDate()}</b><small>${esc(ferme ? BB.t('weekClosed') : BB.t('months')[d.getMonth()])}</small>`;
       b.addEventListener('click', () => { st.day = d; st.time = null; renderDays(); renderTimes(); });
       box.appendChild(b);
     });

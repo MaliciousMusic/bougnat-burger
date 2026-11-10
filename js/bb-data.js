@@ -332,9 +332,12 @@
   /* Description d'un burger dans une langue, à partir de ses ingrédients (jamais ressaisie) */
   // traduction d'un objet { fr, en } : bb-i18n.js (dictionnaires es, zh) quand il est là ; sinon (outils) la langue ou le français
   const trL = (o, l) => (BB.trLang ? BB.trLang(o, l) : o[l] || o.fr);
-  // sansGluten : des galettes de pommes de terre à la place du pain
-  BB.burgerDesc = function (b, lang, double, sansGluten) {
-    const parts = b.ings.map((k) => {
+  // sansGluten : des galettes de pommes de terre à la place du pain ; vege : la galette à la place du steak,
+  // et plus de viande du tout (ni lard, ni chorizo : la version végétarienne en est vraiment une)
+  BB.VIANDES = ['lard', 'chorizo', 'jambon'];
+  BB.burgerDesc = function (b, lang, double, sansGluten, vege) {
+    const ings = vege ? b.ings.filter((k) => k !== 'ouGalette' && !BB.VIANDES.includes(k)).map((k) => (k === 'steak' ? 'galette' : k)) : b.ings;
+    const parts = ings.map((k) => {
       if (k === 'pain' && sansGluten) return trL({ fr: 'galettes de pommes de terre à la place du pain', en: 'potato röstis instead of the bun' }, lang);
       if (k === 'steak' && double) return trL({ fr: 'double steak haché bouchère', en: 'double butcher-style beef patty' }, lang);
       if (k === 'galette' && double) return trL({ fr: 'double galette de pommes de terre', en: 'double potato rösti' }, lang);

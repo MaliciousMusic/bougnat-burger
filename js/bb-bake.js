@@ -1491,11 +1491,12 @@
 
     /* ---------- L'ardoise : une plaque de schiste sombre, bords clivés un peu irréguliers ---------- */
     const ARD_X = 1.12, ARD_Y = 0.82, ARD_TOP = 0.045;
-    defP('ardoise', { ext: 1.16, exy: 0.86, hmax: 0.06 }, () => {
+    // (même schiste, à toute taille : l'ardoise des plats, celle des wraps)
+    function slateMake(X, Y) {
       const s0 = hash('ardoise'), n1 = noise2(s0 ^ 1), n2 = noise2(s0 ^ 2), n3 = noise2(s0 ^ 3), n4 = noise2(s0 ^ 4);
       return function (x, y, o) {
         const e = 0.014 * n1(x * 4, y * 4) + 0.006 * n2(x * 15, y * 15);
-        const sd = sdRoundBox(x, y, ARD_X, ARD_Y, 0.05) + e;
+        const sd = sdRoundBox(x, y, X, Y, 0.05) + e;
         const a = 0.5 - sd * RPX;
         if (a <= 0) return;
         o.a = a > 1 ? 1 : a;
@@ -1511,7 +1512,8 @@
         o.id = 1; o.k = 15;
         o.sr = 70; o.sg = 70; o.sb = 72;
       };
-    });
+    }
+    defP('ardoise', { ext: 1.16, exy: 0.86, hmax: 0.06 }, () => slateMake(ARD_X, ARD_Y));
 
     /* ---------- Les feuilles de la salade maison (mêmes familles que celle des burgers, plus la feuille de chêne) ---------- */
     const LEAF_TY = {
@@ -2464,11 +2466,18 @@
 
     /* ======================================================================
        Les wraps : la galette de blé ouverte sur l'ardoise, la garniture posée
-       en bande, puis roulée, coupée en biais : deux moitiés dont la coupe montre
-       les couches enroulées.
+       en bande généreuse, puis roulée serré, grillée, coupée en biais : deux
+       grosses moitiés dont la coupe montre la garniture enroulée (salade,
+       tomate, saumon / poulet / chèvre, la sauce entre les morceaux).
+       Servis comme au restaurant, avec les frites maison et la salade maison :
+       les textures des viandes, posées sur l'ardoise par bb-plat.js.
+       Géométrie commune avec bb-plat.js : TOR, WRP, HALF_A, HALF_B.
        ====================================================================== */
-    const TOR = { x: 0, y: 0.04, R: 0.78 }, TOR_TOP = ARD_TOP + 0.01;
-    const BANDE = { x: 0, y: 0.27, hx: 0.54, hy: 0.16 };
+    // l'ardoise des wraps : plus ramassée que celle de l'Auvergnate (le plat la remplit, il paraît plus gros)
+    const ARW = { x: 1.0, y: 0.86 };
+    defP('ardoise-w', { ext: ARW.x + 0.04, exy: ARW.y + 0.04, hmax: 0.06 }, () => slateMake(ARW.x, ARW.y));
+    const TOR = { x: 0, y: 0.02, R: 0.78 }, TOR_TOP = ARD_TOP + 0.01;
+    const BANDE = { x: 0, y: 0.25, hx: 0.56, hy: 0.21 };
     // la pâte : crème, farinée, des plages dorées douces (jamais des points)
     function tortillaInk(x, y, o, nB, nF) {
       o.r = 236; o.g = 222; o.b = 188;
@@ -2476,7 +2485,20 @@
       tint(o, [190, 136, 78], smooth(0.6, 0.9, nB(x * 7 + 3, y * 7)) * 0.38);
       tint(o, [248, 240, 220], smooth(0.2, 0.7, nF(x * 8, y * 8)) * 0.25);
     }
-    defP('tortilla', { cx: TOR.x, cy: TOR.y, ext: 0.84, exy: 0.84, hmax: 0.06, shadow: OMBRE }, () => {
+    // la galette roulée passée au gril : dorée, des plages brunies, les barres du gril en biais
+    // (u : le long du wrap, w : le tour du wrap ; rend la force de la marque)
+    function grillInk(x, y, u, w, o, nB, nF, nG) {
+      tortillaInk(x, y, o, nB, nF);
+      tint(o, [224, 164, 88], 0.62);
+      tint(o, [172, 102, 44], smooth(0.2, 0.8, nB(u * 2.4 + 5, w * 2.4)) * 0.5);
+      const g = (-0.57 * u + 0.82 * w) / 0.15 + 0.05 * nG(u * 5, w * 5);
+      const d = Math.abs(g - Math.round(g));
+      const mark = (1 - smooth(0.06, 0.15, d)) * (0.6 + 0.4 * smooth(-0.5, 0.3, nG(u * 1.6 + 9, w * 1.6)));
+      tint(o, [96, 50, 20], mark * 0.82);
+      tint(o, [250, 226, 176], smooth(0.4, 0.9, nF(u * 9, w * 9)) * 0.12 * (1 - mark)); // la farine qui reste
+      return mark;
+    }
+    defP('tortilla', { cx: TOR.x, cy: TOR.y, ext: TOR.R + 0.06, exy: TOR.R + 0.06, hmax: 0.06, shadow: OMBRE }, () => {
       const R0 = polar(hash('tortilla'), TOR.R, [[3, 0.008], [5, 0.006], [7, 0.004]], 0.006, 3);
       const n1 = noise2(311), nB = noise2(312), nF = noise2(313);
       return function (x, y, o) {
@@ -2493,52 +2515,57 @@
         o.sr = 226; o.sg = 212; o.sb = 178;
       };
     });
-    // les garnitures posées en bande (toutes dans le même coin de la galette)
-    const bandMeta = { cx: BANDE.x, cy: BANDE.y, ext: 0.66, exy: 0.3 };
-    const bandBase = (z) => () => TOR_TOP + z;
+    // les garnitures posées en bande (toutes dans le même coin de la galette), en un petit dôme bien garni
+    const bandMeta = { cx: BANDE.x, cy: BANDE.y, ext: 0.68, exy: 0.36 };
+    const bandBase = (z) => (x, y) => {
+      const v = (y - BANDE.y) / (BANDE.hy + 0.04), w = Math.abs(x - BANDE.x) / (BANDE.hx + 0.06);
+      return TOR_TOP + z + 0.03 * Math.max(0, 1 - v * v) * (1 - smooth(0.7, 1, w));
+    };
     /* sauce étalée dans la bande */
     function bandSauce(id, cfg) {
       defP(id, Object.assign({ hmax: 0.08 }, bandMeta), () => {
         const sd0 = hash(id), nE = noise2(sd0 ^ 9);
         const ink = sauceInk(sd0, cfg, 0.7, { cx: BANDE.x, cy: BANDE.y, hx: BANDE.hx, hy: BANDE.hy });
         return function (x, y, o) {
-          const sd = sdRoundBox(x - BANDE.x, y - BANDE.y, BANDE.hx + 0.02, BANDE.hy + 0.02, 0.1) + 0.022 * nE(x * 5, y * 5);
+          const sd = sdRoundBox(x - BANDE.x, y - BANDE.y, BANDE.hx + 0.03, BANDE.hy + 0.03, 0.12) + 0.024 * nE(x * 5, y * 5);
           const a = 0.5 - sd * RPX;
           if (a <= 0) return;
           o.a = a > 1 ? 1 : a;
           const up = ink(x, y, o);
-          o.h = TOR_TOP + 0.002 + 0.007 * smooth(0, 0.04, -sd) + up; o.hb = TOR_TOP - 0.002;
+          o.h = TOR_TOP + 0.002 + 0.008 * smooth(0, 0.04, -sd) + up; o.hb = TOR_TOP - 0.002;
         };
       });
     }
     bandSauce('ruban-sauce-aneth', { col: [246, 244, 230], col2: [236, 236, 214], dill: true, sp: 0.4, sh: 32, cc: 0.6, ss: 0.4 });
     bandSauce('ruban-sauce-ciboulette', { col: [250, 248, 238], col2: [238, 234, 218], chives: true, sp: 0.38, sh: 30, cc: 0.6, ss: 0.4 });
     bandSauce('ruban-sauce-curry', { col: [238, 188, 80], col2: [228, 168, 60], sp: 0.45, sh: 34, cc: 0.7, ss: 0.45 });
-    /* salade en bande */
-    defP('ruban-salade', Object.assign({ hmax: 0.2, ky: 1.2, shadow: OMBRE }, bandMeta), () => {
+    /* salade en bande : de grandes feuilles frisées qui débordent, du mesclun dessus */
+    defP('ruban-salade', Object.assign({ hmax: 0.24, ky: 1.2, shadow: OMBRE }, bandMeta), () => {
       const r = rng(hash('ruban salade'));
       const leaves = [];
-      const TYS = ['batavia', 'chene', 'frisee', 'batavia', 'lollo', 'batavia', 'chene', 'frisee', 'batavia', 'lollo', 'batavia', 'frisee'];
+      const TYS = ['batavia', 'chene', 'frisee', 'batavia', 'lollo', 'batavia', 'chene', 'frisee', 'batavia', 'lollo', 'batavia', 'frisee', 'chene', 'batavia', 'lollo', 'frisee'];
       TYS.forEach((ty, i) => {
-        const x = -0.5 + (i / (TYS.length - 1)) * 0.98 + r.range(-0.04, 0.04), y = BANDE.y + r.range(-0.09, 0.09);
-        leaves.push({ x, y, dir: (r() < 0.5 ? 0 : Math.PI) + r.range(-0.6, 0.6), L: r.range(0.2, 0.3), W: r.range(0.07, 0.1), z: r.range(0, 0.02), ty });
-      });
-      for (let i = 0; i < 6; i++) leaves.push({ x: r.range(-0.48, 0.48), y: BANDE.y + r.range(-0.1, 0.1), dir: r() * TAU, L: r.range(0.1, 0.16), W: r.range(0.025, 0.035), z: r.range(0.02, 0.035), ty: ['roquette', 'mache', 'lollo'][i % 3], big: false });
+        const x = -0.55 + (i / (TYS.length - 1)) * 1.1 + r.range(-0.04, 0.04), y = BANDE.y + (i % 2 ? 0.07 : -0.07) + r.range(-0.05, 0.05);
+        leaves.push({ x, y, dir: (r() < 0.5 ? 0 : Math.PI) + r.range(-0.7, 0.7), L: r.range(0.22, 0.32), W: r.range(0.08, 0.11), z: r.range(0, 0.025), ty });
+      }
+      );
+      for (let i = 0; i < 10; i++) leaves.push({ x: r.range(-0.5, 0.5), y: BANDE.y + r.range(-0.12, 0.12), dir: r() * TAU, L: r.range(0.1, 0.16), W: r.range(0.025, 0.035), z: r.range(0.025, 0.04), ty: ['roquette', 'mache', 'lollo'][i % 3], big: false });
       return leafPile(hash('ruban salade') ^ 5, leaves, bandBase(0.012));
     });
-    /* tomates en rondelles */
-    defP('ruban-tomates', Object.assign({ hmax: 0.2, shadow: OMBRE }, bandMeta), () => {
+    /* tomates en rondelles, en deux rangs serrés */
+    defP('ruban-tomates', Object.assign({ hmax: 0.24, shadow: OMBRE }, bandMeta), () => {
       const r = rng(hash('ruban tomates'));
-      const n1 = noise2(321), n2 = noise2(322);
+      const n1 = noise2(321);
       const P = [];
-      for (let i = 0; i < 5; i++) P.push({ x: -0.44 + i * 0.22 + r.range(-0.02, 0.02), y: BANDE.y - 0.03 + r.range(-0.03, 0.03), rot: r() * TAU, R: r.range(0.085, 0.095), nL: r() < 0.5 ? 3 : 4, o: r.range(0, 50), z: (i % 2) * 0.008 });
+      for (let i = 0; i < 7; i++) P.push({ x: -0.48 + i * 0.16 + r.range(-0.015, 0.015), y: BANDE.y + (i % 2 ? 0.06 : -0.05) + r.range(-0.02, 0.02), rot: r() * TAU, R: r.range(0.095, 0.105), nL: r() < 0.5 ? 3 : 4, o: r.range(0, 50), z: (i % 2) * 0.01 });
       const Q = {};
+      const base = bandBase(0);
       return function (x, y, o) {
-        const ok = topPiece(P, x, y, 0.1, (p, u, v, Q) => {
+        const ok = topPiece(P, x, y, 0.115, (p, u, v, Q) => {
           const d = Math.sqrt(u * u + v * v), Re = p.R * (1 + 0.015 * Math.sin(Math.atan2(v, u) * 5 + p.o));
           const cv = (Re - d) * RPX + 0.5;
           if (cv <= 0) return false;
-          Q.cv = cv; Q.ww = d / Re; Q.hh = p.z + 0.028 + 0.004 * (1 - (d / Re) * (d / Re));
+          Q.cv = cv; Q.ww = d / Re; Q.hh = p.z + 0.032 + 0.005 * (1 - (d / Re) * (d / Re));
           return true;
         }, Q);
         if (!ok) return;
@@ -2553,65 +2580,73 @@
         o.r = 228; o.g = 74; o.b = 40;
         tint(o, colm >= Math.max(peri, sept) ? [236, 116, 92] : sept > peri ? [212, 44, 32] : [204, 32, 26], flesh);
         tint(o, [158, 20, 16], smooth(0.955, 0.985, rho));
-        o.h = TOR_TOP + Q.best - 0.005 * gel; o.hb = TOR_TOP + 0.01;
+        const b0 = base(x, y);
+        o.h = b0 + Q.best - 0.005 * gel; o.hb = b0 + 0.01;
         o.sp = 0.3 + 0.35 * gel; o.sh = 34 + 30 * gel; o.cc = 0.4 + 0.55 * gel; o.ss = 0.45 + 0.4 * gel;
         o.id = 1 + Q.j; o.k = 5;
         o.sr = 188; o.sg = 30; o.sb = 22;
       };
     });
-    /* saumon fumé : tranches à plat, un peu ondulées */
-    defP('ruban-saumon', Object.assign({ hmax: 0.2, shadow: OMBRE }, bandMeta), () => {
+    /* saumon fumé : de belles tranches pliées, ondulées, le gras en fines lignes claires */
+    defP('ruban-saumon', Object.assign({ hmax: 0.26, shadow: OMBRE }, bandMeta), () => {
       const r = rng(hash('ruban saumon'));
       const n1 = noise2(331), n2 = noise2(332);
-      const SL = [-0.3, 0.02, 0.32].map((x, i) => ({ x, y: BANDE.y + r.range(-0.03, 0.03), rot: r.range(-0.25, 0.25), hl: 0.19, hw: 0.075, fq: r.range(14, 20), ph: r() * 50, z: i * 0.006 }));
+      const SL = [-0.4, -0.14, 0.13, 0.39].map((x, i) => ({ x, y: BANDE.y + (i % 2 ? 0.04 : -0.03) + r.range(-0.02, 0.02), rot: r.range(-0.3, 0.3), hl: 0.17, hw: 0.1, fq: r.range(14, 20), ph: r() * 50, z: i * 0.008 }));
+      const base = bandBase(0.02);
       return function (x, y, o) {
         let best = -9, sec = -9, bj = -1, cov = 0, bu = 0, bv = 0;
         for (let j = 0; j < SL.length; j++) {
           const s = SL[j], dx = x - s.x, dy = y - s.y, cs = Math.cos(s.rot), sn = Math.sin(s.rot);
-          const u = dx * cs + dy * sn, v = -dx * sn + dy * cs - 0.012 * Math.sin(u * 20 + s.ph);
-          const sd = sdRoundBox(u, v, s.hl, s.hw, 0.05) + 0.008 * n1(u * 12 + s.ph, v * 12);
+          const u = dx * cs + dy * sn, v = -dx * sn + dy * cs - 0.014 * Math.sin(u * 20 + s.ph);
+          const sd = sdRoundBox(u, v, s.hl, s.hw, 0.06) + 0.009 * n1(u * 12 + s.ph, v * 12);
           const cv = 0.5 - sd * RPX;
           if (cv <= 0) continue;
           if (cv > cov) cov = cv;
-          const h = s.z + 0.05 + 0.01 * Math.sin(u * s.fq + s.ph) + 0.004 * (1 - smooth(-0.02, 0, sd));
+          // une tranche pliée : le pli (bombé) au milieu, les bords qui retombent en vagues
+          const h = s.z + 0.05 + 0.024 * (1 - Math.pow(v / s.hw, 2)) + 0.012 * Math.sin(u * s.fq + s.ph) + 0.004 * (1 - smooth(-0.02, 0, sd));
           if (h > best) { sec = best; best = h; bj = j; bu = u; bv = v; } else if (h > sec) sec = h;
         }
         if (bj < 0) return;
         const s = SL[bj];
         o.a = cov > 1 ? 1 : cov;
-        o.r = 238; o.g = 120; o.b = 80;
+        o.r = 240; o.g = 116; o.b = 74;
         const line = 1 - smooth(0.04, 0.12, Math.abs(Math.sin((bu * 9 + bv * 5 + s.ph) * Math.PI * 0.5)));
-        tint(o, [252, 220, 200], line * 0.5);
-        tint(o, [250, 170, 130], smooth(0.2, 0.9, n2(x * 8, y * 8)) * 0.25);
+        tint(o, [252, 220, 200], line * 0.55);
+        tint(o, [250, 166, 124], smooth(0.2, 0.9, n2(x * 8, y * 8)) * 0.25);
+        tint(o, [214, 88, 56], smooth(0.75, 1, Math.abs(bv) / s.hw) * 0.35); // les bords plus fumés
         const under = sec > -5 && sec > best - 0.05;
-        o.h = TOR_TOP + best; o.hb = TOR_TOP + (under ? sec - 0.004 : 0.02);
-        o.sp = 0.38; o.sh = 38; o.cc = 0.6; o.ss = 0.62;
+        const b0 = base(x, y);
+        o.h = b0 + best; o.hb = b0 + (under ? sec - 0.004 : 0.01);
+        o.sp = 0.4; o.sh = 38; o.cc = 0.65; o.ss = 0.62;
         o.id = 1 + bj; o.k = 8;
         o.sr = under ? 150 : 222; o.sg = under ? 70 : 104; o.sb = under ? 50 : 70;
       };
     });
-    /* chèvre frais en demi-rondelles */
-    defP('ruban-chevre', Object.assign({ hmax: 0.2, shadow: OMBRE }, bandMeta), () => {
+    /* chèvre frais en demi-rondelles généreuses */
+    defP('ruban-chevre', Object.assign({ hmax: 0.24, shadow: OMBRE }, bandMeta), () => {
       const r = rng(hash('ruban chevre'));
       const n1 = noise2(341), n2 = noise2(342);
       const P = [];
-      for (let i = 0; i < 5; i++) P.push({ x: -0.44 + i * 0.22 + r.range(-0.02, 0.02), y: BANDE.y + 0.04, rot: r.range(-0.4, 0.4) + (i % 2 ? Math.PI : 0), R: r.range(0.07, 0.08), o: r.range(0, 40) });
+      for (let i = 0; i < 6; i++) P.push({ x: -0.47 + i * 0.188 + r.range(-0.02, 0.02), y: BANDE.y + (i % 2 ? 0.09 : 0.02), rot: r.range(-0.4, 0.4) + (i % 2 ? Math.PI : 0), R: r.range(0.085, 0.095), o: r.range(0, 40) });
       const Q = {};
+      const base = bandBase(0.02);
       return function (x, y, o) {
-        const ok = topPiece(P, x, y, 0.1, (p, u, v, Q) => {
+        const ok = topPiece(P, x, y, 0.11, (p, u, v, Q) => {
           const d = Math.sqrt(u * u + v * v), Re = p.R * (1 + 0.05 * n1(u * 30 + p.o, v * 30));
           const sdv = -v - 0.004; // la demi-rondelle : le côté plat vers l'arrière
           const cv = Math.min((Re - d) * RPX + 0.5, 0.5 - sdv * RPX);
           if (cv <= 0) return false;
           Q.cv = cv; Q.ww = d / Re;
-          Q.hh = 0.052 + 0.02 * Math.sqrt(Math.max(0, 1 - (d / Re) * (d / Re)));
+          Q.hh = 0.05 + 0.024 * Math.sqrt(Math.max(0, 1 - (d / Re) * (d / Re)));
           return true;
         }, Q);
         if (!ok) return;
         o.a = Q.cov > 1 ? 1 : Q.cov;
         o.r = 250; o.g = 249; o.b = 244;
         tint(o, [238, 234, 222], smooth(0.2, 0.9, n2(x * 20, y * 20)) * 0.4);
-        o.h = TOR_TOP + Q.best + 0.002 * n2(x * 50, y * 50); o.hb = TOR_TOP + 0.02;
+        tint(o, [236, 222, 186], smooth(0.85, 1, Q.w) * 0.6); // la croûte fleurie, un liseré crème
+        const b0 = base(x, y);
+        o.h = b0 + Q.best + 0.002 * n2(x * 50, y * 50); o.hb = b0 + 0.02;
         o.sp = 0.12; o.sh = 18; o.cc = 0.05; o.ss = 0.5;
         o.id = 1 + Q.j; o.k = 6;
         o.sr = 240; o.sg = 238; o.sb = 230;
@@ -2619,145 +2654,206 @@
     });
     /* miel en filet sur la bande */
     honeyDrizzle('ruban-miel', Object.assign({}, bandMeta), {
-      n: 180, hw: 0.01,
+      n: 200, hw: 0.011,
       at(t) {
-        const phs = t * 5.5 * TAU + 0.4, sw = Math.sin(phs);
-        return { x: -0.5 + t * 1.0 + 0.03 * Math.sin(2 * phs), y: BANDE.y + 0.12 * sw, sw };
+        const phs = t * 6 * TAU + 0.4, sw = Math.sin(phs);
+        return { x: -0.54 + t * 1.08 + 0.03 * Math.sin(2 * phs), y: BANDE.y + 0.14 * sw, sw };
       },
-    }, bandBase(0.075));
-    /* jambon sec, deux tranches à plat */
+    }, bandBase(0.095));
+    /* jambon sec, deux larges tranches à plat */
     hamRibbons('ruban-jambon', Object.assign({ base: bandBase(0.03) }, bandMeta), [
-      { x: -0.24, y: BANDE.y - 0.02, dir: 0.08, L: 0.5, W: 0.1, flat: true },
-      { x: 0.26, y: BANDE.y + 0.03, dir: -0.1, L: 0.48, W: 0.1, flat: true, z: 0.008 },
+      { x: -0.25, y: BANDE.y - 0.02, dir: 0.08, L: 0.56, W: 0.13, flat: true },
+      { x: 0.27, y: BANDE.y + 0.04, dir: -0.1, L: 0.54, W: 0.13, flat: true, z: 0.008 },
     ]);
-    /* blanc de poulet en lanières */
-    chickenSlices('ruban-poulet', bandMeta, [0, 1, 2, 3].map((i) => ({ x: -0.36 + i * 0.24, y: BANDE.y + (i % 2 ? 0.05 : -0.04), c: Math.cos(0.1 * (i % 2 ? 1 : -1)), s: Math.sin(0.1 * (i % 2 ? 1 : -1)), hl: 0.14, hw: 0.04, z: 0.02 + i * 0.004 })), bandBase(0.02));
+    /* poulet mariné en lanières */
+    chickenSlices('ruban-poulet', bandMeta, [0, 1, 2, 3, 4, 5].map((i) => ({ x: -0.46 + i * 0.184, y: BANDE.y + (i % 2 ? 0.06 : -0.04), c: Math.cos(0.12 * (i % 2 ? 1 : -1)), s: Math.sin(0.12 * (i % 2 ? 1 : -1)), hl: 0.13, hw: 0.052, z: 0.02 + i * 0.004 })), bandBase(0.03));
     /* poivrons en lanières */
     {
       const r = rng(hash('ruban poivrons'));
       const L = [];
-      for (let j = 0; j < 6; j++) L.push({ x: -0.42 + j * 0.17 + r.range(-0.03, 0.03), y: BANDE.y + r.range(-0.07, 0.07), dir: r.range(-0.5, 0.5), L: r.range(0.2, 0.26), bend: r.range(-0.2, 0.2), hw: r.range(0.026, 0.032), red: j % 2 === 0, o: r.range(0, 60), z: 0.01 + j * 0.004 });
-      pepperStrips('ruban-poivrons', bandMeta, L, bandBase(0.035));
+      for (let j = 0; j < 8; j++) L.push({ x: -0.47 + j * 0.135 + r.range(-0.03, 0.03), y: BANDE.y + r.range(-0.09, 0.09), dir: r.range(-0.5, 0.5), L: r.range(0.22, 0.28), bend: r.range(-0.2, 0.2), hw: r.range(0.028, 0.034), red: j % 2 === 0, o: r.range(0, 60), z: 0.01 + j * 0.004 });
+      pepperStrips('ruban-poivrons', bandMeta, L, bandBase(0.045));
     }
 
-    /* ---------- Le wrap roulé (couché le long de x) ---------- */
-    const WRP = { R: 0.21, y: -0.3, L: 0.62 };
-    defP('wrap-roule', { cx: 0, cy: WRP.y, ext: 0.7, exy: 0.26, hmax: 0.46, shadow: OMBRE_F }, () => {
+    /* ---------- Le wrap roulé (couché le long de x), bien dodu ---------- */
+    const WRP = { R: 0.36, y: -0.3, L: 0.8 };
+    defP('wrap-roule', { cx: 0, cy: WRP.y, ext: WRP.L + 0.04, exy: WRP.R + 0.04, hmax: ARD_TOP + 2 * WRP.R + 0.02, ky: 1.2, shadow: OMBRE_F }, () => {
       const nB = noise2(351), nF = noise2(352), n3 = noise2(353);
+      const R = WRP.R, zc = ARD_TOP + R, tip = 0.12;
       return function (x, y, o) {
         const ax = Math.abs(x);
         if (ax > WRP.L) return;
-        const Rx = WRP.R * (ax > WRP.L - 0.07 ? Math.sqrt(Math.max(0, 1 - Math.pow((ax - (WRP.L - 0.07)) / 0.07, 2))) * 0.85 + 0.15 : 1);
+        const e = WRP.L - ax;
+        const Rx = R * (e < tip ? Math.sqrt(Math.max(0, 1 - Math.pow((tip - e) / tip, 2))) * 0.82 + 0.18 : 1);
         const dy = y - WRP.y;
-        const a = Math.min(0.5 + (Rx - Math.abs(dy)) * RPX, 0.5 + (WRP.L - ax) * RPX);
+        const a = Math.min(0.5 + (Rx - Math.abs(dy)) * RPX, 0.5 + e * RPX);
         if (a <= 0) return;
         o.a = a > 1 ? 1 : a;
-        const s = Math.sqrt(Math.max(0, Rx * Rx - dy * dy)), zc = ARD_TOP + WRP.R;
+        const s = Math.sqrt(Math.max(0, Rx * Rx - dy * dy));
         // la galette roulée : son bord fait une couture le long du rouleau, de légers plis en travers
-        const seam = dy + 0.085;
-        let h = zc + s + 0.0025 * Math.sin(x * 38 + 3 * n3(x * 3, y * 3));
-        if (seam > 0) h += 0.004;
+        const seam = dy + 0.4 * R;
+        let h = zc + s + 0.003 * Math.sin(x * 30 + 3 * n3(x * 3, y * 3));
+        if (seam > 0) h += 0.005;
         o.h = h; o.hb = zc - 0.45 * Rx;
         if (Math.abs(dy) > Rx * 0.9) o.hr = zc;
         tortillaInk(x * 1.3, y * 1.3, o, nB, nF);
-        const line = 1 - smooth(0, 0.01, Math.abs(seam));
-        tint(o, [176, 150, 112], line * 0.6);
+        tint(o, [226, 182, 120], 0.25); // tiède, à peine doré
+        tint(o, [176, 150, 112], (1 - smooth(0, 0.012, Math.abs(seam))) * 0.6);
         o.sp = 0.1; o.sh = 16; o.cc = 0.05; o.ss = 0.35;
         o.id = 1; o.k = 18;
-        o.sr = 226; o.sg = 212; o.sb = 178;
+        o.sr = o.r * 0.66; o.sg = o.g * 0.62; o.sb = o.b * 0.56;
       };
     });
 
-    /* ---------- Les deux moitiés, coupées en biais : la coupe montre les couches enroulées ---------- */
-    const WRAP_LAYERS = {
-      saumon: [['salade', 0.3], ['aneth', 0.07], ['tomate', 0.19], ['saumon', 0.34], ['aneth', 0.1]],
-      chevre: [['salade', 0.26], ['ciboulette', 0.07], ['tomate', 0.15], ['jambon', 0.2], ['chevre', 0.2], ['miel', 0.05], ['ciboulette', 0.07]],
-      poulet: [['salade', 0.28], ['curry', 0.08], ['tomate', 0.14], ['poivrons', 0.17], ['poulet', 0.26], ['curry', 0.07]],
+    /* ---------- Les deux moitiés, coupées en biais : la coupe montre la garniture enroulée ---------- */
+    // dans la coupe : des morceaux (cellules), la sauce entre eux ; parts : [élément, poids]
+    const WRAP_MIX = {
+      saumon: { sauce: [246, 244, 228], herbe: [70, 128, 44], parts: [['salade', 0.12], ['tomate', 0.3], ['saumon', 0.58]] },
+      chevre: { sauce: [250, 248, 236], herbe: [84, 150, 54], miel: true, parts: [['salade', 0.1], ['tomate', 0.22], ['jambon', 0.3], ['chevre', 0.38]] },
+      poulet: { sauce: [236, 176, 66], herbe: null, parts: [['salade', 0.1], ['tomate', 0.2], ['poivrons', 0.25], ['poulet', 0.45]] },
     };
-    // la coupe d'un wrap au point (a, b) du disque unité (a : en travers, vers nous ; b : vertical)
-    function wrapSection(a, b, rec, o, nA, nB) {
+    // la coupe d'un wrap au point (a, b) du disque unité (a : en travers, vers nous ; b : vertical) ; rend le relief.
+    // Du dehors vers le cœur : la galette, la salade et la sauce roulées dans le premier tour, la spirale de la
+    // galette, puis le cœur de la garniture en morceaux tassés (cellules), la sauce qui les lie.
+    function wrapSection(a, b, M, o, W, nA, nB) {
       const rho = Math.sqrt(a * a + b * b), th = Math.atan2(b, a);
-      // la galette : la couche extérieure, puis un tour intérieur qui s'enroule (et s'arrête)
-      const outer = smooth(0.905, 0.925, rho);
-      const phi = ((th - 2.2) % TAU + TAU) % TAU; // angle déroulé depuis le bord intérieur de la galette
-      const rt = 0.84 - 0.07 * (phi / TAU);
-      const inner = phi < 1.65 * Math.PI ? 1 - smooth(0.018, 0.03, Math.abs(rho - rt)) : 0;
-      let bump = 0;
-      if (outer > 0 || inner > 0.5) {
-        const k = Math.max(outer, inner);
-        o.r = 242; o.g = 234; o.b = 212;
-        tint(o, [226, 206, 168], smooth(0.97, 1, rho) * 0.6); // le bord doré de la galette
-        o.sp = 0.12; o.sh = 18; o.cc = 0.08; o.ss = 0.35;
-        bump = 0.012 * k;
-        if (k > 0.5) return bump;
-      }
-      // les garnitures : des couches arrondies autour d'un point sous le centre (comme roulées)
-      const l = Math.sqrt(a * a * 0.9 + (b + 0.55) * (b + 0.55)) / 1.5 + 0.05 * Math.sin(th * 3 + 1.3) + 0.035 * nA(a * 3, b * 3);
-      const LY = WRAP_LAYERS[rec];
-      let acc = 0, m = LY[LY.length - 1][0], lf = 0;
-      for (let i = 0; i < LY.length; i++) {
-        const t = LY[i][1];
-        if (l < acc + t || i === LY.length - 1) { m = LY[i][0]; lf = clamp01((l - acc) / t); break; }
-        acc += t;
-      }
-      const n = nB(a * 9, b * 9);
       o.sp = 0.2; o.sh = 24; o.cc = 0.2; o.ss = 0.4;
+      const dome = 0.09 * (1 - rho * rho); // la garniture pousse, bombée hors de la coupe
+      // en haut, la salade déborde de la galette (des feuilles frisées sur le bord)
+      const fr = b > -0.05 ? smooth(0.1, 0.4, nA(Math.cos(th) * 2.4 + 3, Math.sin(th) * 2.4)) * smooth(-0.05, 0.4, b) : 0;
+      const frEdge = 0.985 + 0.025 * Math.sin(th * 46 + 4 * nB(th * 3, 1));
+      if (fr > 0.5 && rho > 0.8 && rho < frEdge) {
+        const cr = Math.sin(th * 30 + rho * 40);
+        o.r = 118; o.g = 182; o.b = 58;
+        tint(o, [206, 234, 146], smooth(0.4, 1, cr) * 0.55);
+        tint(o, [62, 124, 32], smooth(0.93, 0.99, rho / frEdge) * 0.6);
+        o.ss = 0.7; o.cc = 0.3;
+        return 0.1 + 0.04 * cr;
+      }
+      // la galette : la tranche crème, le dehors grillé en liseré
+      const rOut = 0.935 + 0.01 * nB(Math.cos(th) * 3, Math.sin(th) * 3);
+      if (rho > rOut) {
+        o.r = 238; o.g = 220; o.b = 182;
+        tint(o, [186, 122, 58], smooth(0.965, 0.995, rho) * 0.9);
+        o.sp = 0.1; o.ss = 0.35;
+        return 0.03;
+      }
+      // le tour intérieur : une spirale qui s'enroule vers le cœur
+      const phi = (((th - 1.9) % TAU) + TAU) % TAU;
+      const inSp = phi < 1.25 * Math.PI, rt = 0.8 - 0.26 * (phi / TAU);
+      const lw = 0.019 * (1 - smooth(1.0, 1.25, phi / Math.PI) * 0.6); // (la galette s'amincit au bout de la spirale)
+      if (inSp && Math.abs(rho - rt) < lw) {
+        o.r = 236; o.g = 218; o.b = 180;
+        tint(o, [200, 176, 136], smooth(lw * 0.4, lw, Math.abs(rho - rt)) * 0.6);
+        o.sp = 0.1; o.ss = 0.35;
+        return 0.03 + 0.6 * dome;
+      }
+      // le premier tour : la salade feuille sur feuille, la sauce entre
+      if (inSp && rho > rt) {
+        const k = (rho - rt) / Math.max(0.02, rOut - rt);
+        const cr = Math.sin(k * 9 + th * 2.5 + 3 * nA(a * 4, b * 4));
+        const sz = smooth(0.25, 0.55, nB(a * 3.5 + 4, b * 3.5));
+        if (sz > 0.5) {
+          o.r = M.sauce[0]; o.g = M.sauce[1]; o.b = M.sauce[2];
+          if (M.herbe) tint(o, M.herbe, (1 - smooth(0.03, 0.08, Math.abs(nB(a * 30, b * 9)))) * 0.85);
+          o.sp = 0.45; o.sh = 36; o.cc = 0.6;
+          return dome * 0.8;
+        }
+        o.r = 104; o.g = 172; o.b = 50;
+        tint(o, [206, 236, 140], smooth(0.5, 0.95, cr) * 0.65);
+        tint(o, [50, 108, 24], smooth(0.3, 0.95, -cr) * 0.55);
+        o.ss = 0.7; o.cc = 0.3;
+        return dome + 0.03 + 0.015 * cr;
+      }
+      // le cœur : des morceaux tassés, la sauce qui les lie
+      const wx = a * 3.8 + 0.4 * nA(a * 2.2, b * 2.2), wy = b * 3.8 + 0.4 * nA(a * 2.2 + 7, b * 2.2);
+      W.at(wx, wy);
+      const edge = W.f2 - W.f1, id = W.id, f1 = W.f1;
+      const gap = 0.06 + 0.03 * nB(a * 6, b * 6);
+      if (edge < gap) {
+        o.r = M.sauce[0]; o.g = M.sauce[1]; o.b = M.sauce[2];
+        if (M.herbe) tint(o, M.herbe, (1 - smooth(0.03, 0.08, Math.abs(nB(a * 30, b * 9)))) * 0.85);
+        if (M.miel && edge > gap * 0.4) { o.r = 224; o.g = 150; o.b = 36; o.cc = 1; o.ss = 1; } // le miel coule entre les morceaux
+        o.sp = 0.45; o.sh = 36; o.cc = Math.max(o.cc, 0.6);
+        return dome - 0.01;
+      }
+      const P = M.parts;
+      let m = P[P.length - 1][0];
+      for (let i = 0, acc = 0; i < P.length; i++) { acc += P[i][1]; if (id < acc) { m = P[i][0]; break; } }
+      const n = nB(a * 9 + id * 13, b * 9);
+      const ang = id * 40, ca = Math.cos(ang), sa = Math.sin(ang);
+      const along = a * ca + b * sa;
+      let bump = 0.05;
       switch (m) {
         case 'salade': {
-          const cr = Math.sin(lf * 14 + th * 2 + 2 * nA(a * 4, b * 4));
-          o.r = 112; o.g = 176; o.b = 56;
-          tint(o, [196, 230, 134], smooth(0.55, 0.95, cr) * 0.6); // les nervures claires
-          tint(o, [64, 124, 32], smooth(0.4, 0.95, -cr) * 0.45);
-          bump = 0.018 + 0.01 * cr; o.ss = 0.65; o.cc = 0.3; break;
+          const cr = Math.sin(f1 * 30 + along * 8 + 3 * nA(a * 5, b * 5));
+          o.r = 104; o.g = 172; o.b = 50;
+          tint(o, [206, 236, 140], smooth(0.5, 0.95, cr) * 0.65);
+          tint(o, [52, 112, 26], smooth(0.3, 0.95, -cr) * 0.5);
+          bump = 0.055 + 0.02 * cr; o.ss = 0.7; o.cc = 0.3; break;
         }
-        case 'aneth': case 'ciboulette':
-          o.r = 248; o.g = 246; o.b = 236;
-          tint(o, m === 'aneth' ? [80, 130, 52] : [92, 156, 60], (1 - smooth(0.03, 0.09, Math.abs(nB(a * 30, b * 8)))) * 0.8);
-          bump = -0.006; o.sp = 0.4; o.cc = 0.5; break;
-        case 'curry':
-          o.r = 236; o.g = 182; o.b = 72; bump = -0.006; o.sp = 0.4; o.cc = 0.55; break;
-        case 'tomate':
-          o.r = 214; o.g = 40; o.b = 30;
-          tint(o, [238, 110, 80], (1 - Math.abs(lf - 0.5) * 2) * 0.55);
-          bump = 0.01; o.cc = 0.7; o.ss = 0.6; break;
-        case 'saumon':
-          o.r = 240; o.g = 124; o.b = 84;
-          tint(o, [252, 222, 202], (1 - smooth(0.03, 0.1, Math.abs(Math.sin((lf * 3 + th * 1.5) * Math.PI)))) * 0.5);
-          bump = 0.014; o.cc = 0.55; o.ss = 0.6; break;
-        case 'jambon':
-          o.r = 186; o.g = 66; o.b = 72;
-          tint(o, [246, 232, 222], smooth(0.8, 0.95, lf));
-          bump = 0.01; o.cc = 0.35; break;
+        case 'tomate': {
+          // chair rouge, le cœur en gelée plus clair et brillant
+          const gel = 1 - smooth(0.16, 0.3, f1 + 0.04 * n);
+          o.r = 212; o.g = 34; o.b = 24;
+          tint(o, [242, 104, 70], gel * 0.75);
+          tint(o, [168, 20, 14], smooth(0.75, 1, 1 - edge / 0.25) * 0.4);
+          bump = 0.05 - 0.012 * gel; o.sp = 0.4; o.sh = 50; o.cc = 0.6 + 0.4 * gel; o.ss = 0.6; break;
+        }
+        case 'saumon': {
+          o.r = 242; o.g = 120; o.b = 78;
+          const line = 1 - smooth(0.05, 0.15, Math.abs(Math.sin((along * 7 + f1 * 3 + n * 0.3) * Math.PI)));
+          tint(o, [252, 216, 194], line * 0.6);
+          tint(o, [252, 158, 112], smooth(0.2, 0.9, n) * 0.3);
+          bump = 0.065; o.sp = 0.35; o.sh = 40; o.cc = 0.55; o.ss = 0.65; break;
+        }
+        case 'poulet': {
+          // la chair nacrée, fibreuse ; la marinade dorée et paprika sur le pourtour
+          const fib = nA(along * 30, (a * sa - b * ca) * 4 + id * 9);
+          o.r = 238; o.g = 208; o.b = 158;
+          o.r *= 1 + 0.05 * fib; o.g *= 1 + 0.05 * fib; o.b *= 1 + 0.06 * fib;
+          tint(o, [226, 172, 96], smooth(-0.3, 0.6, n) * 0.45);
+          const mar = 1 - smooth(0.1, 0.24, edge + 0.04 * n);
+          tint(o, [204, 124, 46], mar * 0.9);
+          tint(o, [170, 74, 30], mar * smooth(0, 0.8, n) * 0.55);
+          bump = 0.06 + 0.01 * fib; o.sp = 0.25; o.cc = 0.3 + 0.3 * mar; break;
+        }
+        case 'poivrons': {
+          const red = (id * 97) % 1 < 0.55;
+          if (red) { o.r = 204; o.g = 36; o.b = 22; } else { o.r = 240; o.g = 150; o.b = 26; }
+          tint(o, [255, 210, 150], smooth(0.3, 0.9, n) * 0.18);
+          tint(o, red ? [130, 14, 10] : [190, 96, 12], smooth(0.75, 1, 1 - edge / 0.22) * 0.5); // la peau rôtie
+          bump = 0.045; o.sp = 0.5; o.sh = 50; o.cc = 0.75; o.ss = 0.5; break;
+        }
+        case 'jambon': {
+          o.r = 182; o.g = 58; o.b = 66;
+          tint(o, [212, 96, 100], smooth(0.2, 0.9, n) * 0.3);
+          tint(o, [246, 232, 222], 1 - smooth(0.12, 0.17, edge + 0.03 * Math.sin(along * 20))); // le gras, en bordure
+          bump = 0.05; o.sp = 0.3; o.cc = 0.35; o.ss = 0.4; break;
+        }
         case 'chevre':
-          o.r = 250; o.g = 249; o.b = 244;
-          tint(o, [236, 232, 220], smooth(0.2, 0.9, n) * 0.3);
-          bump = 0.016; o.sp = 0.1; o.cc = 0.05; break;
-        case 'miel':
-          o.r = 222; o.g = 150; o.b = 40; bump = 0.004; o.sp = 0.5; o.cc = 1; o.ss = 1; break;
-        case 'poivrons':
-          if (Math.sin(th * 2 + 0.7) > 0) { o.r = 206; o.g = 38; o.b = 24; } else { o.r = 240; o.g = 170; o.b = 30; }
-          bump = 0.01; o.cc = 0.6; break;
-        case 'poulet':
-          o.r = 236; o.g = 220; o.b = 192;
-          tint(o, [202, 148, 82], smooth(0.8, 0.95, lf) * 0.8);
-          bump = 0.012; o.cc = 0.25; break;
+          o.r = 250; o.g = 248; o.b = 240;
+          tint(o, [234, 228, 212], smooth(0.1, 0.9, nB(a * 26, b * 26)) * 0.35);
+          bump = 0.075; o.sp = 0.08; o.sh = 16; o.cc = 0.04; o.ss = 0.5; break;
       }
-      // un fin liseré d'ombre entre deux couches
-      const edge = Math.min(lf, 1 - lf);
-      const dk = 1 - 0.25 * (1 - smooth(0, 0.08, edge));
+      // un fin liseré d'ombre au bord de chaque morceau
+      const dk = 1 - 0.3 * (1 - smooth(gap, gap + 0.06, edge));
       o.r *= dk; o.g *= dk; o.b *= dk;
-      return bump;
+      return dome + bump * smooth(gap, gap + 0.08, edge);
     }
     // une moitié : cylindre couché le long de x, bout fermé arrondi, coupé par un plan incliné (normale N)
     function wrapHalf(id, H, rec) {
-      const dirE = H.xe > H.xc ? 1 : -1, xm = (H.xe + H.xc) / 2;
-      defP(id, { cx: xm, cy: H.y0, ext: Math.abs(H.xe - H.xc) / 2 + 0.26, exy: 0.28, hmax: 0.46, shadow: OMBRE_F }, () => {
-        const nA = noise2(361), nB = noise2(362), nT = noise2(363), nF = noise2(364);
-        const N = H.N, R = WRP.R, zc = ARD_TOP + R;
+      const dirE = H.xe > H.xc ? 1 : -1, R = WRP.R, reach = R * 1.3 + 0.02; // (la coupe dépasse son centre d'environ 1,26 R)
+      const xa = Math.min(H.xe, H.xc - dirE * reach), xb = Math.max(H.xe, H.xc - dirE * reach);
+      defP(id, { cx: (xa + xb) / 2, cy: H.y0, ext: (xb - xa) / 2 + 0.02, exy: R + 0.04, hmax: ARD_TOP + 2 * R + 0.06, ky: 1.4, shadow: OMBRE_F }, () => {
+        const nA = noise2(361), nB = noise2(362), nT = noise2(363), nF = noise2(364), nG = noise2(365);
+        const Wc = worley(hash('coupe ' + rec));
+        const M = WRAP_MIX[rec];
+        const N = H.N, zc = ARD_TOP + R, tip = 0.13;
         return function (x, y, o) {
           const e = (x - H.xe) * -dirE; // distance au bout fermé, vers la coupe
           if (e < 0) return;
-          const Rx = R * (e < 0.12 ? Math.sqrt(Math.max(0, 1 - Math.pow((0.12 - e) / 0.12, 2))) * 0.8 + 0.2 : 1);
+          const Rx = R * (e < tip ? Math.sqrt(Math.max(0, 1 - Math.pow((tip - e) / tip, 2))) * 0.82 + 0.18 : 1);
           const dy = y - H.y0;
           const aSide = 0.5 + (Rx - Math.abs(dy)) * RPX;
           if (aSide <= 0) return;
@@ -2770,30 +2866,31 @@
           const face = zp < ztop;
           let h = face ? zp : ztop;
           if (face) {
-            const bump = wrapSection(dy / R, (zp - zc) / R, rec, o, nA, nB);
-            h += bump * R;
+            h += wrapSection(dy / R, (zp - zc) / R, M, o, Wc, nA, nB) * R;
             o.k = 20;
+            o.sr = o.r * 0.8; o.sg = o.g * 0.8; o.sb = o.b * 0.8;
           } else {
-            tortillaInk(x * 1.3, y * 1.3, o, nT, nF);
-            const seam = dy + 0.085;
-            if (seam > 0) h += 0.004;
-            tint(o, [176, 150, 112], (1 - smooth(0, 0.01, Math.abs(seam))) * 0.6);
-            h += 0.0025 * Math.sin(x * 38);
-            o.sp = 0.1; o.sh = 16; o.cc = 0.05; o.ss = 0.35;
+            const w = R * Math.asin(Math.max(-1, Math.min(1, dy / Rx)));
+            const mark = grillInk(x * 1.3, y * 1.3, x, w, o, nT, nF, nG);
+            const seam = dy + 0.4 * R;
+            if (seam > 0) h += 0.005;
+            tint(o, [150, 110, 66], (1 - smooth(0, 0.012, Math.abs(seam))) * 0.6);
+            h += 0.003 * Math.sin(x * 30) - 0.003 * mark;
+            o.sp = 0.16; o.sh = 20; o.cc = 0.08; o.ss = 0.3;
             o.k = 18;
+            o.sr = o.r * 0.62; o.sg = o.g * 0.56; o.sb = o.b * 0.5;
           }
-          o.h = h; o.hb = Math.max(zbot, zc - 0.45 * Rx);
+          o.h = h; o.hb = Math.min(h - 0.002, Math.max(zbot, zc - 0.45 * Rx));
           if (!face && Math.abs(dy) > Rx * 0.9) o.hr = zc;
           o.id = face ? 2 : 1;
-          o.sr = 226; o.sg = 212; o.sb = 178;
         };
       });
     }
     const nrm3 = (x, y, z) => { const l = Math.sqrt(x * x + y * y + z * z); return [x / l, y / l, z / l]; };
-    // devant : la coupe regarde à gauche, vers la lumière (et loin de la pastille « frites maison », en bas à droite) ;
-    // derrière : la coupe regarde à droite
-    const HALF_A = { y0: 0.22, xe: 0.8, xc: -0.14, N: nrm3(-0.62, 0.52, 0.58) };
-    const HALF_B = { y0: -0.24, xe: -0.8, xc: 0.12, N: nrm3(0.62, 0.52, 0.58) };
+    // devant : la coupe regarde à gauche, vers la lumière ; derrière : la coupe regarde à droite, vers les frites
+    // (de la coupe au bout fermé : WRP.L ; bb-plat.js les fait glisser du rouleau jusqu'ici)
+    const HALF_A = { y0: 0.36, xe: 0.35, xc: -0.45, N: nrm3(-0.62, 0.52, 0.58) };
+    const HALF_B = { y0: -0.34, xe: -0.75, xc: 0.05, N: nrm3(0.62, 0.52, 0.58) };
     ['saumon', 'chevre', 'poulet'].forEach((rec) => {
       wrapHalf('wrap-' + rec + '-a', HALF_A, rec);
       wrapHalf('wrap-' + rec + '-b', HALF_B, rec);

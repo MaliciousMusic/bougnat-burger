@@ -32,7 +32,19 @@ await send('Page.enable'); await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 932, deviceScaleFactor: 2, mobile: true });
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 await send('Page.addScriptToEvaluateOnNewDocument', { source: "try{sessionStorage.setItem('bb:intro','1')}catch(e){}" });
-await send('Page.navigate', { url: pathToFileURL(path.join(ROOT, 'index.html')).href + '?cuire#carte' });
+// la page est servie en http par un petit serveur local : en file://, sa politique de contenu (script-src 'self') bloquerait ses scripts
+const http = await import('node:http');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.webm': 'audio/webm', '.ogg': 'audio/ogg' };
+const serveur = http.createServer((req, res) => {
+  const f = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
+// (outil hors ligne : la politique de contenu de la page interdit de relire les images figées, des URL blob:)
+await send('Page.setBypassCSP', { enabled: true });
+await send('Page.navigate', { url: `http://127.0.0.1:${serveur.address().port}/index.html?cuire#carte` });
 await sleep(3000);
 // on descend toute la carte pour que chaque vignette se monte et se fige
 for (let k = 0; k < 60; k++) {

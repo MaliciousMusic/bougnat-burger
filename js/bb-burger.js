@@ -246,7 +246,9 @@
     const r = typeof recipe === 'string' ? BURGERS[recipe] : recipe;
     // une recette sans choix (le Vegetario : galette seulement) reste telle quelle
     if (!r || !patty || r.patty === patty || r.galetteOption === false) return r;
-    const sw = (a) => a.map((i) => (i === 'steak' || i === 'galette' ? patty : i));
+    // en galette, la version est végétarienne : ni lard ni chorizo dans la pile
+    const viande = patty === 'galette' ? ['lard', 'chorizo', 'jambon'] : [];
+    const sw = (a) => a.filter((i) => !viande.includes(i)).map((i) => (i === 'steak' || i === 'galette' ? patty : i));
     return Object.assign({}, r, { patty, veggie: patty === 'galette', layers: sw(r.layers), ingredients: sw(r.ingredients) });
   };
 

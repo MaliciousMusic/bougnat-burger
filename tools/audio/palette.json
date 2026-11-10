@@ -1,0 +1,849 @@
+{
+ "tap": {
+  "desc": "un bouton : un « toc » de phalange sur le comptoir en bois",
+  "sprite": "ui",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "SingleKnock_Wood",
+    "auteur": "NoisyRedFox",
+    "url": "https://freesound.org/people/NoisyRedFox/sounds/742356/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "thud pint glass beer down on table wood knock door Vows.flac",
+    "auteur": "kyles",
+    "url": "https://freesound.org/people/kyles/sounds/454222/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "tab": {
+  "desc": "onglets, lettres de l'ouverture : le marimba, la gamme monte avec i",
+  "sprite": "ui",
+  "prises": 8,
+  "sources": [
+   {
+    "titre": "Marimba_hit_Outrigger_G4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_F5_soft_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_soft_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_B4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_C6_soft_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C6_soft_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_F5_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_C6_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C6_med_01.wav",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "key": {
+  "desc": "touches (créneaux, couverts) : un petit déclic de bois",
+  "sprite": "ui",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "Knocking on Wood Door (1)",
+    "auteur": "Flem0527",
+    "url": "https://freesound.org/people/Flem0527/sounds/629987/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "up": {
+  "desc": "un de plus : deux lames qui montent",
+  "sprite": "ui",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Marimba_hit_Outrigger_G4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_B4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "down": {
+  "desc": "un de moins : deux lames qui descendent",
+  "sprite": "ui",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Marimba_hit_Outrigger_G4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_B4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "open": {
+  "desc": "une fiche s'ouvre : une feuille de kraft qui glisse",
+  "sprite": "ui",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "Page Turn",
+    "auteur": "qubodup",
+    "url": "https://freesound.org/people/qubodup/sounds/442857/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Paper Page Flip",
+    "auteur": "OnlyOz",
+    "url": "https://freesound.org/people/OnlyOz/sounds/828802/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "close": {
+  "desc": "elle se ferme : le kraft qu'on rabat",
+  "sprite": "ui",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "flipCard.wav",
+    "auteur": "Splashdust",
+    "url": "https://freesound.org/people/Splashdust/sounds/84322/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "add": {
+  "desc": "ajouté au sac : le sac en papier qui se froisse, ce qui tombe au fond",
+  "sprite": "ui",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "11. Bag_paper.WAV",
+    "auteur": "13GPanska_Jirova_Tereza",
+    "url": "https://freesound.org/people/13GPanska_Jirova_Tereza/sounds/378266/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Soft Impact - Pillow Hit",
+    "auteur": "KoimeMatsuchiya",
+    "url": "https://freesound.org/people/KoimeMatsuchiya/sounds/872227/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "stamp": {
+  "desc": "le tampon en bois : « tchac »",
+  "sprite": "ui",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "thud pint glass beer down on table wood knock door Vows.flac",
+    "auteur": "kyles",
+    "url": "https://freesound.org/people/kyles/sounds/454222/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Stamp",
+    "auteur": "kermite607",
+    "url": "https://freesound.org/people/kermite607/sounds/362622/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Stamp",
+    "auteur": "kermite607",
+    "url": "https://freesound.org/people/kermite607/sounds/362623/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Stamp",
+    "auteur": "kermite607",
+    "url": "https://freesound.org/people/kermite607/sounds/362624/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "ding": {
+  "desc": "la sonnette du passe : c'est réservé, c'est prêt",
+  "sprite": "ui",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "ding 3.wav",
+    "auteur": "organicmanpl",
+    "url": "https://freesound.org/people/organicmanpl/sounds/149268/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "desk bell center.mp3",
+    "auteur": "tonmayster",
+    "url": "https://freesound.org/people/tonmayster/sounds/685111/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "nope": {
+  "desc": "eh non : deux notes d'accordéon qui descendent",
+  "sprite": "ui",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Accordion Keyboard Octave D5b.m4a",
+    "auteur": "Miles_Thompson",
+    "url": "https://freesound.org/people/Miles_Thompson/sounds/560859/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "yes": {
+  "desc": "c'est bon : la quinte qui monte",
+  "sprite": "ui",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Marimba_hit_Outrigger_F5_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_C6_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C6_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Old Vienna Accordion - C",
+    "auteur": "deleted_user_3305462",
+    "url": "https://freesound.org/people/deleted_user_3305462/sounds/178092/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "on": {
+  "desc": "le son revient : le soufflet prend l'air",
+  "sprite": "ui",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Old Vienna Accordion - C",
+    "auteur": "deleted_user_3305462",
+    "url": "https://freesound.org/people/deleted_user_3305462/sounds/178092/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "accordion belows 1",
+    "auteur": "PhonosUPF",
+    "url": "https://freesound.org/people/PhonosUPF/sounds/485836/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "flip": {
+  "desc": "une carte qu'on retourne (la langue)",
+  "sprite": "ui",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "Page Turn",
+    "auteur": "qubodup",
+    "url": "https://freesound.org/people/qubodup/sounds/442857/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "flipCard.wav",
+    "auteur": "Splashdust",
+    "url": "https://freesound.org/people/Splashdust/sounds/84322/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "pop": {
+  "desc": "un bouchon qui saute",
+  "sprite": "ui",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "Wine cork",
+    "auteur": "HenKonen",
+    "url": "https://freesound.org/people/HenKonen/sounds/757257/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "chalk": {
+  "desc": "la craie sur l'ardoise des horaires",
+  "sprite": "ui",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "Write/Draw with chalk on board",
+    "auteur": "Breviceps",
+    "url": "https://freesound.org/people/Breviceps/sounds/447925/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "drawing with chalk 01",
+    "auteur": "_sinny_",
+    "url": "https://freesound.org/people/_sinny_/sounds/822704/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "logo": {
+  "desc": "LE LOGO SONORE : « Bou-gnat Bur-ger », quatre notes de musette (commande envoyée)",
+  "sprite": "ui",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Marimba_hit_Outrigger_G4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_B4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_F5_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Old Vienna Accordion - C",
+    "auteur": "deleted_user_3305462",
+    "url": "https://freesound.org/people/deleted_user_3305462/sounds/178092/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_B4_soft_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_soft_01.wav",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "entree": {
+  "desc": "l'ouverture : la clochette de la porte, la salle, puis le logo",
+  "sprite": "ui",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Marimba_hit_Outrigger_G4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_B4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_F5_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Old Vienna Accordion - C",
+    "auteur": "deleted_user_3305462",
+    "url": "https://freesound.org/people/deleted_user_3305462/sounds/178092/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_B4_soft_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_soft_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "shop_door_bell.wav",
+    "auteur": "3bagbrew",
+    "url": "https://freesound.org/people/3bagbrew/sounds/57743/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Bistro.wav",
+    "auteur": "brainwaves8",
+    "url": "https://freesound.org/people/brainwaves8/sounds/216011/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "cadeau": {
+  "desc": "un cadeau débloqué : l'arpège de musette, et on trinque",
+  "sprite": "ui",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Marimba_hit_Outrigger_B4_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_F5_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Marimba_hit_Outrigger_C6_med_01.wav",
+    "auteur": "Versilian Studios (VCSL)",
+    "url": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C6_med_01.wav",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Old Vienna Accordion - C",
+    "auteur": "deleted_user_3305462",
+    "url": "https://freesound.org/people/deleted_user_3305462/sounds/178092/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "clinking glass.aiff",
+    "auteur": "TheWah",
+    "url": "https://freesound.org/people/TheWah/sounds/104815/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "pain": {
+  "desc": "un pain qui se pose : « pouf »",
+  "sprite": "cuisine",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "Soft Impact - Pillow Hit",
+    "auteur": "KoimeMatsuchiya",
+    "url": "https://freesound.org/people/KoimeMatsuchiya/sounds/872227/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Pillow Flump",
+    "auteur": "trinitrotoluenedev",
+    "url": "https://freesound.org/people/trinitrotoluenedev/sounds/728541/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "steak": {
+  "desc": "le steak : « flac » puis il grésille",
+  "sprite": "cuisine",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "Greasy Meat Slap",
+    "auteur": "Christopherderp",
+    "url": "https://freesound.org/people/Christopherderp/sounds/266890/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Meat Slap 1",
+    "auteur": "magnuswaker",
+    "url": "https://freesound.org/people/magnuswaker/sounds/540077/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Sizzle.wav",
+    "auteur": "CHEATSman115",
+    "url": "https://freesound.org/people/CHEATSman115/sounds/234124/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "fromage": {
+  "desc": "une tranche de fromage : « plac »",
+  "sprite": "cuisine",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "wet_plastic_slap.wav",
+    "auteur": "j1987",
+    "url": "https://freesound.org/people/j1987/sounds/532140/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Wet Splat 1.mp3",
+    "auteur": "nebulasnails",
+    "url": "https://freesound.org/people/nebulasnails/sounds/495118/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "fonte": {
+  "desc": "le fromage fond sur la viande chaude",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "4_Sizzling meat .MP3",
+    "auteur": "bengomori",
+    "url": "https://freesound.org/people/bengomori/sounds/381715/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "feuille": {
+  "desc": "la salade, la pomme paillasson : ça croque",
+  "sprite": "cuisine",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "Lettuce Hit.wav",
+    "auteur": "saturdaysoundguy",
+    "url": "https://freesound.org/people/saturdaysoundguy/sounds/388038/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Lettuce",
+    "auteur": "d.n.audio.uk",
+    "url": "https://freesound.org/people/d.n.audio.uk/sounds/412531/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "tranche": {
+  "desc": "tomate, oignon, lard : « plic »",
+  "sprite": "cuisine",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "Juicy Plop.wav",
+    "auteur": "BaDoink",
+    "url": "https://freesound.org/people/BaDoink/sounds/561412/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Garlic Cut, Single",
+    "auteur": "lexjharold",
+    "url": "https://freesound.org/people/lexjharold/sounds/718595/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "sauce": {
+  "desc": "la sauce, le miel",
+  "sprite": "cuisine",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "Smith_Squeezing_ketchup.WAV",
+    "auteur": "gmsmith1918",
+    "url": "https://freesound.org/people/gmsmith1918/sounds/676371/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "eclate": {
+  "desc": "l'éclaté : un souffle qui monte",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Little Whoosh 2",
+    "auteur": "ch_ase",
+    "url": "https://freesound.org/people/ch_ase/sounds/423799/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "rassemble": {
+  "desc": "tout se rassemble : un souffle, un « toc »",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "SingleKnock_Wood",
+    "auteur": "NoisyRedFox",
+    "url": "https://freesound.org/people/NoisyRedFox/sounds/742356/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Whoosh (Clothing Drag)",
+    "auteur": "JonasTisell",
+    "url": "https://freesound.org/people/JonasTisell/sounds/496188/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "envole": {
+  "desc": "tout repart vers le haut",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Little Whoosh 2",
+    "auteur": "ch_ase",
+    "url": "https://freesound.org/people/ch_ase/sounds/423799/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "bol": {
+  "desc": "une assiette, un bol qu'on pose",
+  "sprite": "cuisine",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "Plate Put Down.wav",
+    "auteur": "CapsLok",
+    "url": "https://freesound.org/people/CapsLok/sounds/181260/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Bowl Put Down On Table.wav",
+    "auteur": "Jae-Aye",
+    "url": "https://freesound.org/people/Jae-Aye/sounds/528894/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "verre": {
+  "desc": "un verre",
+  "sprite": "cuisine",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "clinking glass.aiff",
+    "auteur": "TheWah",
+    "url": "https://freesound.org/people/TheWah/sounds/104815/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "wine glass clink",
+    "auteur": "fleurescence",
+    "url": "https://freesound.org/people/fleurescence/sounds/573157/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "noix": {
+  "desc": "les noix, les croûtons",
+  "sprite": "cuisine",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "Walnut.wav",
+    "auteur": "13FPanska_Cerny_Jan",
+    "url": "https://freesound.org/people/13FPanska_Cerny_Jan/sounds/379012/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "roll nut.wav",
+    "auteur": "gusgus26",
+    "url": "https://freesound.org/people/gusgus26/sounds/121197/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "roule": {
+  "desc": "le wrap qu'on roule",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Paper Crinkle",
+    "auteur": "Jofae",
+    "url": "https://freesound.org/people/Jofae/sounds/371897/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "coupe": {
+  "desc": "le couteau sur la planche",
+  "sprite": "cuisine",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "knife-chop.mp3",
+    "auteur": "jstan904",
+    "url": "https://freesound.org/people/jstan904/sounds/444023/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "verse": {
+  "desc": "la bière qui coule (durée réglable)",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "beerpour.wav",
+    "auteur": "j1987",
+    "url": "https://freesound.org/people/j1987/sounds/123003/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "fizz": {
+  "desc": "la mousse qui pétille",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "beerpour.wav",
+    "auteur": "j1987",
+    "url": "https://freesound.org/people/j1987/sounds/123003/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Soda can - Short fizz",
+    "auteur": "Khrinx",
+    "url": "https://freesound.org/people/Khrinx/sounds/333698/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "crunch": {
+  "desc": "croc ! (le film)",
+  "sprite": "cuisine",
+  "prises": 3,
+  "sources": [
+   {
+    "titre": "Bite (Apple)",
+    "auteur": "wadaltmon",
+    "url": "https://freesound.org/people/wadaltmon/sounds/275015/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Chip Crunch",
+    "auteur": "NinjaSharkStudios",
+    "url": "https://freesound.org/people/NinjaSharkStudios/sounds/749872/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "potato chips2.wav",
+    "auteur": "anagar",
+    "url": "https://freesound.org/people/anagar/sounds/267965/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "gulp": {
+  "desc": "une gorgée (le film)",
+  "sprite": "cuisine",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "Gulp - Hard Swallow",
+    "auteur": "magnuswaker",
+    "url": "https://freesound.org/people/magnuswaker/sounds/531755/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Gulp.mp3",
+    "auteur": "nikki_bass",
+    "url": "https://freesound.org/people/nikki_bass/sounds/404296/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "whoosh": {
+  "desc": "un souffle (le film)",
+  "sprite": "cuisine",
+  "prises": 2,
+  "sources": [
+   {
+    "titre": "Little Whoosh 2",
+    "auteur": "ch_ase",
+    "url": "https://freesound.org/people/ch_ase/sounds/423799/",
+    "licence": "CC0 1.0"
+   },
+   {
+    "titre": "Whoosh (Clothing Drag)",
+    "auteur": "JonasTisell",
+    "url": "https://freesound.org/people/JonasTisell/sounds/496188/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "catch": {
+  "desc": "il attrape (le film)",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Jacket/Cloth Rustle 9",
+    "auteur": "brandondelehoy",
+    "url": "https://freesound.org/people/brandondelehoy/sounds/494797/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "flap": {
+  "desc": "la poignée, le sac qui claque (le film)",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Parachute Opening 2 Options",
+    "auteur": "2create",
+    "url": "https://freesound.org/people/2create/sounds/620310/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "avion": {
+  "desc": "l'avion passe au-dessus des Puys (le film)",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Aeroplane Passing Close.wav",
+    "auteur": "paulprit",
+    "url": "https://freesound.org/people/paulprit/sounds/507446/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ },
+ "vent": {
+  "desc": "le vent d'altitude, en boucle (le film)",
+  "sprite": "cuisine",
+  "prises": 1,
+  "sources": [
+   {
+    "titre": "Windloop6sec.wav",
+    "auteur": "MrLindstrom",
+    "url": "https://freesound.org/people/MrLindstrom/sounds/135034/",
+    "licence": "CC0 1.0"
+   }
+  ]
+ }
+}

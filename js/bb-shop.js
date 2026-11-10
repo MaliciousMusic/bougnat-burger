@@ -52,6 +52,9 @@
     const p = [];
     if (it.cat === 'burgers' && l.double) p.push('double');
     if (it.veggie || it.burger) p.push(l.veggie ? 'galette' : 'steak');
+    // la version végétarienne : la cuisine retire la viande de la recette
+    const viandes = l.veggie && it.ings ? it.ings.filter((k) => BB.VIANDES.includes(k)) : [];
+    if (viandes.length) p.push('VÉGÉ : sans ' + viandes.map((k) => BB.ING[k].fr).join(' ni '));
     if (l.sansGluten) p.push('SANS GLUTEN (galettes à la place du pain)');
     return { qty: l.qty, nom: (it.cat === 'burgers' && !l.double ? 'Ti ' : '') + it.name.fr, option: p.join(' · '), unit: l.unit };
   }
@@ -294,7 +297,7 @@
     t.hidden = false;
     $('#checkout').hidden = true;
     $('#cart').hidden = true;
-    BB.sfx.play('ding');
+    BB.sfx.play('logo'); // le logo sonore : la commande est partie
     BB.vibrate(30);
     cart = [];
     slot = null;

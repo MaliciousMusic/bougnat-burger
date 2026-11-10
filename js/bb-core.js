@@ -183,13 +183,6 @@
     }
   };
 
-  BB.vibrate = (ms) => {
-    try {
-      const ua = navigator.userActivation;
-      if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(ms);
-    } catch (e) { /* iOS : pas de vibration */ }
-  };
-
   /* ---------- Stockage local (maquette ; en prod → base de données) ---------- */
   BB.store = {
     get(k, d) {
@@ -212,28 +205,148 @@
   BB.emit = (ev, data) => (listeners[ev] || []).forEach((fn) => fn(data));
 
 
-  /* ---------- Sons : un sound design léger, synthétisé (WebAudio, aucun fichier) ----------
-     Doux et discrets : ils ne démarrent qu'après un premier geste, suivent le mode
-     silencieux de l'iPhone et se coupent d'un geste (haut-parleur de la barre du haut).
-     BB.sfx.play('nom', { delay, gain, … })   son ponctuel (delay en ms)
-     BB.sfx.channel(gain)                     sous-bus qu'on coupe net (la bande-son de l'atelier)
+  /* ---------- Sons : la palette produite d'avance (assets/audio/, fabriquée par tools/audio/build.py) ----------
+     De vrais enregistrements (l'accordéon musette, le marimba, le tampon en bois, le sac kraft, le verre,
+     la plancha…), tous passés dans la même chaîne d'effets et la même salle : une seule famille.
+     Provenance et licences : tools/audio/SOURCES.md ; tout s'écoute dans lab/sons.html.
+     Rien ne se charge avant le premier geste (règles de l'iPhone ; la première image n'attend rien) :
+     au premier toucher, le sprite « ui » (Opus, ou AAC pour Safari) ; « cuisine » ensuite, au calme.
+     Seule exception : quand l'ouverture attend « Entrer », ses octets sont pris d'avance, une fois la page
+     chargée (rien n'est décodé avant le geste). Doux et discrets : ils suivent le mode silencieux de
+     l'iPhone et se coupent d'un geste (haut-parleur de la barre du haut). Ouvert en file:// : pas de son.
+     BB.sfx.play('nom', { delay, gain, i, force, power, dur, rate })   son ponctuel (delay en ms)
+     BB.sfx.channel(gain)                     sous-bus qu'on coupe net (la bande-son du film) ; .voice('wind')
      Tout bouton ou lien sans son dédié fait un petit « toc » ; data-sfx="nom" en choisit un
-     autre (data-sfx-i : sa note), data-sfx="none" le rend muet. */
+     autre (data-sfx-i : sa note), data-sfx="none" le rend muet. Chaque son a ses vibrations (BB.haptic). */
   BB.sfx = (function () {
     const AC = window.AudioContext || window.webkitAudioContext;
-    let ctx = null, bus = null, noiseBuf = null;
+    const BASE = (function () {
+      try { return new URL('../assets/audio/', document.currentScript.src).href; } catch (e) { return 'assets/audio/'; }
+    })();
+    let ctx = null, bus = null;
     let on = BB.store.get('sound', true);
     let gestureAt = -1e9, lastAny = -1e9;
-    const lastBy = {};
+    const lastBy = {}, lastTake = {};
+
+    /* les sons qui ne sont pas dans la palette : le plus proche [nom, réglages] */
+    const ALIAS = {
+      chip: ['tab'], letter: ['tab'], chord: ['entree'], chime: ['cadeau'], like: ['yes'], flick: ['flip'],
+      dot: ['tab', { i: 7, gain: 0.35 }], arrive: ['tab', { i: 7, gain: 0.4 }],
+      etiquette: ['tab', { rate: 2, gain: 0.3 }], // une étiquette de la fiche : la gamme, une octave plus haut
+      chew: ['crunch', { gain: 0.35 }], crumbs: ['noix', { gain: 0.35 }], toss: ['whoosh', { gain: 0.6 }],
+      lick: ['pop', { gain: 0.3, rate: 1.5 }], pan: ['avion'], neon: ['chalk'],
+      // l'ancien atelier (pâte, four) : au plus proche
+      pour: ['verse'], sugar: ['fizz', { gain: 0.6 }], drops: ['noix'], stir: ['roule'], pluck: ['fromage'], pat: ['pain'],
+      roll: ['roule'], door: ['bol'], shut: ['bol'], tray: ['verre'], knob: ['key'], timer: ['ding'], place: ['bol'],
+      tag: ['tab', { i: 5, gain: 0.4 }],
+    };
+    // les notes de « tab » (la gamme de l'ouverture : do pentatonique, de mi 5 à la 6), pour « letter » (m : note MIDI)
+    const NOTES = [76, 79, 81, 84, 86, 88, 91, 93];
+    // les sons accordés : ni hauteur ni niveau au hasard (les bruits, eux, varient un peu à chaque fois)
+    const TONAL = { tab: 1, up: 1, down: 1, logo: 1, entree: 1, cadeau: 1, ding: 1, nope: 1, yes: 1, on: 1, vent: 1 };
+    // sons qui peuvent légitimement se répéter vite (sinon : 50 ms minimum entre deux identiques)
+    const GAP = { key: 0, tab: 0, etiquette: 0, crunch: 40, noix: 0, chew: 0, crumbs: 0, flap: 0, pan: 0, open: 150, close: 150, feuille: 20, tranche: 20, pain: 30, fromage: 30 };
+
+    /* ---------- la banque : sons.json + deux sprites ---------- */
+    let bank = null, bankP = null, bankRate = -1e9;
+    const local = typeof location !== 'undefined' && location.protocol === 'file:'; // (fetch refusé en file://)
+    const bufs = {}, shift = {}, loading = {};
+    const opus = (function () {
+      try {
+        const a = document.createElement('audio');
+        return !!(a.canPlayType('audio/ogg; codecs="opus"') || a.canPlayType('audio/ogg; codecs=opus'));
+      } catch (e) { return false; }
+    })();
+    const order = opus ? ['ogg', 'm4a'] : ['m4a', 'ogg'];
+    const bytes = {};
+    const get = (url, json) => fetch(url, json ? { cache: 'no-cache' } : { priority: 'low' }).then((r) => {
+      if (!r.ok) throw new Error(r.status);
+      return json ? r.json() : r.arrayBuffer();
+    });
+    function loadBank() {
+      if (local) return Promise.reject(new Error('file://'));
+      if (!bankP && performance.now() - bankRate > 10000) {
+        bankP = get(BASE + 'sons.json', true).then((b) => { bank = b; flush(); return b; })
+          .catch((e) => { bankP = null; bankRate = performance.now(); pending.length = 0; throw e; });
+      }
+      return bankP || Promise.reject(new Error('plus tard'));
+    }
+    // les octets seulement (pas de décodage : il faut un AudioContext, donc un geste)
+    function fetchBytes(sp, k) {
+      const key = sp + ':' + order[k];
+      if (!bytes[key]) bytes[key] = loadBank().then((b) => get(BASE + b.fichiers[sp][order[k]]));
+      return bytes[key];
+    }
+    function decode(ab) {
+      return new Promise((res, rej) => {
+        const p = ctx.decodeAudioData(ab, res, rej); // (Safari ancien : seulement les rappels)
+        if (p && p.then) p.then(res, rej);
+      });
+    }
+    function loadSprite(sp) {
+      if (!ctx) return Promise.reject(new Error('pas de contexte'));
+      if (!loading[sp]) {
+        const essai = (k) => fetchBytes(sp, k).then((ab) => decode(ab.slice(0)))
+          .catch((e) => { if (k + 1 < order.length) return essai(k + 1); throw e; });
+        loading[sp] = loadBank().then(() => essai(0)).then((buf) => {
+          bufs[sp] = buf;
+          shift[sp] = aligner(buf, bank.fichiers[sp].sync);
+          flush();
+          return buf;
+        }).catch((e) => { loading[sp] = null; throw e; });
+      }
+      return loading[sp];
+    }
+    // le décodeur AAC peut décaler tout le sprite de quelques ms (son amorce) : on le mesure sur les
+    // premiers sons, là où l'onde franchit 0,003 (instants notés par build.py)
+    function aligner(buf, sync) {
+      if (!sync || !sync.length) return 0;
+      const d = buf.getChannelData(0), sr = buf.sampleRate, ecarts = [];
+      sync.forEach((t) => {
+        const a = Math.max(0, Math.floor((t - 0.06) * sr)), b = Math.min(d.length, Math.floor((t + 0.06) * sr));
+        for (let i = a; i < b; i++) if (Math.abs(d[i]) > 0.003) { ecarts.push(i / sr - t); break; }
+      });
+      if (!ecarts.length) return 0;
+      ecarts.sort((x, y) => x - y);
+      const m = ecarts[ecarts.length >> 1];
+      return Math.abs(m) < 0.06 ? m : 0;
+    }
+    function decodeAll() {
+      loadSprite('ui').then(() => {
+        const plusTard = () => loadSprite('cuisine').catch(() => {});
+        const eco = navigator.connection && navigator.connection.saveData;
+        if (eco) return; // économie de données : la cuisine viendra quand on la demandera
+        if (window.requestIdleCallback) requestIdleCallback(plusTard, { timeout: 3000 });
+        else setTimeout(plusTard, 800);
+      }).catch(() => {});
+    }
+
+    /* les sons demandés pendant le chargement : joués s'il est encore temps (≤ 120 ms de retard) */
+    const pending = [];
+    function flush() {
+      if (!pending.length) return;
+      const now = performance.now();
+      for (let k = pending.length - 1; k >= 0; k--) {
+        const p = pending[k];
+        const reste = (p.opts.delay || 0) - (now - p.at);
+        if (reste < -120) { pending.splice(k, 1); continue; }
+        const e = bank && bank.sons[p.nom];
+        if (bank && !e) { pending.splice(k, 1); continue; }
+        if (e && bufs[e.f]) {
+          pending.splice(k, 1);
+          start(p.nom, Object.assign({}, p.opts, { delay: Math.max(0, reste) }), p.dst);
+        }
+      }
+    }
 
     /* bus principal : volume général + limiteur doux */
     function makeBus(c) {
       const master = c.createGain();
-      master.gain.value = 0.85;
+      master.gain.value = 0.8;
       const lim = c.createDynamicsCompressor();
-      lim.threshold.value = -14;
-      lim.knee.value = 8;
-      lim.ratio.value = 10;
+      lim.threshold.value = -10;
+      lim.knee.value = 6;
+      lim.ratio.value = 8;
       lim.attack.value = 0.002;
       lim.release.value = 0.12;
       master.connect(lim).connect(c.destination);
@@ -256,6 +369,7 @@
           ctx = null;
           return;
         }
+        decodeAll();
       }
       if (ctx.state !== 'running') {
         ctx.resume().catch(() => {});
@@ -278,6 +392,18 @@
         else if (on) ctx.resume().catch(() => {});
       });
     }
+    /* l'ouverture attend « Entrer » : ses octets d'avance, une fois la page chargée, au calme */
+    function prefetch() {
+      if (!on || !AC || !window.fetch || location.protocol === 'file:') return;
+      if (navigator.connection && navigator.connection.saveData) return;
+      fetchBytes('ui', 0).catch(() => {});
+    }
+    window.addEventListener('load', () => {
+      if (!document.getElementById('splash-go')) return;
+      const go = () => prefetch();
+      if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 });
+      else setTimeout(go, 600);
+    }, { once: true });
 
     /* contexte utilisable maintenant (sinon rien : pas de sons en attente rejoués d'un coup) */
     function live() {
@@ -287,383 +413,116 @@
       return null;
     }
 
-    /* ---------- briques de synthèse ---------- */
-    function noiseB(c) {
-      if (!noiseBuf) {
-        noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
-        const d = noiseBuf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    /* un nom (ou son alias) → le son de la palette et ses réglages */
+    function resolve(name, opts) {
+      if (name === 'letter') { // l'ancienne lettre de l'ouverture (m : sa note) → la lame la plus proche, accordée
+        const m = opts.m || 72;
+        let i = 0;
+        NOTES.forEach((n, k) => { if (Math.abs(n - m) < Math.abs(NOTES[i] - m)) i = k; });
+        return ['tab', Object.assign({}, opts, { i, rate: Math.pow(2, (m - NOTES[i]) / 12) })];
       }
-      return noiseBuf;
+      const a = ALIAS[name];
+      if (!a) return [name, opts];
+      const r = a[1] || {}, o = Object.assign({}, r, opts);
+      if (r.gain != null) o.gain = r.gain * (opts.gain != null ? opts.gain : 1);
+      if (r.rate != null) o.rate = r.rate * (opts.rate || 1);
+      return [a[0], o];
     }
-    // enveloppe : attaque courte (sans clic), tenue, puis extinction exponentielle
-    function env(c, t, a, d, v, hold = 0) {
-      const g = c.createGain();
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(v, t + a);
-      g.gain.setTargetAtTime(0, t + a + hold, d / 5);
-      return g;
-    }
-    const tail = (t, a, d, hold = 0) => t + a + hold + d * 1.3 + 0.02;
-    function tone(c, dst, t, { f, f2, glide, type = 'sine', a = 0.004, d = 0.15, v = 0.1, hold = 0 }) {
-      const o = c.createOscillator();
-      o.type = type;
-      o.frequency.setValueAtTime(f, t);
-      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (glide != null ? glide : a + d * 0.7));
-      o.connect(env(c, t, a, d, v, hold)).connect(dst);
-      o.start(t);
-      o.stop(tail(t, a, d, hold));
-    }
-    function noise(c, dst, t, { f = 1200, f2, q = 0.8, type = 'bandpass', a = 0.004, d = 0.1, v = 0.08, hold = 0 }) {
+
+    function start(nom, opts, dst) {
+      const c = ctx, e = bank.sons[nom], buf = bufs[e.f];
+      const n = e.t.length;
+      let k;
+      if (e.i) k = (((opts.i | 0) % n) + n) % n; // la note : par son rang
+      else { // une prise au hasard, jamais deux fois la même de suite
+        k = Math.floor(Math.random() * n);
+        if (n > 1 && k === lastTake[nom]) k = (k + 1) % n;
+      }
+      lastTake[nom] = k;
+      const [o, d] = e.t[k];
+      const tonal = !!TONAL[nom];
+      const rate = (opts.rate || 1) * (tonal ? 1 : Math.pow(2, (Math.random() * 2 - 1) * 0.3 / 12)); // ±30 cents
+      let v = (opts.gain != null ? opts.gain : 1) * (opts.force != null ? opts.force : 1) *
+        (opts.power != null ? Math.min(1.2, Math.max(0.2, opts.power)) : 1);
+      if (!tonal) v *= Math.pow(10, (Math.random() * 2 - 1) * 1.5 / 20); // ±1,5 dB
+      const t = c.currentTime + 0.005 + Math.max(0, opts.delay || 0) / 1000;
       const src = c.createBufferSource();
-      src.buffer = noiseB(c);
-      src.loop = true;
-      const flt = c.createBiquadFilter();
-      flt.type = type;
-      flt.Q.value = q;
-      flt.frequency.setValueAtTime(f, t);
-      if (f2) flt.frequency.exponentialRampToValueAtTime(f2, t + a + hold + d);
-      src.connect(flt).connect(env(c, t, a, d, v, hold)).connect(dst);
-      src.start(t, Math.random() * 1.5);
-      src.stop(tail(t, a, d, hold));
+      src.buffer = buf;
+      src.playbackRate.value = rate;
+      const g = c.createGain();
+      g.gain.value = v;
+      let len = d;
+      if (e.dur && opts.dur > 0 && opts.dur + 0.25 < d) { // une durée demandée : on s'arrête en fondu
+        len = opts.dur + 0.25;
+        g.gain.setValueAtTime(v, t + opts.dur / rate);
+        g.gain.linearRampToValueAtTime(0.0001, t + len / rate);
+      }
+      src.connect(g).connect(dst);
+      src.onended = () => { try { g.disconnect(); } catch (er) { /* déjà fait */ } };
+      src.start(t, Math.max(0, o + (shift[e.f] || 0)), len);
     }
-    // corps résonnants : [rapport de fréquence, niveau, durée relative]
-    const BODY = {
-      marimba: [[1, 1, 1], [3.93, 0.22, 0.28], [9.2, 0.05, 0.12]],
-      wood: [[1, 1, 1], [2.45, 0.42, 0.5], [5.2, 0.12, 0.3]],
-      bell: [[1, 1, 1], [2.76, 0.32, 0.55], [5.4, 0.12, 0.3], [8.93, 0.04, 0.18]],
-      ceramic: [[1, 1, 1], [2.32, 0.5, 0.7], [4.25, 0.22, 0.45], [6.63, 0.1, 0.3]],
-      metal: [[1, 1, 1], [2.1, 0.55, 0.8], [3.7, 0.3, 0.6], [5.9, 0.14, 0.4]],
-    };
-    function strike(c, dst, t, f, body, { d = 0.3, v = 0.1, a = 0.002 } = {}) {
-      BODY[body].forEach(([r, amp, dk]) => {
-        if (f * r < 15000) tone(c, dst, t, { f: f * r, a, d: d * dk, v: v * amp });
-      });
-    }
-    const PENTA = [0, 2, 4, 7, 9];
-    const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    const penta = (i, base = 72) => midi(base + 12 * Math.floor(i / 5) + PENTA[((i % 5) + 5) % 5]);
-    const rnd = (a, b) => a + Math.random() * (b - a);
-
-    /* ---------- la palette (registre médium-aigu : les haut-parleurs de téléphone
-       ne rendent presque rien sous 300 Hz) ---------- */
-    const SOUNDS = {
-      // --- l'appli
-      tap(c, o, t) { // bouton quelconque : petit « toc » feutré
-        tone(c, o, t, { f: 820, f2: 560, a: 0.003, d: 0.07, v: 0.075 });
-        tone(c, o, t, { f: 1640, a: 0.002, d: 0.03, v: 0.016 });
-      },
-      tab(c, o, t, { i = 0 }) { // onglets : une bulle dont la note monte vers la droite
-        const f = penta(i + 2, 72);
-        tone(c, o, t, { f: f * 0.72, f2: f, glide: 0.035, a: 0.004, d: 0.16, v: 0.095 });
-        tone(c, o, t + 0.01, { f: f * 2, a: 0.003, d: 0.05, v: 0.016 });
-      },
-      chip(c, o, t, { i = 0 }) { // filtres de la carte : lames de marimba
-        strike(c, o, t, penta(i + 1, 74), 'marimba', { d: 0.24, v: 0.065 });
-      },
-      on(c, o, t) {
-        strike(c, o, t, midi(79), 'marimba', { d: 0.22, v: 0.08 });
-        strike(c, o, t + 0.065, midi(84), 'marimba', { d: 0.3, v: 0.09 });
-      },
-      open(c, o, t) { noise(c, o, t, { f: 380, f2: 1600, q: 0.9, a: 0.06, d: 0.18, v: 0.09 }); },
-      close(c, o, t) { noise(c, o, t, { f: 1400, f2: 380, q: 0.9, a: 0.02, d: 0.15, v: 0.06 }); },
-      chalk(c, o, t) { // la craie sur l'ardoise : quelques traits secs
-        let tt = t;
-        for (let k = 0; k < 4; k++) {
-          noise(c, o, tt, { f: rnd(2600, 4200), f2: rnd(1800, 3000), q: 2.2, a: 0.006, d: rnd(0.05, 0.1), v: 0.05, hold: rnd(0.02, 0.06) });
-          tt += rnd(0.07, 0.12);
-        }
-      },
-      flap(c, o, t, { v = 0.04 }) { // une palette de l'horloge qui retombe
-        noise(c, o, t, { f: 3000, q: 1.5, a: 0.001, d: 0.014, v });
-        tone(c, o, t, { f: rnd(1850, 2150), a: 0.001, d: 0.012, v: v * 0.35 });
-      },
-      neon(c, o, t) { // le néon s'allume : quelques tics, puis un bourdonnement qui s'éteint
-        [0, 0.09, 0.2, 0.34].forEach((dt, k) => {
-          noise(c, o, t + dt, { f: 4200, q: 1.4, a: 0.001, d: 0.012, v: 0.03 });
-          if (k > 1) tone(c, o, t + dt, { f: 240, type: 'sawtooth', a: 0.004, d: 0.05, v: 0.006 });
-        });
-        tone(c, o, t + 0.42, { f: 240, type: 'sawtooth', a: 0.03, d: 0.7, v: 0.006, hold: 0.2 });
-        noise(c, o, t + 0.42, { f: 2200, q: 3, a: 0.03, d: 0.6, v: 0.012, hold: 0.15 });
-      },
-      pop(c, o, t) { tone(c, o, t, { f: 520, f2: 1080, glide: 0.05, a: 0.003, d: 0.08, v: 0.09 }); },
-      up(c, o, t) { tone(c, o, t, { f: 900, f2: 1200, glide: 0.03, a: 0.002, d: 0.04, v: 0.05 }); },
-      down(c, o, t) { tone(c, o, t, { f: 1100, f2: 820, glide: 0.03, a: 0.002, d: 0.04, v: 0.05 }); },
-      add(c, o, t) { // le Kookie tombe dans le sac en papier
-        noise(c, o, t, { f: 2600, q: 0.9, a: 0.004, d: 0.05, v: 0.055 });
-        strike(c, o, t + 0.04, 300, 'wood', { d: 0.07, v: 0.07 });
-        noise(c, o, t + 0.06, { f: 3400, q: 1.1, a: 0.004, d: 0.09, v: 0.035 });
-      },
-      crunch(c, o, t, { power = 1 }) { // croc ! grains de biscuit + petit choc
-        const n = 6 + Math.floor(Math.random() * 5);
-        let tt = t;
-        for (let k = 0; k < n; k++) {
-          tt += 0.008 + Math.random() * 0.022;
-          noise(c, o, tt, { f: rnd(1400, 5000), q: rnd(0.9, 3.1), a: 0.002, d: rnd(0.03, 0.08), v: rnd(0.08, 0.16) * power });
-        }
-        tone(c, o, t, { f: 320, f2: 130, glide: 0.09, a: 0.004, d: 0.11, v: 0.11 * power });
-      },
-      stamp(c, o, t) { // coup de tampon : « tchac ! »
-        noise(c, o, t, { f: 1700, q: 0.8, a: 0.002, d: 0.07, v: 0.16 });
-        strike(c, o, t, 380, 'wood', { d: 0.1, v: 0.15 });
-        tone(c, o, t, { f: 300, f2: 110, glide: 0.12, a: 0.003, d: 0.14, v: 0.12 });
-      },
-      ding(c, o, t) { // « c'est réservé »
-        strike(c, o, t, midi(84), 'bell', { d: 0.7, v: 0.07 });
-        strike(c, o, t + 0.11, midi(91), 'bell', { d: 0.9, v: 0.06 });
-      },
-      chime(c, o, t) { // carte pleine, Kookie offert
-        [72, 76, 79, 84, 88].forEach((m, k) => strike(c, o, t + k * 0.085, midi(m), k % 2 ? 'bell' : 'marimba', { d: k === 4 ? 1.1 : 0.45, v: 0.075 }));
-        for (let k = 0; k < 6; k++) strike(c, o, t + 0.5 + Math.random() * 1.0, rnd(2200, 4200), 'bell', { d: 0.25, v: 0.012 });
-      },
-      key(c, o, t) { // touche du pavé
-        tone(c, o, t, { f: 1050, a: 0.002, d: 0.035, v: 0.055 });
-        noise(c, o, t, { f: 4200, type: 'highpass', a: 0.001, d: 0.01, v: 0.01 });
-      },
-      nope(c, o, t) {
-        tone(c, o, t, { f: 466, f2: 440, type: 'triangle', a: 0.005, d: 0.08, v: 0.09 });
-        tone(c, o, t + 0.13, { f: 415, f2: 392, type: 'triangle', a: 0.005, d: 0.1, v: 0.09 });
-      },
-      yes(c, o, t) {
-        strike(c, o, t, midi(79), 'bell', { d: 0.35, v: 0.06 });
-        strike(c, o, t + 0.075, midi(86), 'bell', { d: 0.5, v: 0.06 });
-      },
-      flick(c, o, t) { noise(c, o, t, { f: 700, f2: 3000, q: 0.8, a: 0.03, d: 0.12, v: 0.08 }); }, // une carte jetée
-      flip(c, o, t) { // la carte fidélité se retourne
-        noise(c, o, t, { f: 500, f2: 2200, q: 0.7, a: 0.08, d: 0.2, v: 0.06 });
-        strike(c, o, t + 0.3, 520, 'wood', { d: 0.05, v: 0.045 });
-      },
-      like(c, o, t) {
-        tone(c, o, t, { f: 620, f2: 1240, glide: 0.05, a: 0.003, d: 0.08, v: 0.085 });
-        strike(c, o, t + 0.06, midi(96), 'bell', { d: 0.25, v: 0.02 });
-      },
-
-      // --- l'ouverture : chaque lettre du logo a sa note
-      letter(c, o, t, { m = 72 }) {
-        strike(c, o, t, midi(m), 'marimba', { d: 0.36, v: 0.1 });
-        strike(c, o, t, midi(m + 12), 'bell', { d: 0.22, v: 0.016 });
-        tone(c, o, t, { f: midi(m) * 0.5, f2: midi(m), glide: 0.04, a: 0.003, d: 0.05, v: 0.022 }); // le petit « pop »
-      },
-      dot(c, o, t) { strike(c, o, t, midi(96), 'bell', { d: 0.14, v: 0.022 }); }, // le point du i
-      chord(c, o, t) { // le logo est complet : accord qui scintille
-        [72, 76, 79, 84].forEach((m) => strike(c, o, t, midi(m), 'marimba', { d: 0.9, v: 0.06 }));
-        strike(c, o, t, midi(84), 'bell', { d: 1.2, v: 0.04 });
-        [88, 91, 96].forEach((m, k) => strike(c, o, t + 0.07 + k * 0.05, midi(m), 'bell', { d: 0.5, v: 0.018 }));
-      },
-
-      // --- l'atelier (joué par sa propre chaîne, à mi-voix)
-      pour(c, o, t, { dur = 0.6 }) { // la farine glisse du doseur, « pouf » dans le saladier
-        noise(c, o, t, { f: 1100, f2: 700, q: 0.6, a: 0.09, d: 0.25, v: 0.06, hold: dur });
-        noise(c, o, t + 0.12, { f: 320, type: 'lowpass', q: 0.6, a: 0.05, d: 0.35, v: 0.06, hold: dur * 0.6 });
-      },
-      sugar(c, o, t, { dur = 0.4 }) { // les cristaux de sucre crépitent
-        noise(c, o, t, { f: 5200, type: 'highpass', q: 0.6, a: 0.05, d: 0.15, v: 0.03, hold: dur });
-        for (let k = 0; k < 14; k++) tone(c, o, t + Math.random() * dur, { f: rnd(3500, 6500), a: 0.001, d: 0.008, v: 0.01 });
-      },
-      drops(c, o, t, { n = 7, span = 0.6 }) { // les pépites tombent dans la farine
-        for (let k = 0; k < n; k++) strike(c, o, t + (k / n) * span + Math.random() * 0.04, rnd(900, 1500), 'wood', { d: 0.035, v: rnd(0.018, 0.032) });
-      },
-      stir(c, o, t, { n = 2, per = 0.7 }) { // la spatule tourne dans la pâte
-        for (let k = 0; k < n; k++) noise(c, o, t + k * per, { f: 600, f2: 1200, q: 0.7, a: per * 0.3, d: per * 0.45, v: 0.045 });
-      },
-      pluck(c, o, t) { // on prélève une boule de pâte
-        tone(c, o, t, { f: 420, f2: 230, glide: 0.1, a: 0.01, d: 0.12, v: 0.045 });
-        noise(c, o, t, { f: 800, type: 'lowpass', q: 0.7, a: 0.01, d: 0.12, v: 0.045 });
-      },
-      pat(c, o, t) { // la boule posée sur la planche
-        strike(c, o, t, 340, 'wood', { d: 0.07, v: 0.055 });
-        noise(c, o, t, { f: 700, type: 'lowpass', q: 0.6, a: 0.003, d: 0.06, v: 0.05 });
-      },
-      roll(c, o, t, { n = 3, per = 0.5 }) { // les paumes roulent la boule
-        for (let k = 0; k < n; k++) noise(c, o, t + k * per, { f: 900, f2: 600, q: 0.6, a: per * 0.35, d: per * 0.4, v: 0.03 });
-      },
-      door(c, o, t) { // la porte du four s'ouvre : déclic, grincement léger
-        strike(c, o, t, 480, 'metal', { d: 0.12, v: 0.045 });
-        tone(c, o, t + 0.04, { f: 640, f2: 520, glide: 0.25, type: 'triangle', a: 0.05, d: 0.2, v: 0.012 });
-        noise(c, o, t, { f: 900, f2: 1500, q: 0.8, a: 0.05, d: 0.2, v: 0.035 });
-      },
-      shut(c, o, t) { // et se referme
-        strike(c, o, t, 380, 'metal', { d: 0.14, v: 0.06 });
-        noise(c, o, t, { f: 600, type: 'lowpass', q: 0.7, a: 0.002, d: 0.08, v: 0.07 });
-      },
-      tray(c, o, t) { strike(c, o, t, 820, 'metal', { d: 0.16, v: 0.03 }); }, // sur la plaque du four
-      knob(c, o, t, { n = 6, gap = 0.08 }) { // le bouton du thermostat tourne, cran par cran
-        for (let k = 0; k < n; k++) tone(c, o, t + k * gap, { f: 2400 + k * 60, a: 0.001, d: 0.012, v: 0.022 });
-      },
-      timer(c, o, t) { // la minuterie : « ding ! »
-        strike(c, o, t, midi(88), 'bell', { d: 1.1, v: 0.055 });
-        strike(c, o, t + 0.005, midi(95), 'bell', { d: 0.6, v: 0.014 });
-      },
-      place(c, o, t) { // le cookie sur sa coupelle
-        strike(c, o, t, 1500, 'ceramic', { d: 0.12, v: 0.035 });
-        noise(c, o, t, { f: 500, type: 'lowpass', q: 0.6, a: 0.003, d: 0.05, v: 0.035 });
-      },
-      tag(c, o, t) { tone(c, o, t, { f: midi(84) * 0.8, f2: midi(84), glide: 0.03, a: 0.004, d: 0.08, v: 0.03 }); },
-      pan(c, o, t, { dur = 0.8 }) { noise(c, o, t, { f: 300, f2: 900, q: 0.5, a: dur * 0.45, d: dur * 0.5, v: 0.015 }); }, // la caméra glisse
-
-      // --- le film de l'accueil (calés sur les gestes de la fille)
-      catch(c, o, t) { // elle attrape : petit « pop » feutré
-        tone(c, o, t, { f: 620, f2: 980, glide: 0.04, a: 0.003, d: 0.07, v: 0.06 });
-        noise(c, o, t, { f: 1800, q: 1, a: 0.002, d: 0.04, v: 0.03 });
-      },
-      chew(c, o, t) { // mastication : un croustillant très doux
-        for (let k = 0; k < 3; k++) noise(c, o, t + k * 0.05 + Math.random() * 0.02, { f: rnd(900, 2200), q: 1.4, a: 0.004, d: 0.05, v: 0.025 });
-      },
-      crumbs(c, o, t) { // quelques miettes qui tombent
-        for (let k = 0; k < 5; k++) noise(c, o, t + k * 0.06 + Math.random() * 0.04, { f: rnd(4200, 7000), q: 3, a: 0.001, d: 0.02, v: 0.012 });
-      },
-      fizz(c, o, t) { // la mousse qui pétille
-        noise(c, o, t, { f: 3800, type: 'highpass', q: 0.7, a: 0.01, d: 0.3, v: 0.035 });
-        for (let k = 0; k < 16; k++) noise(c, o, t + Math.random() * 0.8, { f: rnd(5000, 8500), q: 4, a: 0.001, d: 0.012, v: rnd(0.006, 0.014) });
-      },
-      gulp(c, o, t) { // une gorgée
-        tone(c, o, t, { f: 520, f2: 300, glide: 0.07, a: 0.006, d: 0.09, v: 0.05 });
-        noise(c, o, t + 0.02, { f: 700, q: 2, a: 0.005, d: 0.06, v: 0.025 });
-      },
-      lick(c, o, t) { tone(c, o, t, { f: 1500, f2: 2300, glide: 0.06, a: 0.004, d: 0.05, v: 0.018 }); },
-      toss(c, o, t) { noise(c, o, t, { f: 600, f2: 2200, q: 0.8, a: 0.05, d: 0.18, v: 0.03 }); },
-      whoosh(c, o, t) { // le tonneau : un souffle qui monte puis retombe
-        noise(c, o, t, { f: 320, f2: 2600, q: 0.7, a: 0.22, d: 0.2, v: 0.06 });
-        noise(c, o, t + 0.34, { f: 2400, f2: 420, q: 0.7, a: 0.05, d: 0.35, v: 0.045 });
-      },
-      arrive(c, o, t) { strike(c, o, t, midi(88), 'bell', { d: 0.35, v: 0.02 }); },
-
-      // --- les plats qui s'assemblent (bb-burger.js, bb-plat.js : dans la fiche)
-      pain(c, o, t, { force = 1 }) { // un pain qui se pose : « pouf » mat, un peu de mie
-        noise(c, o, t, { f: 900, q: 0.7, a: 0.003, d: 0.07, v: 0.05 * force });
-        strike(c, o, t, 330, 'wood', { d: 0.07, v: 0.05 * force });
-      },
-      steak(c, o, t, { force = 1 }) { // le steak tombe : « flac », puis un grésillement bref
-        noise(c, o, t, { f: 760, f2: 420, q: 1.2, a: 0.002, d: 0.08, v: 0.08 * force });
-        tone(c, o, t, { f: 360, f2: 220, glide: 0.08, a: 0.003, d: 0.08, v: 0.05 * force });
-        noise(c, o, t + 0.05, { f: 5200, type: 'highpass', q: 0.7, a: 0.02, d: 0.35, v: 0.016 * force });
-        for (let k = 0; k < 10; k++) noise(c, o, t + 0.06 + Math.random() * 0.4, { f: rnd(3500, 7500), q: 3, a: 0.001, d: 0.012, v: rnd(0.005, 0.011) * force });
-      },
-      fromage(c, o, t, { force = 1 }) { // une tranche de fromage : un « plac » souple
-        noise(c, o, t, { f: 1400, f2: 700, q: 1.6, a: 0.002, d: 0.05, v: 0.05 * force });
-        tone(c, o, t, { f: 520, f2: 340, glide: 0.05, a: 0.003, d: 0.05, v: 0.028 * force });
-      },
-      fonte(c, o, t) { // le fromage fond : un grésillement doux qui s'éteint
-        noise(c, o, t, { f: 4200, type: 'highpass', q: 0.6, a: 0.12, d: 0.6, v: 0.014 });
-        for (let k = 0; k < 14; k++) noise(c, o, t + Math.random() * 0.8, { f: rnd(2500, 6000), q: 4, a: 0.001, d: 0.015, v: rnd(0.004, 0.009) });
-      },
-      feuille(c, o, t, { force = 1 }) { // la salade : un froissé croquant
-        for (let k = 0; k < 4; k++) noise(c, o, t + k * 0.018 + Math.random() * 0.01, { f: rnd(2600, 5200), q: 1.5, a: 0.002, d: 0.035, v: rnd(0.02, 0.034) * force });
-      },
-      tranche(c, o, t, { force = 1 }) { // tomate, oignon, jambon : un « plic » humide
-        noise(c, o, t, { f: 1100, f2: 1800, q: 2.2, a: 0.002, d: 0.045, v: 0.045 * force });
-        tone(c, o, t, { f: 700, f2: 460, glide: 0.04, a: 0.002, d: 0.04, v: 0.02 * force });
-      },
-      sauce(c, o, t) { // la sauce s'étale et coule : un « splotch » qui glisse
-        noise(c, o, t, { f: 1300, f2: 400, q: 3.2, a: 0.01, d: 0.3, v: 0.034 });
-        tone(c, o, t + 0.02, { f: 460, f2: 300, glide: 0.18, a: 0.01, d: 0.16, v: 0.018 });
-      },
-      eclate(c, o, t) { noise(c, o, t, { f: 500, f2: 2400, q: 0.7, a: 0.12, d: 0.18, v: 0.03 }); }, // l'éclaté : un souffle léger qui monte
-      rassemble(c, o, t) { // les couches se rejoignent : un souffle qui descend, un petit « toc »
-        noise(c, o, t, { f: 2200, f2: 520, q: 0.7, a: 0.05, d: 0.2, v: 0.024 });
-        strike(c, o, t + 0.22, 360, 'wood', { d: 0.06, v: 0.04 });
-      },
-      envole(c, o, t) { noise(c, o, t, { f: 420, f2: 2800, q: 0.7, a: 0.16, d: 0.22, v: 0.034 }); }, // tout repart vers le haut
-      etiquette(c, o, t, { i = 0 }) { strike(c, o, t, penta(i + 2, 79), 'marimba', { d: 0.12, v: 0.016 }); }, // une étiquette : la note monte
-      bol(c, o, t) { strike(c, o, t, 880, 'ceramic', { d: 0.25, v: 0.04 }); }, // un bol, une assiette qu'on pose
-      verre(c, o, t) { strike(c, o, t, 1560, 'bell', { d: 0.3, v: 0.028 }); strike(c, o, t, 2210, 'bell', { d: 0.2, v: 0.014 }); },
-      noix(c, o, t) { for (let k = 0; k < 4; k++) strike(c, o, t + k * 0.045 + Math.random() * 0.02, rnd(900, 1400), 'wood', { d: 0.04, v: 0.022 }); },
-      roule(c, o, t) { noise(c, o, t, { f: 1600, f2: 900, q: 0.9, a: 0.08, d: 0.3, v: 0.024 }); }, // le wrap qu'on roule
-      coupe(c, o, t) { noise(c, o, t, { f: 3200, f2: 1500, q: 1.2, a: 0.005, d: 0.08, v: 0.04 }); strike(c, o, t + 0.07, 700, 'wood', { d: 0.05, v: 0.03 }); }, // le couteau
-      verse(c, o, t, { dur = 0.8 }) { noise(c, o, t, { f: 900, f2: 1400, q: 1.8, a: 0.05, d: dur * 0.5, hold: dur * 0.4, v: 0.034 }); }, // ça se verse
-    };
-    // sons qui peuvent légitimement se répéter vite (sinon : 50 ms minimum entre deux identiques)
-    const GAP = { flap: 0, key: 0, crunch: 40, drops: 0, pan: 0, open: 150, close: 150, chew: 0, crumbs: 0, feuille: 20, tranche: 20, etiquette: 0, pain: 30, fromage: 30 };
-
-    /* voix continue : le four qui ronronne, réglée par sa chaleur (0..1) */
-    const VOICES = {
-      wind(c, dst) { // le vent de l'altitude, doux, qui ondule lentement
-        const src = c.createBufferSource();
-        src.buffer = noiseB(c);
-        src.loop = true;
-        const bp = c.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 700;
-        bp.Q.value = 0.6;
-        const lfo = c.createOscillator(), lg = c.createGain();
-        lfo.frequency.value = 0.11;
-        lg.gain.value = 380;
-        lfo.connect(lg).connect(bp.frequency);
-        const g = c.createGain();
-        g.gain.value = 0;
-        src.connect(bp).connect(g).connect(dst);
-        src.start(c.currentTime, Math.random());
-        lfo.start();
-        let stopped = false;
-        return {
-          level(x) { g.gain.setTargetAtTime(0.03 * Math.max(0, Math.min(1, x)), c.currentTime, 0.4); },
-          stop() {
-            if (stopped) return;
-            stopped = true;
-            g.gain.setTargetAtTime(0, c.currentTime, 0.12);
-            src.stop(c.currentTime + 0.8);
-            lfo.stop(c.currentTime + 0.8);
-          },
-        };
-      },
-      hum(c, dst) {
-        const src = c.createBufferSource();
-        src.buffer = noiseB(c);
-        src.loop = true;
-        const bp = c.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 420;
-        bp.Q.value = 0.9;
-        const g = c.createGain();
-        g.gain.value = 0;
-        const o1 = c.createOscillator(), g1 = c.createGain();
-        o1.frequency.value = 330;
-        g1.gain.value = 0.18;
-        src.connect(bp).connect(g);
-        o1.connect(g1).connect(g);
-        g.connect(dst);
-        src.start(c.currentTime, Math.random());
-        o1.start();
-        let lvl = -1, stopped = false;
-        return {
-          level(x) {
-            x = Math.max(0, Math.min(1, x));
-            if (Math.abs(x - lvl) < 0.02) return;
-            lvl = x;
-            g.gain.setTargetAtTime(0.045 * x, c.currentTime, 0.15);
-          },
-          stop() {
-            if (stopped) return;
-            stopped = true;
-            g.gain.setTargetAtTime(0, c.currentTime, 0.08);
-            src.stop(c.currentTime + 0.6);
-            o1.stop(c.currentTime + 0.6);
-          },
-        };
-      },
-    };
 
     function emit(name, opts, dst) {
       lastAny = performance.now();
-      const c = live(), fn = SOUNDS[name];
-      if (!c || !fn || !dst) return;
+      if (BB.haptic) BB.haptic.pour(name);
+      const c = live();
+      if (!c || !dst || local) return;
       const now = performance.now();
       if (!(opts.delay > 0) && now - (lastBy[name] || -1e9) < (GAP[name] != null ? GAP[name] : 50)) return;
       lastBy[name] = now;
       if (window.KK_SFX_LOG) window.KK_SFX_LOG.push(name); // test : liste des sons joués
-      let out = dst;
-      if (opts.gain != null) {
-        out = c.createGain();
-        out.gain.value = opts.gain;
-        out.connect(dst);
+      const [nom, o] = resolve(name, opts);
+      const e = bank && bank.sons[nom];
+      if (bank && !e) return;
+      if (e && bufs[e.f]) {
+        try { start(nom, o, dst); } catch (er) { /* audio indisponible */ }
+        return;
       }
-      try {
-        fn(c, out, c.currentTime + 0.005 + Math.max(0, opts.delay || 0) / 1000, opts);
-      } catch (e) { /* audio indisponible */ }
+      // pas encore chargé : il attend un peu (le tout premier geste, l'ouverture)
+      if (pending.length < 24) pending.push({ nom, opts: o, at: now, dst });
+      if (e) loadSprite(e.f).catch(() => {});
+      else loadBank().then((b) => { const x = b.sons[nom]; if (x) loadSprite(x.f).catch(() => {}); }).catch(() => {});
     }
     const play = (name, opts = {}) => emit(name, opts, bus);
 
-    /* sous-bus qu'on peut couper net (l'atelier qu'on quitte) */
+    /* voix continue (le vent du film) : une boucle de la palette, réglée par level(0..1) */
+    const VOICES = { wind: 'vent' };
+    function voice(name, dst) {
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      g.connect(dst);
+      let src = null, stopped = false, lvl = 0;
+      const nom = VOICES[name];
+      const go = () => {
+        const e = bank && bank.sons[nom];
+        if (stopped || !e || !bufs[e.f]) return;
+        const [o, d] = e.t[0], s = o + (shift[e.f] || 0);
+        src = ctx.createBufferSource();
+        src.buffer = bufs[e.f];
+        src.loop = true;
+        src.loopStart = s;
+        src.loopEnd = s + d;
+        src.connect(g);
+        src.start(ctx.currentTime, s);
+        g.gain.setTargetAtTime(lvl, ctx.currentTime, 0.4);
+      };
+      if (nom) loadBank().then((b) => b.sons[nom] && loadSprite(b.sons[nom].f)).then(go).catch(() => {});
+      return {
+        level(x) {
+          lvl = 0.9 * Math.max(0, Math.min(1, x));
+          if (src) g.gain.setTargetAtTime(lvl, ctx.currentTime, 0.4);
+        },
+        stop() {
+          if (stopped) return;
+          stopped = true;
+          g.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+          if (src) src.stop(ctx.currentTime + 0.8);
+          setTimeout(() => g.disconnect(), 1000);
+        },
+      };
+    }
+
+    /* sous-bus qu'on peut couper net (le film qu'on quitte) */
     function channel(gain = 1) {
       let node = null;
       const voices = new Set();
@@ -682,7 +541,7 @@
         voice(name) {
           const dst = get();
           if (!dst || !VOICES[name]) return null;
-          const v = VOICES[name](ctx, dst);
+          const v = voice(name, dst);
           voices.add(v);
           return v;
         },
@@ -700,9 +559,10 @@
 
     /* « toc » par défaut : un clic sur un bouton ou un lien qui n'a pas joué de son dédié */
     let dispatchAt = 0;
-    window.addEventListener('click', () => { dispatchAt = performance.now(); }, true);
+    const interne = (e) => e.target && e.target.closest && e.target.closest('[data-bb-haptic]'); // (le tic de l'iPhone)
+    window.addEventListener('click', (e) => { if (!interne(e)) dispatchAt = performance.now(); }, true);
     window.addEventListener('click', (e) => {
-      if (lastAny >= dispatchAt) return;
+      if (lastAny >= dispatchAt || interne(e)) return;
       const el = e.target.closest && e.target.closest('button, a[href], summary, [role="button"], [data-sfx]');
       if (!el || el.disabled) return;
       const s = el.closest('[data-sfx]');
@@ -714,8 +574,11 @@
     const latency = () => (ctx ? (ctx.outputLatency || ctx.baseLatency || 0) + 0.005 : 0);
 
     return {
-      play, channel, unlock, latency,
+      play, channel, unlock, latency, prefetch,
       supported: !!AC,
+      /* pour le labo : la palette, et une promesse quand tout est décodé */
+      names: () => loadBank().then((b) => Object.keys(b.sons)),
+      ready: () => (ctx ? Promise.all([loadSprite('ui'), loadSprite('cuisine')]) : Promise.reject(new Error('pas de geste'))),
       crunch: (power = 1) => play('crunch', { power }),
       pop: () => play('pop'),
       stamp: () => play('stamp'),
@@ -732,4 +595,73 @@
       },
     };
   })();
+
+  /* ---------- Vibrations : le geste se sent aussi sous le doigt ----------
+     BB.haptic('nom') : tick (une sélection), add (dans le sac), stamp (le tampon), success (c'est fait),
+     error (non), cadeau (un cadeau débloqué), pret (la commande est prête).
+     Les sons les déclenchent d'eux-mêmes (BB.sfx.play('add') → 'add'), seulement pendant un vrai geste.
+     Android : l'API Vibration, des impulsions courtes et légères. iPhone : pas d'API ; depuis iOS 18,
+     basculer un interrupteur <input type="checkbox" switch> fait faire au système son petit « tic » :
+     on en bascule un, caché, pendant le geste (un tic par bascule : les motifs deviennent des tics espacés).
+     Réglage « vibrations » : BB.haptic.on (mémorisé, actif par défaut ; indépendant du son).
+     BB.vibrate(ms | motif) : l'ancienne porte, branchée ici. */
+  BB.haptic = (function () {
+    const PAT = { tick: 8, add: 14, stamp: 22, success: [12, 70, 18], error: [26, 60, 26], cadeau: [12, 50, 12, 50, 34], pret: [60, 60, 60] };
+    const TICS = { tick: [0], add: [0], stamp: [0], success: [0, 110], error: [0, 90, 180], cadeau: [0, 80, 160, 300], pret: [0, 140, 280] };
+    const DU_SON = { tab: 'tick', key: 'tick', up: 'tick', down: 'tick', on: 'tick', chip: 'tick', add: 'add', stamp: 'stamp', nope: 'error', ding: 'success', logo: 'success', yes: 'success', cadeau: 'cadeau', chime: 'cadeau' };
+    let on = BB.store.get('haptic', true);
+    let gesteA = -1e9, dernier = -1e9;
+    const nav = typeof navigator !== 'undefined' ? navigator : {};
+    const android = typeof nav.vibrate === 'function';
+    const ios = !android && typeof document !== 'undefined' && (
+      /iPhone|iPad|iPod/.test(nav.userAgent || '') || (/Macintosh/.test(nav.userAgent || '') && nav.maxTouchPoints > 1));
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach((t) => window.addEventListener(t, () => { gesteA = performance.now(); }, { capture: true, passive: true }));
+    // un vrai geste en cours (l'iPhone ne fait son tic que pendant le geste)
+    const enGeste = () => {
+      const ua = nav.userActivation;
+      return ua ? ua.isActive : performance.now() - gesteA < 1000;
+    };
+    const dejaTouche = () => {
+      const ua = nav.userActivation;
+      return ua ? ua.hasBeenActive : gesteA > 0;
+    };
+    function tic() {
+      const lab = document.createElement('label');
+      lab.setAttribute('aria-hidden', 'true');
+      lab.setAttribute('data-bb-haptic', '');
+      lab.style.display = 'none';
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.setAttribute('switch', '');
+      inp.tabIndex = -1;
+      lab.appendChild(inp);
+      lab.addEventListener('click', (e) => e.stopPropagation());
+      document.head.appendChild(lab);
+      try { lab.click(); } finally { lab.remove(); }
+    }
+    function haptic(nom) {
+      if (!on || !PAT[nom]) return;
+      const now = performance.now();
+      if (now - dernier < 90) return; // le son et l'ancienne porte BB.vibrate peuvent arriver ensemble
+      try {
+        if (android) {
+          if (!dejaTouche()) return; // (Chrome refuse avant tout geste)
+          dernier = now;
+          nav.vibrate(PAT[nom]);
+        } else if (ios && enGeste()) {
+          dernier = now;
+          TICS[nom].forEach((dt) => (dt ? setTimeout(tic, dt) : tic()));
+        }
+      } catch (e) { /* pas de vibreur */ }
+    }
+    haptic.pour = (son) => { if (DU_SON[son] && enGeste()) haptic(DU_SON[son]); };
+    haptic.noms = Object.keys(PAT);
+    haptic.supported = android || ios;
+    Object.defineProperty(haptic, 'on', {
+      get: () => on,
+      set: (v) => { on = !!v; BB.store.set('haptic', on); },
+    });
+    return haptic;
+  })();
+  BB.vibrate = (p) => BB.haptic(Array.isArray(p) ? 'pret' : p >= 30 ? 'success' : p >= 18 ? 'stamp' : 'tick');
 })();

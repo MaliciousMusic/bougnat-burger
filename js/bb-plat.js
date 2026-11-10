@@ -9,7 +9,8 @@
      · salades : le tas de salade et mesclun dans l'assiette (l'Auvergnate sur
        l'ardoise), les garnitures qui tombent une à une, les toasts dorés dessus ;
      · wraps : la galette ouverte sur l'ardoise, la garniture posée en bande,
-       roulée, coupée en biais : deux moitiés montrent les couches enroulées ;
+       roulée, grillée, coupée en biais : deux grosses moitiés montrent la
+       garniture enroulée ; les frites maison et la salade maison arrivent ;
      · desserts (vus à 32°) : la part sur l'assiette ou l'ardoise, ses décors
        qui tombent dessus ; les tranches montrent leurs couches ;
      · boissons (vues à 25°, comme les burgers) : bouteille et verres sur
@@ -95,14 +96,14 @@
     sancy: { kind: 'salade', base: 'assiette', layers: [
       { tex: 'mesclun-tas', w: 0 }, { tex: 'copeaux-cantal', w: 2 }, { tex: 'rubans-jambon', w: 3 }, { tex: 'tomates-cerises', w: 4 }, { tex: 'toasts-sancy', w: 1 },
     ] },
-    'wrap-saumon': { kind: 'wrap', base: 'ardoise', rec: 'saumon', layers: [
+    'wrap-saumon': { kind: 'wrap', base: 'ardoise-w', rec: 'saumon', layers: [
       { tex: 'tortilla', w: 0 }, { tex: 'ruban-sauce-aneth', w: 4 }, { tex: 'ruban-salade', w: 3 }, { tex: 'ruban-tomates', w: 2 }, { tex: 'ruban-saumon', w: 1 },
     ] },
-    'wrap-chevre': { kind: 'wrap', base: 'ardoise', rec: 'chevre', layers: [
+    'wrap-chevre': { kind: 'wrap', base: 'ardoise-w', rec: 'chevre', layers: [
       { tex: 'tortilla', w: 0 }, { tex: 'ruban-sauce-ciboulette', w: 6 }, { tex: 'ruban-salade', w: 5 }, { tex: 'ruban-tomates', w: 4 },
       { tex: 'ruban-jambon', w: 3 }, { tex: 'ruban-chevre', w: 1 }, { tex: 'ruban-miel', w: 2 },
     ] },
-    'wrap-poulet': { kind: 'wrap', base: 'ardoise', rec: 'poulet', layers: [
+    'wrap-poulet': { kind: 'wrap', base: 'ardoise-w', rec: 'poulet', layers: [
       { tex: 'tortilla', w: 0 }, { tex: 'ruban-sauce-curry', w: 5 }, { tex: 'ruban-salade', w: 4 }, { tex: 'ruban-tomates', w: 2 },
       { tex: 'ruban-poivrons', w: 3 }, { tex: 'ruban-poulet', w: 1 },
     ] },
@@ -193,16 +194,28 @@
   }
   const texOf = (spec, key) => spec.tex.replace('{v}', key || '');
 
-  // géométrie commune avec bb-bake.js (le wrap roulé, les deux moitiés, la galette)
-  const WR = { R: 0.21, y: -0.3, L: 0.62, top: 0.045 };
-  const TOR = { y: 0.04, R: 0.78 };
-  const HALF_Y = { a: 0.22, b: -0.24 };
+  // géométrie commune avec bb-bake.js (le wrap roulé, les deux moitiés : y0 et centre de la coupe xc, la galette)
+  const WR = { R: 0.36, y: -0.3, L: 0.8, top: 0.045 };
+  const TOR = { y: 0.02, R: 0.78 };
+  const HALF = { a: { y: 0.36, xc: -0.45 }, b: { y: -0.34, xc: 0.05 } };
+  // les accompagnements des wraps : les frites et la salade maison des viandes (mêmes textures, bb-bake.js),
+  // déplacées (from → to, échelle s) sur l'ardoise ; elles arrivent pendant la coupe (q : t0 → t0 + 0,35)
+  const WSIDES = [
+    { tex: 'frites', from: [0.46, -0.16], to: [0.6, -0.48], s: 0.8, t0: 0.32 }, // derrière à droite (sous les moitiés)
+    { tex: 'salade-maison', from: [-0.36, 0.4], to: [0.7, 0.44], s: 0.78, t0: 0.5, front: true }, // devant à droite
+  ];
   // l'ordre de dessin (de l'arrière vers l'avant) des garnitures posées sur l'assiette
   const DEPTH = {
     'rubans-jambon': -0.44, 'tranches-poulet': 0, croutons: 0.01, 'toasts-chevre': 0.02, 'toasts-sancy': 0.02, 'miel-toasts': 0.03, 'herbes-provence': 0.04,
     'saumon-rosaces': 0.1, 'copeaux-cantal': 0.22, 'miettes-bleu': 0.22, 'lanieres-poivrons': 0.23, pignons: 0.28, 'cerneaux-noix': 0.46, 'tomates-cerises': 0.5,
     'bavette-entiere': -0.22, 'steak-epais': -0.2, frites: -0.16, 'salade-maison': 0.4,
   };
+  // un accompagnement du wrap, à sa place : la matrice (unités du plat, à l'écran) et le cadre de sa texture
+  const sideM6 = (W, S) => [W.s, 0, 0, W.s, W.to[0] - W.s * W.from[0], (W.to[1] - W.s * W.from[1]) * S];
+  function sideFrame(W, fr, S) {
+    const m = sideM6(W, S);
+    return { x0: fr.x0 * m[0] + m[4], x1: fr.x1 * m[0] + m[4], y0: fr.y0 * m[3] + m[5], y1: fr.y1 * m[3] + m[5] };
+  }
   const BAV = { x: -0.24, y: -0.22, rot: -0.2, L: 0.54, cut: 0.32 };
   // la nature d'un élément qui se pose (pour le son) et la force de l'impact
   const KINDS = [
@@ -498,11 +511,17 @@
         L.kind = kindOf(spec, full);
         return L;
       });
+      this.sides = null;
       if (sc.kind === 'wrap') {
         const mk = (tex) => { const cl = layer([tex]); return { tex, cl, img: shown(reg(tex, this._image(cl.g, tex))), frame: BB.bake.frame(tex), m6: null, al: 0 }; };
+        // de l'arrière vers l'avant : les frites, le rouleau, les deux moitiés, la salade
+        const side = (W) => Object.assign(mk(W.tex), { W, c: 0, kind: kindOf(null, W.tex) });
+        this.sides = WSIDES.map((W) => (W.front ? null : side(W)));
         this.roll = mk('wrap-roule');
         this.halfB = mk('wrap-' + sc.rec + '-b');
         this.halfA = mk('wrap-' + sc.rec + '-a');
+        WSIDES.forEach((W, j) => { if (W.front) this.sides[j] = side(W); });
+        this._wrapObjs = this.sides.filter((W) => !W.W.front).concat([this.roll, this.halfB, this.halfA], this.sides.filter((W) => W.W.front));
         this._knife = BB.svg('line', { stroke: '#FFF4DE', 'stroke-linecap': 'round', opacity: 0 }, this._camO);
       }
       this._labG = BB.svg('g', { class: 'bb-lab' }, svg);
@@ -554,7 +573,7 @@
         if (L.pour) out.push([L.full, w - 0.02]);
         if (L.spec.sliced) out.push([L.spec.sliced, 0.3]);
       });
-      if (this.roll) { out.push([this.roll.tex, 0.35], [this.halfB.tex, 0.3], [this.halfA.tex, 0.3]); }
+      if (this.roll) { out.push([this.roll.tex, 0.35], [this.halfB.tex, 0.3], [this.halfA.tex, 0.3]); this.sides.forEach((W) => out.push([W.tex, 0.28])); }
       return out;
     }
     _loadTextures() {
@@ -649,6 +668,8 @@
       let x0 = fb.x0, x1 = fb.x1, y0 = fb.y0, y1 = fb.y1 + 0.06;
       const e = this.scene.kind === 'wrap' ? clamp((E - 0.5) * 2) : E;
       this.layers.forEach((L) => { y0 = Math.min(y0, L.frame.y0 - L.lift * e * C); });
+      // (le wrap servi : ses moitiés et ses accompagnements dépassent un peu l'ardoise en hauteur)
+      if (this.halfA) [this.halfA.frame, this.halfB.frame].concat(this.sides.map((W) => sideFrame(W.W, W.frame, this._S))).forEach((f) => { y0 = Math.min(y0, f.y0); });
       return { x0, x1, y0, y1 };
     }
     _fitBox(b, X0, X1, Y0, Y1) {
@@ -1023,7 +1044,7 @@
           attr(L.rollRect, 'y', r3((-3 - L.y) / L.sy)); attr(L.rollRect, 'height', r3((cb + 3) / L.sy));
         }
       }
-      if (wrap) [this.roll, this.halfB, this.halfA].forEach((R) => { const m = R.m6; if (m) st.put(R.cl, cm, m[0], m[1], m[2], m[3], m[4], m[5], R.al); });
+      if (wrap) this._wrapObjs.forEach((R) => { const m = R.m6; if (m) st.put(R.cl, cm, m[0], m[1], m[2], m[3], m[4], m[5], R.al); });
       // le couteau (dans le SVG des étiquettes) : la caméra seulement quand il passe
       if (this._knife && this._knifeA > 0) attr(this._camO, 'transform', 'translate(' + r2(cm.cx) + ' ' + r2(cm.cy) + ') scale(' + r3(cm.k) + ')');
     }
@@ -1063,7 +1084,7 @@
       const yl = yFront + (yEnd - yFront) * pe;
       const rr = WR.R * (0.28 + 0.72 * pe);
       // la partie encore à plat : ce qui est derrière la ligne
-      this._clipB = p > 0.001 ? yl * S - (WR.top + 0.03) * C : null;
+      this._clipB = p > 0.001 ? (yl - 0.3 * rr) * S - (WR.top + 0.03) * C : null; // (sous le rouleau : rien ne dépasse devant)
       this._flatO = p >= 0.999 ? 0 : 1;
       // le rouleau
       const R = this.roll, okR = this._ok(R.tex);
@@ -1079,20 +1100,31 @@
       // les deux moitiés : elles partent du rouleau et glissent à leur place
       const hq = outCubic(clamp((q - 0.3) / 0.7));
       const hA = (this._ok(this.halfA.tex) && this._ok(this.halfB.tex) ? smooth(0.3, 0.55, q) : 0) * (1 - off);
-      [[this.halfA, HALF_Y.a, 0.05], [this.halfB, HALF_Y.b, -0.05]].forEach(([Hh, y0, sx0]) => {
-        const dy = (WR.y - y0) * (1 - hq), dx = sx0 * (1 - hq);
+      // (réunies, les deux coupes sont au milieu du rouleau, en x = 0)
+      [[this.halfA, HALF.a], [this.halfB, HALF.b]].forEach(([Hh, P]) => {
+        const dy = (WR.y - P.y) * (1 - hq), dx = -P.xc * (1 - hq);
         const lift = off * off * 1.2;
         Hh.m6 = [1, 0, 0, 1, dx, dy * S - lift * C];
         Hh.al = hA;
+      });
+      // les frites et la salade tombent sur l'ardoise
+      this.sides.forEach((W, j) => {
+        const c = clamp((q - W.W.t0) / 0.35);
+        if (c >= 1 && !(W.c >= 1) && this._ok(W.tex)) this._emit('pose', { kind: W.kind[0], id: W.tex, index: this.layers.length + j, force: W.kind[1], again: false });
+        W.c = c;
+        const dz = 0.9 * (1 - c * c) + off * off * 1.2;
+        W.m6 = sideM6(W.W, S);
+        W.m6[5] -= dz * C;
+        W.al = this._ok(W.tex) ? smooth(0, 0.12, c) * (1 - smooth(0.3, 0.9, off)) : 0;
       });
       // l'éclair du couteau, en biais sur le rouleau
       const kn = q > 0.05 && q < 0.4 ? Math.sin((Math.PI * (q - 0.05)) / 0.35) : 0;
       attr(this._knife, 'opacity', r2(kn * 0.9));
       this._knifeA = kn;
       if (kn > 0) {
-        attr(this._knife, 'x1', r3(0.1)); attr(this._knife, 'y1', r3((WR.y - 0.26) * S - (WR.top + 2.2 * WR.R) * C));
-        attr(this._knife, 'x2', r3(-0.08)); attr(this._knife, 'y2', r3((WR.y + 0.26) * S - WR.top * C));
-        attr(this._knife, 'stroke-width', 0.014);
+        attr(this._knife, 'x1', r3(0.12)); attr(this._knife, 'y1', r3((WR.y - 0.75 * WR.R) * S - (WR.top + 2.3 * WR.R) * C));
+        attr(this._knife, 'x2', r3(-0.1)); attr(this._knife, 'y2', r3((WR.y + 0.75 * WR.R) * S - WR.top * C));
+        attr(this._knife, 'stroke-width', 0.016);
       }
       // la galette et sa garniture s'effacent aussi à l'envol
       if (off > 0) this._flatO = 1 - off;
@@ -1201,8 +1233,11 @@
       };
       draw(this.base.tex, 0, 0);
       if (this.scene.kind === 'wrap') {
+        const drawM = (W) => { ctx.save(); const m = sideM6(W.W, this._S); ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]); draw(W.tex, 0, 0); ctx.restore(); };
+        this.sides.forEach((W) => { if (!W.W.front) drawM(W); });
         draw(this.halfB.tex, 0, 0);
         draw(this.halfA.tex, 0, 0);
+        this.sides.forEach((W) => { if (W.W.front) drawM(W); });
       } else {
         (this._order || this.layers.map((L, i) => i)).forEach((i) => {
           const L = this.layers[i];

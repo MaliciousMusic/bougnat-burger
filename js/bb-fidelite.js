@@ -271,7 +271,7 @@
   function palier(i) {
     const c = S.cadeaux && S.cadeaux[i];
     if (c) { c.classList.remove('saute'); void c.getBoundingClientRect(); c.classList.add('saute'); }
-    BB.sfx && BB.sfx.play('stamp');
+    BB.sfx && BB.sfx.play('cadeau');
     BB.vibrate && BB.vibrate(20);
     const pal = F().paliers[i];
     if (pal && BB.toast) BB.toast(BB.t('fidCadeau', { c: BB.tr(pal.cadeau) }));

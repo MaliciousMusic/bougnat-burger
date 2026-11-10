@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Labo — les sons · Bougnat Burger</title>
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+  /* les couleurs de l'appli : charbon, crème, vert du logo */
+  :root {
+    --charbon: #1A130F; --charbon-2: #231A14; --charbon-3: #2E231B; --charbon-4: #3D2F24;
+    --creme: #F5EAD4; --creme-2: #D8C6A8; --creme-3: #A3907A;
+    --vert: #96C124; --pomme: #C8E3A0; --pomme-encre: #24300F;
+    --line: rgba(245, 234, 212, .12);
+    --f-display: 'Shrikhand', 'Cooper Black', Georgia, serif;
+    --f-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--charbon); color: var(--creme); font: 15px/1.45 var(--f-ui); }
+  h1, h2 { font-family: var(--f-display); font-weight: 400; margin: 0; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 22px; margin-bottom: 4px; }
+  header, section { padding: 18px 16px; max-width: 1080px; margin: 0 auto; }
+  header p, section > p { margin: 6px 0 0; color: var(--creme-2); max-width: 70ch; }
+  section { border-top: 1px solid var(--line); }
+  a { color: var(--pomme); }
+  .barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+  button { font: 600 14px/1.2 var(--f-ui); color: var(--creme); background: var(--charbon-3); border: 1px solid var(--charbon-4);
+    border-radius: 999px; padding: 9px 14px; cursor: pointer; min-height: 40px; }
+  button:hover { border-color: var(--creme-3); }
+  button:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
+  button.main { background: var(--vert); color: var(--pomme-encre); border-color: var(--vert); }
+  button[aria-pressed="false"] { opacity: .55; }
+  .etat { color: var(--creme-3); font-size: 13px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin-top: 12px; }
+  .son { background: var(--charbon-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+  .son h3 { margin: 0; font: 700 16px/1.2 var(--f-ui); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .son h3 code { color: var(--vert); font-size: 15px; }
+  .son h3 small { color: var(--creme-3); font-weight: 500; font-size: 12px; }
+  .son p { margin: 0; color: var(--creme-2); font-size: 13.5px; }
+  .son .src { font-size: 12px; color: var(--creme-3); }
+  .son .src a { color: var(--creme-2); }
+  .son .act { display: flex; flex-wrap: wrap; gap: 6px; }
+  .son .act button { padding: 7px 12px; min-height: 36px; font-size: 13px; }
+  .son.vedette { border-color: var(--vert); }
+  .vib { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Les sons du Bougnat</h1>
+  <p>La palette sonore du site, produite d'avance (<code>tools/audio/build.py</code>) avec de vrais enregistrements CC0 :
+    l'accordéon musette (le bal musette est né chez les bougnats de Paris) pour ce qui se chante, le marimba (le bois du comptoir)
+    pour les petits gestes, et les bruits de la salle et de la cuisine : tampon en bois, sac kraft, verre, plancha, sonnette du passe.
+    Tout passe par la même chaîne et la même salle. Chaque bouton rejoue une prise au hasard (2 ou 3 prises, hauteur et niveau
+    qui varient un peu) : « ×4 » pour entendre les variations. Provenance : <a href="../tools/audio/SOURCES.md">SOURCES.md</a>.</p>
+  <div class="barre">
+    <button class="main" id="go" type="button">Activer le son</button>
+    <button id="son" type="button" aria-pressed="true">Son</button>
+    <button id="vib" type="button" aria-pressed="true">Vibrations</button>
+    <span class="etat" id="etat">Le son ne se charge qu'au premier geste.</span>
+  </div>
+</header>
+
+<section>
+  <h2>Le logo sonore</h2>
+  <p>« Bou-gnat Bur-ger » : court-long, court-LONG (sol, do, mi, sol) en musette, le marimba sur chaque attaque, l'accord de basse sous la dernière note.
+    Joué quand la commande part (« logo ») ; à l'ouverture, derrière la clochette de la porte et la salle (« entree »).</p>
+  <div class="grille" id="g-logo"></div>
+</section>
+<section>
+  <h2>L'appli</h2>
+  <div class="grille" id="g-ui"></div>
+</section>
+<section>
+  <h2>La cuisine</h2>
+  <p>Les plats qui se montent dans la fiche de la carte (et quelques bruits du film).</p>
+  <div class="grille" id="g-cuisine"></div>
+</section>
+<section>
+  <h2>Les vibrations</h2>
+  <p>Android : l'API Vibration (impulsions de 8 à 60 ms). iPhone (iOS 18 et plus) : le « tic » du système, obtenu en basculant un
+    interrupteur caché pendant le geste ; un tic par bascule. Ordinateur : rien. Les sons déclenchent les leurs d'eux-mêmes
+    (onglet → tick, sac → add, tampon → stamp, refus → error, sonnette et logo → success, cadeau → cadeau).</p>
+  <div class="vib" id="g-vib"></div>
+  <p class="etat" id="vib-etat"></p>
+</section>
+
+<script src="../js/bb-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const VEDETTES = ['logo', 'entree'];
+  const FILM = ['crunch', 'gulp', 'whoosh', 'catch', 'flap', 'avion', 'vent'];
+  const NOTES = ['mi', 'sol', 'la', 'do', 'ré', 'mi', 'sol', 'la'];
+  const etat = $('#etat');
+
+  // le son : un geste l'ouvre, puis on décode toute la palette (pour que chaque bouton réponde tout de suite)
+  $('#go').addEventListener('click', () => {
+    BB.sfx.on = true;
+    BB.sfx.unlock();
+    etat.textContent = 'Chargement…';
+    BB.sfx.ready().then(() => { etat.textContent = 'Prêt.'; BB.sfx.play('on'); }, () => { etat.textContent = 'Impossible de charger les sons (servir le site : python tools/dev-server.py).'; });
+  });
+  const bascule = (b, get, set) => {
+    const sync = () => b.setAttribute('aria-pressed', String(!!get()));
+    sync();
+    b.addEventListener('click', () => { set(!get()); sync(); });
+  };
+  bascule($('#son'), () => BB.sfx.on, (v) => { BB.sfx.on = v; });
+  bascule($('#vib'), () => BB.haptic.on, (v) => { BB.haptic.on = v; });
+
+  let voix = null;
+  const jouer = (nom, o) => {
+    if (nom === 'vent') { // la boucle : on l'allume, on l'éteint
+      if (voix) { voix.ch.cut(); voix = null; return; }
+      const ch = BB.sfx.channel(1);
+      const v = ch.voice('wind');
+      if (v) { v.level(1); voix = { ch }; }
+      return;
+    }
+    BB.sfx.play(nom, o || {});
+  };
+  function carte(nom, p) {
+    const d = document.createElement('article');
+    d.className = 'son' + (VEDETTES.includes(nom) ? ' vedette' : '');
+    const src = (p.sources || []).map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.titre)}</a> (${esc(s.auteur)}, ${esc(s.licence)})`).join(' · ');
+    let act = '';
+    if (nom === 'tab') act = NOTES.map((n, i) => `<button type="button" data-n="tab" data-i="${i}">${n}</button>`).join('');
+    else if (nom === 'vent') act = '<button type="button" data-n="vent">boucle on/off</button>';
+    else act = `<button type="button" data-n="${nom}">écouter</button>` + (p.prises > 1 ? `<button type="button" data-n="${nom}" data-x="4">×4</button>` : '');
+    d.innerHTML = `<h3><code>${esc(nom)}</code><small>${p.prises} prise${p.prises > 1 ? 's' : ''}</small></h3>
+      <p>${esc(p.desc)}</p><div class="act">${act}</div>${src ? `<div class="src">${src}</div>` : ''}`;
+    return d;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-n]');
+    if (!b) return;
+    BB.sfx.unlock();
+    const nom = b.dataset.n, x = +(b.dataset.x || 1);
+    for (let k = 0; k < x; k++) jouer(nom, { i: +(b.dataset.i || 0), delay: k * 420, dur: nom === 'verse' ? 0.9 : nom === 'avion' ? 2.4 : undefined });
+  });
+
+  fetch('../tools/audio/palette.json', { cache: 'no-cache' }).then((r) => r.json()).then((pal) => {
+    Object.keys(pal).forEach((nom) => {
+      const p = pal[nom];
+      const g = VEDETTES.includes(nom) ? '#g-logo' : p.sprite === 'ui' ? '#g-ui' : '#g-cuisine';
+      const c = carte(nom, p);
+      if (FILM.includes(nom)) c.querySelector('h3 small').textContent += ' · film';
+      $(g).appendChild(c);
+    });
+  }).catch(() => { etat.textContent = 'palette.json introuvable : servir le site (python tools/dev-server.py).'; });
+
+  // les vibrations, une à une
+  const gv = $('#g-vib');
+  BB.haptic.noms.forEach((n) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = n;
+    b.setAttribute('data-sfx', 'none');
+    b.addEventListener('click', () => BB.haptic(n));
+    gv.appendChild(b);
+  });
+  $('#vib-etat').textContent = BB.haptic.supported ? 'Ce téléphone sait vibrer (ou faire son tic).' : 'Ici, pas de vibreur : essayer sur un téléphone.';
+})();
+</script>
+</body>
+</html>
