@@ -1331,23 +1331,8 @@
   /* ========================================================================== */
   class Histoire {
     constructor(host, opts = {}) {
-      this.o = opts;
-      // l'impression risographique (js/film/bb-riso.js) : la scène est construite dans un calque qui porte le filtre
-      // d'impression ; le film avance alors par tirages (cadence en images par seconde, repérage qui saute à chacun)
-      this.riso = opts.riso !== false && !!BB.Riso;
-      if (this.riso) {
-        const id = 'bb-riso-' + (++Histoire._n || (Histoire._n = 1));
-        this._risoDefs = BB.Riso.filtre(id, { maille: opts.maille });
-        host.appendChild(this._risoDefs);
-        const calque = document.createElement('div');
-        calque.className = 'bb-riso-calque';
-        calque.style.cssText = `position:absolute;inset:0;overflow:hidden;filter:url(#${id})`;
-        host.appendChild(calque);
-        host = calque;
-        this.cadence = opts.cadence || 12;
-        this._tirage = 0;
-      } else this.cadence = opts.cadence || 0;
       this.host = host;
+      this.o = opts;
       this.duration = DUREE;
       this.plans = PLANS;
       this.t = 0;
@@ -2522,21 +2507,13 @@
     }
     _loop() {
       cancelAnimationFrame(this._raf);
-      this._pas = undefined;
       this._t0 = performance.now() - (this.t * 1000) / this.speed;
       const tick = (now) => {
         if (!this.playing || !this._vis) return;
         // au tout début, l'iris reste fermé tant que la carte en image se prépare (3 s au plus) : pas d'à-coup à l'ouverture ;
         // on ne redessine rien pendant l'attente, pour laisser au navigateur le temps libre où il encode l'image
         if (this.t < 0.02 && this._calque && !this._calque.pret && now - this._nait < 3000) this._t0 = now;
-        else {
-          let t = ((now - this._t0) / 1000) * this.speed;
-          // en tirages : une image tous les 1/cadence s (pas d'image entre deux), comme un folioscope imprimé
-          if (this.cadence) {
-            const k = Math.floor(t * this.cadence);
-            if (k !== this._pas) { this._pas = k; this.frame(k / this.cadence); if (this.riso) BB.Riso.tirage(this._risoDefs, ++this._tirage); }
-          } else this.frame(t);
-        }
+        else this.frame(((now - this._t0) / 1000) * this.speed);
         this._raf = requestAnimationFrame(tick);
       };
       this._raf = requestAnimationFrame(tick);
@@ -2549,7 +2526,6 @@
       this._ro && this._ro.disconnect();
       if (this._calque) { this._calque.parts.forEach((p) => { p.c.width = p.c.height = 0; }); this._calque.div.remove(); }
       this.S.svg.remove();
-      if (this._risoDefs) { this._risoDefs.remove(); this.host.remove(); }
     }
   }
   Histoire.PLANS = PLANS;
