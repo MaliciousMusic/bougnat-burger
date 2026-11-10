@@ -81,16 +81,20 @@
     S.piste = piste;
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fid-svg', 'aria-hidden': 'true' }, piste);
     svg.style.aspectRatio = `${W} / ${H}`;
+    S.svg = svg;
     const g = svgEl('g', {}, svg);
+    // le paysage (la peinture, les étoiles, l'antenne) : un groupe à part, que l'impression risographique encre
+    // (js/film/bb-riso.js, voir imprimer()) ; il ne bouge jamais, son filtre ne se calcule qu'une fois
+    S.paysage = svgEl('g', {}, g);
     // la peinture : posée quand on ouvre l'onglet (voirChaine), pas au démarrage
-    S.peinture = svgEl('image', { width: W, height: H, preserveAspectRatio: 'none' }, g);
+    S.peinture = svgEl('image', { width: W, height: H, preserveAspectRatio: 'none' }, S.paysage);
     // quelques étoiles au plus haut du ciel ; le puy de Dôme : son antenne et son feu
     const r = BB.rng ? BB.rng(7) : Math.random;
-    for (let i = 0; i < 60; i++) svgEl('circle', { cx: f1(r() * W * 0.8), cy: f1(r() * 34), r: f1(0.35 + r() * 0.6), fill: '#FFF6D8', opacity: f1(0.2 + r() * 0.45) }, g);
+    for (let i = 0; i < 60; i++) svgEl('circle', { cx: f1(r() * W * 0.8), cy: f1(r() * 34), r: f1(0.35 + r() * 0.6), fill: '#FFF6D8', opacity: f1(0.2 + r() * 0.45) }, S.paysage);
     const dome = CADEAUX[CADEAUX.length - 1], ds = sommet(dome);
-    svgEl('rect', { x: dome.x - 1.1, y: f1(ds.y - 24), width: 2.2, height: 24.8, fill: '#F5EAD4' }, g);
-    svgEl('rect', { x: dome.x - 1.1, y: f1(ds.y - 18), width: 2.2, height: 3, fill: '#E5673A' }, g);
-    svgEl('rect', { x: dome.x - 1.1, y: f1(ds.y - 10), width: 2.2, height: 3, fill: '#E5673A' }, g);
+    svgEl('rect', { x: dome.x - 1.1, y: f1(ds.y - 24), width: 2.2, height: 24.8, fill: '#F5EAD4' }, S.paysage);
+    svgEl('rect', { x: dome.x - 1.1, y: f1(ds.y - 18), width: 2.2, height: 3, fill: '#E5673A' }, S.paysage);
+    svgEl('rect', { x: dome.x - 1.1, y: f1(ds.y - 10), width: 2.2, height: 3, fill: '#E5673A' }, S.paysage);
     S.feu = svgEl('circle', { cx: dome.x, cy: f1(ds.y - 25.5), r: 1.5, fill: '#E5673A', class: 'fid-feu' }, g);
     // le sentier : tout le chemin en pointillés crème, la part déjà faite en pomme
     const fin = CADEAUX[CADEAUX.length - 1].x;
@@ -124,6 +128,7 @@
     // le bougnat
     S.perso = svgEl('g', { class: 'fid-perso' }, g);
     monterBougnat(S.perso);
+    imprimer();
     // « faites glisser » : l'indice, jusqu'au premier glissé
     if (!BB.store.get('fid-glisse', false)) {
       const h = document.createElement('span');
@@ -134,6 +139,27 @@
       S.indice = h;
     }
     suivreGestes();
+  }
+
+  /* ---------- l'impression risographique, comme le film (js/film/bb-riso.js, chargé avec le film) ----------
+     Le paysage est encré une fois (trame normale) ; le bougnat a son propre filtre, trame fine, qui garde sa
+     silhouette et dont le repérage saute à chaque pas (tirage). Les noms, le sentier et les cadeaux restent nets. */
+  let tirages = 0, dernierTirage = 0;
+  function imprimer() {
+    if (!BB.Riso || !S.svg || S.imprime) return;
+    S.imprime = true;
+    const defs = svgEl('defs', {}, S.svg);
+    defs.appendChild(BB.Riso.filtreEl('bb-riso-fid', { maille: 'fin', gain: 1.1, clair: 0.88 })); // trame fine : la bande est petite
+    defs.appendChild(BB.Riso.filtreEl('bb-riso-fid-b', { maille: 'fin', alpha: true, durete: 8 }));
+    S.risoDefs = defs;
+    S.paysage.setAttribute('filter', 'url(#bb-riso-fid)');
+    if (B.mid) B.mid.setAttribute('filter', 'url(#bb-riso-fid-b)');
+  }
+  // un nouveau tirage du bougnat (au plus 12 par seconde, seulement quand il bouge)
+  function retirer(now) {
+    if (!S.risoDefs || now - dernierTirage < 83) return;
+    dernierTirage = now;
+    BB.Riso.tirage(S.risoDefs.lastElementChild, ++tirages, 0.6);
   }
 
   /* ---------- la bande qu'on fait glisser ; elle suit le bougnat quand il marche ---------- */
@@ -174,7 +200,7 @@
   function monterBougnat(host) {
     B.P = null;
     const D = BB.BougnatDessin;
-    B.mid = svgEl('g', {}, host);
+    B.mid = svgEl('g', S.imprime ? { filter: 'url(#bb-riso-fid-b)' } : {}, host);
     if (D && D.makeProfil) {
       try {
         const rot = svgEl('g', { transform: 'rotate(-90)' }, B.mid);
@@ -249,6 +275,7 @@
       const cpt = $('#fid-etat .fid-points b');
       if (cpt && cible > avant) cpt.textContent = BB.fmtNum(Math.floor(B.pts), 0);
       pose(t % 31);
+      retirer(now);
       if (B.pts === cible) { B.marche = 0; placer(B.pts); pose(t % 31); if (quandFini) { const q = quandFini; quandFini = null; q(); } }
       raf = requestAnimationFrame(boucle);
       return;
@@ -447,7 +474,8 @@
     if (S.piste) return;
     dessiner();
     placer(B.pts);
-    if (!BB.BougnatDessin && BB.chargerFilm) BB.chargerFilm().then(() => {
+    if ((!BB.BougnatDessin || !BB.Riso) && BB.chargerFilm) BB.chargerFilm().then(() => {
+      imprimer(); // (l'encre arrive avec le film)
       if (!S.perso || B.P || !BB.BougnatDessin) return;
       S.perso.innerHTML = '';
       monterBougnat(S.perso);

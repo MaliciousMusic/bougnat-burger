@@ -18,7 +18,7 @@
   function chargerFilm() {
     if (!filmCharge) {
       const script = (f) => new Promise((ok) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js' + VERSION; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
-      filmCharge = script('film/bb-bougnat-dessin').then(() => script('film/bb-histoire')).then(() => script('bb-film-sound'));
+      filmCharge = script('film/bb-bougnat-dessin').then(() => script('film/bb-riso')).then(() => script('film/bb-histoire')).then(() => script('bb-film-sound'));
     }
     return filmCharge;
   }

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Le bougnat · cinq directions</title>
+<link rel="stylesheet" href="../../css/fonts.css">
+<style>
+  :root { --charbon: #1A130F; --charbon-2: #231A14; --charbon-3: #2E231B; --creme: #F5EAD4; --creme-2: #D8C6A8; --creme-3: #A3907A; --vert: #96C124; --pomme: #C8E3A0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--charbon); color: var(--creme); font: 15px/1.5 'Instrument Sans', system-ui, sans-serif; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1, h2 { font-family: Shrikhand, Georgia, serif; font-weight: 400; margin: 0; }
+  h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.05; }
+  .chapo { color: var(--creme-2); max-width: 78ch; margin: 10px 0 0; }
+  .chapo b { color: var(--creme); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
+  nav a { color: var(--creme); text-decoration: none; background: var(--charbon-3); padding: 7px 13px; border-radius: 99px; font-size: 13.5px; box-shadow: inset 0 0 0 1px rgba(245,234,212,.12); }
+  nav a.reco { background: #2C3316; box-shadow: inset 0 0 0 1.5px var(--pomme); }
+  section { margin-top: 44px; padding-top: 26px; border-top: 1px solid rgba(245,234,212,.12); }
+  .tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; }
+  h2 { font-size: clamp(24px, 3.6vw, 34px); }
+  .num { font-family: Shrikhand, Georgia, serif; color: var(--vert); font-size: 22px; }
+  .badge { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; background: var(--vert); color: #16210A; }
+  .badge.gris { background: var(--charbon-3); color: var(--creme-2); }
+  .intention { color: var(--creme-2); max-width: 82ch; margin: 8px 0 16px; }
+  .images { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .images figure { margin: 0; }
+  .images img { width: 100%; height: auto; display: block; border-radius: 4px; background: #000; }
+  figcaption { font-size: 12.5px; color: var(--creme-3); margin-top: 5px; }
+  .marche { grid-column: 1 / -1; }
+  .fiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 22px; margin-top: 16px; }
+  .fiche div { background: var(--charbon-2); border-radius: 12px; padding: 12px 14px; box-shadow: inset 0 0 0 1px rgba(245,234,212,.07); }
+  .fiche h3 { margin: 0 0 4px; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--pomme); }
+  .fiche p { margin: 0; font-size: 14px; color: var(--creme-2); }
+  .pal { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .pal span { display: inline-flex; align-items: center; gap: 6px; font: 12px/1 ui-monospace, Consolas, monospace; color: var(--creme-2); }
+  .pal i { width: 22px; height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); display: inline-block; }
+  .crit { margin-top: 12px; font-size: 14px; color: var(--creme-2); border-left: 3px solid var(--vert); padding: 4px 0 4px 12px; }
+  .crit b { color: var(--creme); }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(245,234,212,.1); vertical-align: top; }
+  th { color: var(--pomme); font-weight: 700; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
+  td { color: var(--creme-2); }
+  .tab { overflow-x: auto; }
+  ol.q { color: var(--creme-2); padding-left: 20px; }
+  ol.q li { margin: 6px 0; }
+  @media (max-width: 640px) { .images { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Le bougnat, cinq directions</h1>
+  <p class="chapo">Le film de l'accueil, « Le bougnat s'est trompé de sac », est jugé trop « fait par Claude » : aplats et dégradés propres, traits réguliers, tout le monde a déjà vu ce dessin. Voici cinq manières de le refaire, chacune tirée d'une vraie technique d'imprimeur ou d'atelier. <b>Pour comparer, les deux mêmes instants partout</b> : la chute au-dessus de la chaîne des Puys, le sac à emporter au dos à la place du parachute, et « indemne », pouce levé dans son petit cratère devant le puy de Dôme. En dessous, la marche de la carte de fidélité (4 poses du vrai cycle, en boucle).</p>
+  <p class="chapo">Ces images sont des <b>essais de rendu</b> faits à partir du personnage et des poses du film actuel (<code>js/film/bb-bougnat-dessin.js</code>), réinterprétés calque par calque (<code>tools/styles/</code>). Le dessin lui-même (proportions, formes) n'a pas encore été retouché : une fois une direction choisie, on le redessine dans ses contraintes, ce qui ira plus loin que ces essais.</p>
+  <section id="choix" style="border-top:0;margin-top:26px;padding-top:0">
+    <div class="tete"><h2>Choisie : la risographie</h2><span class="badge">en place dans le site</span></div>
+    <p class="intention">Le 10 novembre 2026, le propriétaire a retenu la direction 3 (« go pour l'effet affiche print »). Le film de l'accueil et le bougnat de la carte de fidélité sont désormais imprimés en direct dans le navigateur : <code>js/film/bb-riso.js</code>, un filtre SVG qui sépare l'image en trois encres Riso, la trame, la décale à chaque tirage (12 par seconde) et la pose sur le papier. Captures du vrai rendu (<code>lab/histoire.html</code>, téléphone) :</p>
+    <div class="images" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+      <figure><img src="live-film-4.webp" alt="Le film imprimé : le saut" loading="lazy"><figcaption>4 · Le saut</figcaption></figure>
+      <figure><img src="live-film-11.webp" alt="Le film imprimé : la poignée" loading="lazy"><figcaption>6 · La poignée</figcaption></figure>
+      <figure><img src="live-film-17.webp" alt="Le film imprimé : tout manger" loading="lazy"><figcaption>10 · Tout manger</figcaption></figure>
+      <figure><img src="live-film-24.webp" alt="Le film imprimé : indemne" loading="lazy"><figcaption>14 · Indemne</figcaption></figure>
+      <figure><img src="live-film-28.webp" alt="Le film imprimé : crunch" loading="lazy"><figcaption>16 · Crunch</figcaption></figure>
+    </div>
+    <div class="images" style="margin-top:12px">
+      <figure><img src="live-fid-repos.webp" alt="La bande de fidélité imprimée, au repos" loading="lazy"><figcaption>Fidélité, au repos</figcaption></figure>
+      <figure><img src="live-fid-arrive.webp" alt="La bande de fidélité imprimée, après une marche" loading="lazy"><figcaption>Fidélité, après la marche jusqu'au puy Chopine</figcaption></figure>
+    </div>
+  </section>
+  <nav>
+    <a href="#choix" class="reco">Choisie : riso</a>
+    <a href="#actuel">Aujourd'hui</a>
+    <a href="#lino">1 · Linogravure</a>
+    <a href="#papier">2 · Papier découpé</a>
+    <a href="#riso">3 · Risographie</a>
+    <a href="#lavis">4 · Plume et lavis</a>
+    <a href="#gouache">5 · Gouache et crachis</a>
+    <a href="#comparer">Comparer</a>
+    <a href="#questions">Questions</a>
+  </nav>
+
+  <section id="actuel">
+    <div class="tete"><h2>Aujourd'hui</h2><span class="badge gris">référence</span></div>
+    <p class="intention">Le personnage actuel posé sur un décor en aplats simples : c'est la « matière première » des cinq essais.</p>
+    <div class="images">
+      <figure><img src="actuel-chute.webp" alt="Le bougnat actuel en chute libre au-dessus des Puys" loading="lazy"><figcaption>La chute</figcaption></figure>
+      <figure><img src="actuel-indemne.webp" alt="Le bougnat actuel indemne, pouce levé" loading="lazy"><figcaption>Indemne</figcaption></figure>
+      <figure class="marche"><img src="actuel-marche.webp" alt="La marche actuelle sur la crête" loading="lazy"><figcaption>La marche (fidélité), grossie</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="lino">
+    <div class="tete"><span class="num">1</span><h2>Linogravure trois plaques</h2><span class="badge gris">recommandée au départ</span></div>
+    <p class="intention">Une affiche imprimée à la main, comme les gravures d'imagerie et les affiches de bal du Massif central : une plaque noir charbon (le « Charbons » de « Vins &amp; Charbons »), une plaque vert du logo, une plaque terre de Sienne, sur papier vergé crème. Tout le modelé se fait à la gouge : des tailles blanches qui suivent les formes et s'ouvrent vers la lumière ; le ciel est une nuit de lignes qui se défait en orange vers l'horizon, le soleil une réserve cernée de cercles taillés. Les plaques de couleur débordent et ne tombent jamais tout à fait juste. Le vert de la marque devient une encre, pas un accent posé dessus.</p>
+    <div class="images">
+      <figure><img src="lino-chute.webp" alt="Linogravure : le bougnat en chute libre, sac au dos, au-dessus des Puys" loading="lazy"><figcaption>La chute</figcaption></figure>
+      <figure><img src="lino-indemne.webp" alt="Linogravure : le bougnat indemne, pouce levé" loading="lazy"><figcaption>Indemne</figcaption></figure>
+      <figure class="marche"><img src="lino-marche.webp" alt="Linogravure : la marche sur la crête, 8 images par seconde" loading="lazy"><figcaption>La marche, 8 i/s : chaque image est « réimprimée », les tailles bougent un peu (le grouillement de la gravure animée)</figcaption></figure>
+    </div>
+    <div class="fiche">
+      <div><h3>Palette</h3><div class="pal"><span><i style="background:#EEE4CC"></i>#EEE4CC papier</span><span><i style="background:#231A15"></i>#231A15 noir</span><span><i style="background:#86AE2E"></i>#86AE2E vert</span><span><i style="background:#CF6A35"></i>#CF6A35 Sienne</span></div><p style="margin-top:6px">Les mélanges naissent de la surimpression (vert sur Sienne = olive brun). Option : une 4ᵉ plaque bleu de travail pour la blouse.</p></div>
+      <div><h3>Trait et texture</h3><p>Plaques binaires (encre ou papier, jamais de dégradé). Contour noir d'épaisseur variable, une taille d'écho qui longe le trait, puis des tailles droites dans le sens de la forme ; « ponts » où la gouge a sauté ; bords de plaque au canif ; encre inégale, stries du rouleau, foulage.</p></div>
+      <div><h3>Mouvement</h3><p>8 i/s (12 pour les gestes vifs), en pas tenus. Pas de travelling lisse : la caméra « coupe » ou glisse par crans. La texture tourne sur 3 tirages (boil) même quand le bougnat est immobile. Transitions : l'iris devient un cercle taillé, les raccords se font au « tirage suivant » (un coup de rouleau).</p></div>
+      <div><h3>Fidélité</h3><p>La chaîne en bande gravée (lignes de crête taillées, sommets en vert), le bougnat en silhouette noire avec sa casquette et une réserve pour le visage : à 30 px de haut, une silhouette noire reste lisible ; la marche réimprimée à chaque pas.</p></div>
+      <div><h3>Technique dans le site</h3><p>On garde le squelette et les poses du film actuel. Chaque pièce du personnage (par vue : profil, face, dos) est gravée une fois hors ligne par <code>tools/styles/lino.py</code> en 3 tirages, livrée en planche de sprites WebP ; les décors sont 5 plaques fixes. Le navigateur ne fait que poser et tourner des images (Canvas 2D), 8 fois par seconde.</p></div>
+      <div><h3>Coût mesuré</h3><p>Main thread : 1,4 ms médiane, 3 ms au 95ᵉ centile par image avec 24 pièces + décor, CPU ralenti ×4 (Chrome). Poids estimé : décors ≈ 5 × 150 Ko + pièces ≈ 3 vues × 3 tirages × 150 Ko ≈ 2 Mo. À éviter : le film tout précalculé (≈ 52 Mo à 12 i/s).</p></div>
+      <div><h3>Effort</h3><p>≈ 7 à 9 jours : redessin simplifié des pièces (2 j), outil de gravure par pièce et de planches (2 j), branchement sur le film et la bande de fidélité (2 j), réglages et son (1 à 2 j).</p></div>
+      <div><h3>Risques</h3><p>Image dense : il faut des respirations (grands aplats de papier) pour que l'action se lise sur téléphone. La blouse bleue disparaît sans 4ᵉ plaque. Le noir massif sur l'interface charbon demande un cadre papier autour du film.</p></div>
+    </div>
+    <p class="crit"><b>Regard critique :</b> la plus « signée » des cinq ; le ciel, le soleil et les Puys sont convaincants, le visage de face fonctionne. Défauts visibles : quelques tailles trop mécaniques sur la blouse, un bandeau noir trop lourd en haut du ciel, et la moustache de profil qui reste celle du dessin actuel.</p>
+  </section>
+
+  <section id="papier">
+    <div class="tete"><span class="num">2</span><h2>Papier découpé</h2><span class="badge gris">la plus simple à animer</span></div>
+    <p class="intention">Un film d'animation en volets, à la façon des courts métrages en papier sur banc-titre : des papiers teintés dans la masse, déchirés à la main pour le ciel et les volcans (le cœur blanc du papier apparaît au bord de la déchirure), coupés aux ciseaux pour le bougnat, son sac kraft en vrai kraft. Chaque pièce porte son ombre sur ce qu'elle recouvre ; les haies sont des traits de crayon gras. Chaleureux, artisanal, très lisible.</p>
+    <div class="images">
+      <figure><img src="papier-chute.webp" alt="Papier découpé : le bougnat en chute libre au-dessus des Puys" loading="lazy"><figcaption>La chute</figcaption></figure>
+      <figure><img src="papier-indemne.webp" alt="Papier découpé : le bougnat indemne" loading="lazy"><figcaption>Indemne</figcaption></figure>
+      <figure class="marche"><img src="papier-marche.webp" alt="Papier découpé : la marche, 6 images par seconde" loading="lazy"><figcaption>La marche, en stop-motion (6 i/s dans l'essai, 12 i/s visés)</figcaption></figure>
+    </div>
+    <div class="fiche">
+      <div><h3>Palette</h3><div class="pal"><span><i style="background:#33283F"></i>#33283F</span><span><i style="background:#6B4C68"></i>#6B4C68</span><span><i style="background:#B9849A"></i>#B9849A</span><span><i style="background:#E59C86"></i>#E59C86</span><span><i style="background:#F3BC86"></i>#F3BC86</span><span><i style="background:#5E7D2E"></i>#5E7D2E</span><span><i style="background:#AFC86A"></i>#AFC86A</span><span><i style="background:#C9A274"></i>#C9A274 kraft</span><span><i style="background:#3B527A"></i>#3B527A</span></div></div>
+      <div><h3>Trait et texture</h3><p>Pas de contour : la forme est le bord du papier. Déchiré (frange blanche fibreuse) pour le paysage, coupé net et à peine facetté pour le personnage. Grain du papier, petite lumière sur l'épaisseur, ombres portées courtes entre pièces, plus longues entre étages du décor.</p></div>
+      <div><h3>Mouvement</h3><p>12 i/s en pas tenus, pièces rigides articulées (épaule, coude, hanche, genou), parfois une attache parisienne visible. Parallaxe réelle entre les étages du décor. Remplacement de pièces pour les expressions (bouches, yeux). Transitions : une feuille glisse devant la caméra.</p></div>
+      <div><h3>Fidélité</h3><p>La bande devient une frise de papiers déchirés superposés ; le bougnat-marionnette marche en 4 poses, son ombre portée le détache du fond même en tout petit.</p></div>
+      <div><h3>Technique dans le site</h3><p>La plus naturelle pour le web : c'est exactement une marionnette de sprites. Chaque pièce = une image (papier scanné ou généré) + son ombre ; aucune pièce ne change d'aspect, seules les positions changent. Canvas 2D ou SVG <code>&lt;image&gt;</code>.</p></div>
+      <div><h3>Coût mesuré</h3><p>Même banc d'essai que la linogravure (≈ 1,4 ms / image à CPU ×4). Images très légères (≈ 17 Ko par vue pleine en WebP) : décors + pièces ≈ 0,6 à 0,9 Mo pour tout le film.</p></div>
+      <div><h3>Effort</h3><p>≈ 5 à 7 jours. Idéalement, de vrais papiers scannés (Canson Mi-Teintes) pour la texture : une demi-journée de scan.</p></div>
+      <div><h3>Risques</h3><p>Glisser vers le « bricolage d'enfant » si les formes restent celles du dessin actuel : il faut redessiner le personnage pour le découpage (moins de pièces, silhouettes franches). Moins de lien direct avec l'affiche des années 30.</p></div>
+    </div>
+    <p class="crit"><b>Regard critique :</b> le paysage est très réussi (ciel en bandes déchirées, soleil, volcans) ; le personnage se lit bien en papier mais trahit encore le dessin vectoriel d'origine (trop de petites pièces d'ombre). Les ombres des versants, coupées droit, sont à reprendre en déchirures.</p>
+  </section>
+
+  <section id="riso">
+    <div class="tete"><span class="num">3</span><h2>Risographie trois encres</h2><span class="badge">choisie</span></div>
+    <p class="intention">Le fanzine et l'affiche d'atelier d'aujourd'hui : trois encres Riso réelles (bleu fédéral, vert Kelly, orange) sur papier bouffant, des trames visibles, un repérage qui bouge, des manques d'encre. Le bleu de travail du bougnat devient l'encre principale, le vert reste celui de la marque, l'orange fait la peau, le couchant et le kraft ; les mélanges (brun du tablier, mauve du ciel) naissent de la surimpression.</p>
+    <div class="images">
+      <figure><img src="riso-chute.webp" alt="Risographie : le bougnat en chute libre" loading="lazy"><figcaption>La chute</figcaption></figure>
+      <figure><img src="riso-indemne.webp" alt="Risographie : le bougnat indemne" loading="lazy"><figcaption>Indemne</figcaption></figure>
+      <figure class="marche"><img src="riso-marche.webp" alt="Risographie : la marche, 8 images par seconde" loading="lazy"><figcaption>La marche, 8 i/s : le repérage change à chaque image, comme un folioscope imprimé</figcaption></figure>
+    </div>
+    <div class="fiche">
+      <div><h3>Palette</h3><div class="pal"><span><i style="background:#F3EDE0"></i>#F3EDE0 papier</span><span><i style="background:#3D5588"></i>#3D5588 Federal Blue</span><span><i style="background:#67B346"></i>#67B346 Kelly Green</span><span><i style="background:#FF6C2F"></i>#FF6C2F Orange</span></div></div>
+      <div><h3>Trait et texture</h3><p>Pas de noir : les traits sombres sont en bleu plein. Teintes en trames AM à 15°, 45°, 75°, cinq paliers de teinte choisis (0, 15, 35, 60, 100 %) ; ciel en dégradé tramé ; trous d'encre dans les aplats, bandes du tambour.</p></div>
+      <div><h3>Mouvement</h3><p>8 à 12 i/s ; chaque image est « réimprimée » (décalages et trames qui sautent), ce qui fait vivre même un plan fixe. Caméra plutôt fixe, transitions par glissement d'une feuille.</p></div>
+      <div><h3>Fidélité</h3><p>La crête en vert tramé, le bougnat en bleu plein ; très lisible petit, et le décalage d'encre suffit à animer la bande au repos.</p></div>
+      <div><h3>Technique dans le site (faite)</h3><p>Un filtre SVG unique posé sur le calque du film (<code>js/film/bb-riso.js</code>) : densités optiques, séparation en trois encres, trame à 45°/76°/14° (une tuile périodique dessinée une fois), manques d'encre, teinte, décalage par encre, multiplication sur le papier. Le film avance par tirages (12 i/s) et le repérage saute à chaque tirage. Pas de WebGL : il aurait fallu re-rastériser le SVG à chaque image.</p></div>
+      <div><h3>Coût mesuré</h3><p>Chrome, téléphone 390 px DPR 3, CPU ×4, plan 5 : script 288 → 150 ms/s, processus graphique 350–380 → ≈ 200 ms/s (à 12 tirages/s ; le même filtre à 60 i/s coûte ≈ +13 % côté graphique). Bande de fidélité pendant une marche : peinture +15 %, graphique +16 %. Aucun octet de plus en images (tuiles générées).</p></div>
+      <div><h3>Effort</h3><p>≈ 4 à 6 jours en shader (le dessin ne change pas), plus si l'on redessine le personnage.</p></div>
+      <div><h3>Risques</h3><p>Très « tendance atelier 2020 », moins enracinée dans l'Auvergne des années 30 ; le dessin d'origine reste reconnaissable sous la trame (c'est un filtre, si l'on ne redessine pas) ; moiré possible selon l'échelle de l'écran.</p></div>
+    </div>
+    <p class="crit"><b>Regard critique :</b> la texture est juste (on y croit à l'écran) ; c'est aussi la plus proche d'un filtre posé sur le dessin actuel. Les paysages perdent leurs reliefs en aplats tramés.</p>
+  </section>
+
+  <section id="lavis">
+    <div class="tete"><span class="num">4</span><h2>Plume et lavis, le carnet</h2></div>
+    <p class="intention">Le bougnat croqué sur le vif dans un carnet de voyage : trait de plume sépia qui appuie, se casse et se reprend, aquarelle posée vite sans suivre le trait (lavis transparents, bords qui foncent en séchant, granulation, réserves de papier), paysage esquissé en quelques hachures, la peinture qui s'arrête avant le bord de la page. Intime, « fait main » au premier coup d'œil.</p>
+    <div class="images">
+      <figure><img src="lavis-chute.webp" alt="Plume et lavis : le bougnat en chute libre" loading="lazy"><figcaption>La chute</figcaption></figure>
+      <figure><img src="lavis-indemne.webp" alt="Plume et lavis : le bougnat indemne" loading="lazy"><figcaption>Indemne</figcaption></figure>
+      <figure class="marche"><img src="lavis-marche.webp" alt="Plume et lavis : la marche, trait qui bout, 12 images par seconde" loading="lazy"><figcaption>La marche, 12 i/s en deux par deux : le trait « bout » à chaque image</figcaption></figure>
+    </div>
+    <div class="fiche">
+      <div><h3>Palette</h3><div class="pal"><span><i style="background:#F3ECDC"></i>#F3ECDC page</span><span><i style="background:#3B2A22"></i>#3B2A22 encre</span><span><i style="background:#7C6E90"></i>#7C6E90</span><span><i style="background:#F0A26E"></i>#F0A26E</span><span><i style="background:#7E9C3E"></i>#7E9C3E</span><span><i style="background:#B9CF78"></i>#B9CF78</span></div></div>
+      <div><h3>Trait et texture</h3><p>Plume à pression variable avec coupures, tremblé ; lavis décalés de 5 à 15 px par rapport au trait, cernes de séchage, granulation, réserves ; grain du papier à dessin.</p></div>
+      <div><h3>Mouvement</h3><p>12 i/s « en deux par deux », trait qui bout (3 versions de chaque pièce). Les lavis bougent moins que le trait, comme dans les films dessinés à la main. Transitions : on tourne la page du carnet.</p></div>
+      <div><h3>Fidélité</h3><p>La crête tracée d'un seul trait, les cinq puys lavés en vert, le bougnat croqué ; les noms des puys écrits à la main.</p></div>
+      <div><h3>Technique dans le site</h3><p>Sprites par pièce en 3 versions (trait + lavis séparés) et décors en pages de carnet. Le « boil » coûte des images, pas du calcul.</p></div>
+      <div><h3>Coût mesuré</h3><p>Même mécanique (≈ 1,4 ms / image à CPU ×4) ; ≈ 28 Ko par vue pleine : décors + 3 versions des pièces ≈ 1,2 à 1,8 Mo.</p></div>
+      <div><h3>Effort</h3><p>≈ 7 à 9 jours ; le trait demande le plus de soin (un trait généré se voit vite).</p></div>
+      <div><h3>Risques</h3><p>Peut paraître inachevé pour un film de marque ; s'accorde moins bien à l'interface charbon (page claire) ; le trait automatique manque encore d'intention (pas de vrais traits de construction).</p></div>
+    </div>
+    <p class="crit"><b>Regard critique :</b> le personnage est crédible en aquarelle, le paysage moins (lavis un peu boueux, hachures trop régulières). C'est la direction qui gagnerait le plus à un vrai dessin à la main pour les traits.</p>
+  </section>
+
+  <section id="gouache">
+    <div class="tete"><span class="num">5</span><h2>Gouache et crachis</h2><span class="badge gris">la plus prudente</span></div>
+    <p class="intention">Dans la lignée de l'ouverture : l'affiche de voyage des années 1930 (Broders pour le PLM), grands aplats mats et le modelé au « crachis » — une pluie de points projetée à la brosse à travers un pochoir, nette d'un côté, en dégradé de l'autre. Ciel en bandes de crachis, soleil en réserve, marge de papier d'affiche.</p>
+    <div class="images">
+      <figure><img src="gouache-chute.webp" alt="Gouache et crachis : le bougnat en chute libre" loading="lazy"><figcaption>La chute</figcaption></figure>
+      <figure><img src="gouache-indemne.webp" alt="Gouache et crachis : le bougnat indemne" loading="lazy"><figcaption>Indemne</figcaption></figure>
+      <figure class="marche"><img src="gouache-marche.webp" alt="Gouache et crachis : la marche" loading="lazy"><figcaption>La marche, 8 i/s</figcaption></figure>
+    </div>
+    <div class="fiche">
+      <div><h3>Palette</h3><div class="pal"><span><i style="background:#2B2236"></i>#2B2236</span><span><i style="background:#6A4560"></i>#6A4560</span><span><i style="background:#D99A8C"></i>#D99A8C</span><span><i style="background:#F2B27E"></i>#F2B27E</span><span><i style="background:#F8DB9A"></i>#F8DB9A</span><span><i style="background:#6E8B2C"></i>#6E8B2C</span><span><i style="background:#3E5418"></i>#3E5418</span><span><i style="background:#F1E6CE"></i>#F1E6CE papier</span></div></div>
+      <div><h3>Trait et texture</h3><p>Aucun contour ; bords de pochoir nets ; ombres propres au crachis (lumière du couchant, en haut à gauche) ; grain de pierre lithographique.</p></div>
+      <div><h3>Mouvement</h3><p>Le seul des cinq qui supporte un mouvement lisse (24 à 60 i/s) ; crachis fixé aux pièces.</p></div>
+      <div><h3>Fidélité</h3><p>Proche de la bande actuelle, déjà peinte de la même façon.</p></div>
+      <div><h3>Technique dans le site</h3><p>Sprites par pièce ou textures de crachis en motif SVG sur le dessin actuel ; pour aller vraiment plus loin, repeindre chaque pièce comme l'ouverture (peinture SDXL puis vectorisation, la manière « Pierre Guillaume »).</p></div>
+      <div><h3>Coût mesuré</h3><p>≈ 41 Ko par vue pleine ; en sprites ≈ 1 Mo ; même coût d'affichage que les autres.</p></div>
+      <div><h3>Effort</h3><p>≈ 4 à 5 jours en l'état, ≈ 8 avec une vraie repeinte des pièces.</p></div>
+      <div><h3>Risques</h3><p><b>C'est la plus proche du film actuel</b> : sans repeinte des pièces, on obtient un dessin vectoriel « avec du grain », ce qui est justement le reproche. À ne retenir que si l'on veut une cohérence stricte avec l'ouverture.</p></div>
+    </div>
+    <p class="crit"><b>Regard critique :</b> le ciel en bandes et les Puys fonctionnent ; le personnage, lui, ressemble encore beaucoup trop au dessin d'origine. En l'état, je ne la recommande pas.</p>
+  </section>
+
+  <section id="comparer">
+    <h2>Comparer</h2>
+    <div class="tab"><table>
+      <tr><th>Direction</th><th>Signature</th><th>Lien avec la marque</th><th>Images / s</th><th>Poids estimé</th><th>Effort</th></tr>
+      <tr><td><b>1 · Linogravure</b></td><td>très forte</td><td>charbon, vert du logo, imagerie populaire, affiche de bal</td><td>8 (12)</td><td>≈ 2 Mo</td><td>7 à 9 j</td></tr>
+      <tr><td>2 · Papier découpé</td><td>forte</td><td>artisanal, kraft du sac, volcans déchirés</td><td>12</td><td>≈ 0,8 Mo</td><td>5 à 7 j</td></tr>
+      <tr><td>3 · Risographie</td><td>moyenne (tendance)</td><td>bleu de travail, vert</td><td>8 à 12</td><td>shader : ≈ 0</td><td>4 à 6 j</td></tr>
+      <tr><td>4 · Plume et lavis</td><td>forte</td><td>carnet de voyage en Auvergne</td><td>12 (deux par deux)</td><td>≈ 1,5 Mo</td><td>7 à 9 j</td></tr>
+      <tr><td>5 · Gouache et crachis</td><td>faible en l'état</td><td>l'ouverture, l'affiche 1930</td><td>24 à 60</td><td>≈ 1 Mo</td><td>4 à 8 j</td></tr>
+    </table></div>
+    <p class="chapo">Mesure d'affichage (<code>tools/styles/bench.html</code>, Chrome sans tête, CPU ralenti ×4) : un décor plein cadre + 24 pièces transformées en Canvas 2D = 1,4 ms médiane, 3 ms au 95ᵉ centile par image ; une image pleine par pas (folioscope) = 0,5 ms, mais un film entier précalculé pèserait de 6 Mo (papier) à 80 Mo (riso) : on part donc sur une marionnette de pièces pré-rendues pour toutes les directions. La rastérisation GPU n'est pas comptée : à vérifier sur un vrai téléphone.</p>
+  </section>
+
+  <section id="questions">
+    <h2>À décider</h2>
+    <ol class="q">
+      <li>Quelle direction (ou quel mélange, par exemple linogravure pour le film et papier découpé pour d'autres usages) ?</li>
+      <li>Peut-on retoucher le dessin du bougnat lui-même (silhouette plus franche, moins de pièces, moustache de profil) pour qu'il soit né dans ce style, et pas seulement « rendu » dans ce style ?</li>
+      <li>Un film en pas tenus (8 à 12 images par seconde, le charme de l'artisanal) vous va-t-il, au lieu de la fluidité actuelle ?</li>
+      <li>Linogravure : trois plaques (la blouse devient noire et taillée) ou une quatrième, bleu de travail ?</li>
+      <li>Le style choisi doit-il gagner ensuite d'autres endroits (ouverture, icônes, dessins de la carte), ou rester au film et à la fidélité ?</li>
+      <li>Des mots dans le film (cartons manuscrits ou gravés, « Bougnat Burger » en lettres d'affiche) ?</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>

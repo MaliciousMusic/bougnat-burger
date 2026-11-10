@@ -66,6 +66,7 @@ js/bb-shop.js           le sac, le retrait, la livraison
 js/bb-resa.js           la réservation
 js/bb-app.js            onglets (Accueil, Carte, Commander, Réserver, Fidélité), feuilles, son, langue, film, QR sur ordinateur
 js/film/bb-histoire.js  le film de l'accueil : les 17 plans, les décors, les objets, les effets (PLANS, EVENTS)
+js/film/bb-riso.js      l'impression risographie du film et de la carte de fidélité : trois encres Riso (bleu, vert, orange) sur papier crème, trame, repérage qui saute, 12 images/s (lab/styles/ : les cinq directions proposées)
 js/film/bb-bougnat-dessin.js  le bougnat : vues de profil, de dos et de face, poses, mains, bretelles, cordon
 js/bb-film-sound.js     la bande-son du film (événements → sons de la palette)
 css/puys.css            les masques de la chaîne (générés par tools/puys/build.py)

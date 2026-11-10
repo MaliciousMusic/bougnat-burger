@@ -47,7 +47,7 @@
 <body>
 <header>
   <h1>Le bougnat s'est trompé de sac</h1>
-  <p>Animatique, première passe : les formes sont volontairement simples. Il s'agit de valider les plans, les cadrages, la parallaxe de la chute et le rythme (30 s en boucle). Le cadre fait la taille du film sur un téléphone (390 × 506). Les tirets verts marquent ce qui reste visible sur ordinateur, où le cadre est plus large que haut.</p>
+  <p>Le film plan par plan, imprimé en risographie trois encres (<code>js/film/bb-riso.js</code>, 12 tirages par seconde ; bouton « Riso » pour revoir l'ancien rendu). Le cadre fait la taille du film sur un téléphone (390 × 506). Les tirets verts marquent ce qui reste visible sur ordinateur, où le cadre est plus large que haut.</p>
 </header>
 <main>
   <div class="cadre-wrap">
@@ -61,6 +61,7 @@
         <button id="v05" type="button">× 0,5</button>
         <button id="v1" type="button" class="on">× 1</button>
         <button id="gd" type="button" class="on">Cadres</button>
+        <button id="ri" type="button">Riso</button>
         <span class="temps" id="temps">0,0 s</span>
       </div>
     </div>
@@ -72,11 +73,15 @@
 </main>
 <script src="../js/bb-core.js"></script>
 <script src="../js/film/bb-bougnat-dessin.js" onerror="void 0"></script>
+<script src="../js/film/bb-riso.js"></script>
 <script src="../js/film/bb-histoire.js"></script>
 <script>
   (function () {
     const $ = (s) => document.querySelector(s);
-    const h = new BB.Histoire($('#cadre'), {});
+    const q0 = new URLSearchParams(location.search);
+    // ?riso=0 : l'ancien rendu (sans impression) ; ?cadence=24 : une autre cadence de tirage
+    const h = new BB.Histoire($('#cadre'), { riso: q0.get('riso') !== '0', cadence: q0.has('cadence') ? +q0.get('cadence') : undefined });
+    window.__h = h;
     const P = BB.Histoire.PLANS;
     const ol = $('#plans'), frise = $('#frise'), scrub = $('#scrub');
     scrub.max = h.duration;
@@ -107,6 +112,11 @@
     } else if (q.has('t')) { h.seek(+q.get('t')); $('#play').textContent = 'Lecture'; }
     else h.start();
     if (q.has('nogd')) $('#cadre').classList.add('sans-guides');
+    // comparer l'impression risographique et l'ancien rendu (recharge la page avec ?riso=0 ou sans)
+    $('#ri').classList.toggle('on', h.riso);
+    $('#ri').textContent = h.riso ? 'Riso' : 'Ancien rendu';
+    $('#ri').addEventListener('click', () => { const u = new URL(location.href); if (h.riso) u.searchParams.set('riso', '0'); else u.searchParams.delete('riso'); u.searchParams.set('t', h.t.toFixed(2)); location.href = u.href; });
+    window.__ready = true;
     upd();
   })();
 </script>

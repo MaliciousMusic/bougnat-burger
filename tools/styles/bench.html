@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>banc d'essai</title><body style="margin:0">
+<canvas id="c" width="1200" height="1560" style="width:600px;height:780px"></canvas>
+<script>
+// Coût par image d'une marionnette en papier découpé / lino : un décor plein cadre + N pièces transformées (Canvas 2D),
+// et d'un « folioscope » : une image pleine par pas. ?n=24  → window.__res
+(async function () {
+  const q = new URLSearchParams(location.search), N = +(q.get('n') || 24);
+  const c = document.getElementById('c'), g = c.getContext('2d');
+  const mk = (w, h, hue) => { const o = new OffscreenCanvas(w, h), x = o.getContext('2d');
+    for (let i = 0; i < 400; i++) { x.fillStyle = `hsl(${hue + Math.random() * 30},50%,${30 + Math.random() * 40}%)`; x.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 20, 2 + Math.random() * 6); }
+    return o.transferToImageBitmap(); };
+  const bg = mk(1200, 1560, 20), parts = Array.from({ length: N }, (_, i) => mk(160 + (i % 3) * 60, 120 + (i % 4) * 40, i * 15));
+  const flip = Array.from({ length: 12 }, (_, i) => mk(1200, 1560, i * 30));
+  const run = (fn, n) => new Promise((res) => { const ts = []; let k = 0; const step = (t) => { const a = performance.now(); fn(k); ts.push(performance.now() - a); if (++k < n) requestAnimationFrame(step); else res(ts); }; requestAnimationFrame(step); });
+  const med = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)], p95 = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * 0.95)];
+  const puppet = await run((k) => { g.drawImage(bg, 0, 0); parts.forEach((p, i) => { g.setTransform(Math.cos(k * 0.1 + i) , Math.sin(k * 0.1 + i) * 0.2, -Math.sin(k * 0.1 + i) * 0.2, 1, 300 + (i * 37) % 600, 300 + (i * 53) % 900); g.drawImage(p, -p.width / 2, -p.height / 2); }); g.setTransform(1, 0, 0, 1, 0, 0); }, 240);
+  const flipb = await run((k) => { g.drawImage(flip[k % 12], 0, 0); }, 240);
+  window.__res = { N, puppet_med: +med(puppet).toFixed(2), puppet_p95: +p95(puppet).toFixed(2), flip_med: +med(flipb).toFixed(2), flip_p95: +p95(flipb).toFixed(2) };
+  window.__ready = true;
+})();
+</script>
