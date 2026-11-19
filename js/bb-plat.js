@@ -1248,7 +1248,7 @@
       return cv;
     }
 
-    /* ---------- au doigt : glisser verticalement détaille / resserre ---------- */
+    /* ---------- au doigt : un toucher détaille (étiquettes), un autre resserre ---------- */
     _bindPointer() {
       const hit = document.createElement('div');
       hit.className = 'bb-hit';
@@ -1256,32 +1256,18 @@
       this.host.appendChild(hit);
       this._hit = hit;
       this._placeHit();
-      hit.addEventListener('pointerdown', (e) => {
-        if (e.button > 0 || this._frozen) return;
-        try { hit.setPointerCapture(e.pointerId); } catch (err) { /* rien */ }
+      let down = null;
+      hit.addEventListener('pointerdown', (e) => { down = e.button > 0 ? null : { x: e.clientX, y: e.clientY }; });
+      hit.addEventListener('click', (e) => {
+        if (this._frozen || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
         this.layers.forEach((L) => { L.c = 1; L.d = 0; });
         this._slice = 1;
-        this._drag = { y: e.clientY, e0: this._E, id: e.pointerId };
         this._auto = false;
-        this._target = this._E;
+        this._target = this._E > 0.5 ? 0 : 1;
+        this._resumeAt = this._wantAuto && !this._target ? performance.now() / 1000 + 8 : 0;
+        if (BB.haptic) BB.haptic('tick');
         this._kick(true);
       });
-      hit.addEventListener('pointermove', (e) => {
-        const d = this._drag;
-        if (!d || e.pointerId !== d.id) return;
-        const span = Math.max(160, this._h * 0.55);
-        this._target = clamp(d.e0 + (d.y - e.clientY) / span);
-        this._kick();
-      });
-      const end = (e) => {
-        const d = this._drag;
-        if (!d || e.pointerId !== d.id) return;
-        this._drag = null;
-        if (this._wantAuto) this._resumeAt = performance.now() / 1000 + 6;
-        this._kick();
-      };
-      hit.addEventListener('pointerup', end);
-      hit.addEventListener('pointercancel', end);
     }
     _placeHit() {
       if (!this._hit) return;

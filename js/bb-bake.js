@@ -397,7 +397,7 @@
     /* ---------- Steak haché façon bouchère : croûte saisie, grain de hachage, jus ---------- */
     def('steak', { ext: 1.04, hmax: 0.3 }, () => {
       const nW1 = noise2(31), nW2 = noise2(32), nL = noise2(35), nC = noise2(36), nJ = noise2(37), nD = noise2(30), nE = noise2(29);
-      const W1 = worley(39), W2 = worley(40);
+      const W1 = worley(39), W2 = worley(40), W3 = worley(41);
       const T = 0.25;
       return function (x, y, o) {
         const rr = Math.sqrt(x * x + y * y), R = PATTY(Math.atan2(y, x)), u = rr / R;
@@ -426,13 +426,23 @@
         const cv = (0.74 + 0.36 * bumps) * (0.94 + 0.12 * id1);
         o.r *= cv; o.g *= cv; o.b *= cv;
         tint(o, [62, 37, 23], rim * 0.5); // le bord, plus grillé
-        // le jus : un lustre par plaques, qui accroche le haut des grumeaux
+        // la saisie de la plancha : les sommets des grumeaux les plus saisis tournent au brun-noir croustillant
+        const seared = smooth(-0.2, 0.7, -n1) * smooth(0.55, 1.05, bumps);
+        tint(o, [30, 18, 12], seared * 0.42);
+        // le gras de la viande hachée : de petits points crème, fondus, un peu translucides
+        W3.at(wx * 58 + 11, wy * 58);
+        const fat = W3.id < 0.16 ? smooth(0.32, 0.08, W3.f1) * (1 - 0.6 * seared) : 0;
+        tint(o, [182, 134, 96], fat * 0.6);
+        // le jus : un lustre par plaques ; entre les grumeaux, il s'accumule, plus rouge et plus brillant
         const juice = smooth(0.0, 0.6, nJ(x * 4.5, y * 4.5));
-        o.sp = 0.14 + 0.3 * juice; o.sh = 28;
-        o.cc = 0.42 * juice * smooth(0.3, 0.8, bumps);
+        const creux = 1 - smooth(0.15, 0.6, bumps);
+        tint(o, [92, 34, 20], creux * (0.25 + 0.4 * juice) * (1 - rim) * 0.5);
+        o.sp = 0.14 + 0.3 * juice + 0.25 * fat; o.sh = 28 + 20 * creux;
+        o.cc = 0.42 * juice * smooth(0.3, 0.8, bumps) + 0.5 * creux * juice;
         o.ss = 0.08;
         o.h = h; o.hb = 0; o.id = 1; o.k = 2;
-        o.sr = 128; o.sg = 86; o.sb = 66;
+        // la tranche : saisie elle aussi, brun profond (plus de rose de viande crue sur le côté)
+        o.sr = 96 + 20 * smooth(0.1, 0.7, n1); o.sg = 60 + 12 * smooth(0.1, 0.7, n1); o.sb = 40;
       };
     });
 
@@ -545,6 +555,9 @@
         L.push({ ox: cx - Math.cos(dir) * len * 0.35, oy: cy - Math.sin(dir) * len * 0.35, c: Math.cos(dir), s: Math.sin(dir), L: len, W: len * r.range(0.22, 0.3), z: r.range(0.03, 0.055), T: TY[ty], ph: r.range(0, 50), fq: r.range(3, 6), big: false });
       });
       const VEIN = [236, 246, 200];
+      // des gouttes d'eau du lavage, posées sur les feuilles (petites lentilles brillantes)
+      const DROPS = [];
+      for (let k = 0; k < 34; k++) { const th = r() * TAU, rc = Math.sqrt(r()) * 1.05; DROPS.push({ x: Math.cos(th) * rc, y: Math.sin(th) * rc, R: r.range(0.012, 0.03) }); }
       return function (x, y, o) {
         const rr = Math.sqrt(x * x + y * y);
         let best = -9, bj = -1, bt = 0, bq = 0, cov = 0;
@@ -587,10 +600,19 @@
         const mid = (1 - smooth(0, 0.06, q)) * (1 - 0.6 * t);
         const vein = smooth(0.86, 1, Math.sin((t * f.L - q * f.W * 0.9) * (f.big ? 38 : 60) + f.ph)) * (1 - q) * smooth(0.08, 0.3, t);
         tint(o, T.vein || VEIN, mid * 0.7 + vein * 0.35);
-        const v = 1 + 0.05 * n3(x * 9, y * 9);
+        const v = (1 + 0.07 * n3(x * 9, y * 9)) * 0.8;
         o.r *= v; o.g *= v; o.b *= v;
-        o.h = best; o.hb = best - 0.012;
-        o.sp = 0.26; o.sh = 26; o.cc = 0.3; o.ss = 0.72;
+        // des verts de vraie salade : un peu moins saturés (le vert pur de synthèse fait plastique)
+        { const l = 0.3 * o.r + 0.59 * o.g + 0.11 * o.b; o.r = l + (o.r - l) * 0.8; o.g = l + (o.g - l) * 0.8; o.b = l + (o.b - l) * 0.8; }
+        // une goutte : un dôme d'eau, la feuille un peu assombrie dessous, un éclat très net
+        let drop = 0;
+        for (let k = 0; k < DROPS.length; k++) {
+          const D = DROPS[k], ex = x - D.x, ey = y - D.y, q2 = (ex * ex + ey * ey) / (D.R * D.R);
+          if (q2 < 1) { drop = Math.sqrt(1 - q2) * D.R; break; }
+        }
+        if (drop > 0) tint(o, [70, 120, 40], 0.18);
+        o.h = best + drop * 0.9; o.hb = best - 0.012;
+        o.sp = drop > 0 ? 0.9 : 0.2; o.sh = drop > 0 ? 90 : 26; o.cc = drop > 0 ? 1 : 0.24; o.ss = 0.5;
         o.id = 1 + bj; o.k = 4;
         o.sr = o.r * 0.9; o.sg = o.g * 0.92; o.sb = o.b * 0.85;
       };
@@ -607,7 +629,7 @@
         const seeds = [];
         for (let k = 0; k < nL; k++) {
           const a0 = rot + ((k + 0.5) / nL) * TAU;
-          for (let m = 0; m < 3; m++) {
+          for (let m = 0; m < 5; m++) {
             const aa = a0 + r.range(-0.5, 0.5) * (TAU / nL) * 0.55, rr = r.range(0.34, 0.62);
             const ang = aa + r.range(-0.5, 0.5);
             seeds.push({ x: Math.cos(aa) * rr, y: Math.sin(aa) * rr, c: Math.cos(ang), s: Math.sin(ang) });
@@ -616,9 +638,14 @@
         // cloisons irrégulières (une vraie tomate n'est pas une pizza)
         const sep = [];
         for (let k = 0; k < nL; k++) sep.push(rot + (k / nL) * TAU + r.range(-0.22, 0.22));
-        SL.push({ cx: Math.cos(a) * d, cy: Math.sin(a) * d, R: r.range(0.47, 0.5), z, nL, rot, sep, seeds, ph: r() * 50 });
+        // les faisceaux vasculaires : une couronne de petits points pâles dans la chair, sous la peau
+        const vas = [];
+        const nV = 14 + Math.floor(r() * 6);
+        for (let k = 0; k < nV; k++) vas.push({ a: rot + (k / nV) * TAU + r.range(-0.12, 0.12), rr: r.range(0.82, 0.87), w: r.range(0.012, 0.02) });
+        // chaque tranche a sa maturité (une tomate n'est jamais rouge uniforme)
+        SL.push({ cx: Math.cos(a) * d, cy: Math.sin(a) * d, R: r.range(0.47, 0.5), z, nL, rot, sep, seeds, vas, mat: r.range(-0.5, 0.5), ph: r() * 50 });
       });
-      const PERI = [204, 32, 26], SEPT = [212, 44, 32], COLM = [236, 116, 92], GEL = [228, 74, 40], SEED = [226, 188, 120], HALO = [236, 120, 70], SKIN = [158, 20, 16];
+      const PERI = [172, 30, 24], SEPT = [190, 48, 36], COLM = [218, 120, 96], GEL = [196, 86, 44], SEED = [226, 212, 160], HALO = [214, 140, 70], SKIN = [124, 16, 12];
       return function (x, y, o) {
         let best = -9, bj = -1, cov = 0;
         for (let j = 0; j < SL.length; j++) {
@@ -649,17 +676,31 @@
         o.r = GEL[0]; o.g = GEL[1]; o.b = GEL[2];
         tint(o, colm >= Math.max(peri, sept) ? COLM : sept > peri ? SEPT : PERI, flesh);
         // chair fibreuse, rayonnante
-        const fib = 1 + 0.06 * n2(rho * 26, phi * 5) * peri;
+        const fib = (1 + 0.1 * n2(rho * 26, phi * 5) * peri) * (1 + 0.07 * n3(lx * 3 + s.ph, ly * 3));
         o.r *= fib; o.g *= fib; o.b *= fib;
+        // la chair s'éclaircit vers le cœur et prend une pointe d'orangé, selon la maturité de la tranche
+        tint(o, [222, 88, 62], (0.32 + 0.12 * s.mat) * peri * (1 - smooth(0.74, 0.93, rho)));
+        if (s.mat < 0) tint(o, [214, 70, 30], -s.mat * 0.25 * flesh);
+        // les points des faisceaux, pâles et légèrement translucides
+        let vd = 0;
+        for (let k = 0; k < s.vas.length; k++) {
+          const V = s.vas[k];
+          const ex = lx - Math.cos(V.a) * V.rr, ey = ly - Math.sin(V.a) * V.rr;
+          const q = (ex * ex + ey * ey) / (V.w * V.w);
+          if (q < 1) vd = Math.max(vd, 1 - q);
+        }
+        tint(o, [246, 170, 140], smooth(0, 0.6, vd) * 0.55);
+        // la peau : un liseré fin, plus sombre, puis un filet clair là où elle accroche la lumière
         tint(o, SKIN, smooth(0.955, 0.985, rho));
+        tint(o, [252, 130, 100], smooth(0.93, 0.955, rho) * (1 - smooth(0.96, 0.975, rho)) * 0.35);
         // graines dans la gelée
         let seed = 0, halo = 0;
         if (gel > 0.2) {
           for (let k = 0; k < s.seeds.length; k++) {
             const sd = s.seeds[k];
             const ex = lx - sd.x, ey = ly - sd.y;
-            if (ex * ex + ey * ey > 0.008) continue;
-            const t = (ex * sd.c + ey * sd.s) / 0.044, qq = (-ex * sd.s + ey * sd.c) / (0.026 * (1 - 0.3 * t));
+            if (ex * ex + ey * ey > 0.012) continue;
+            const t = (ex * sd.c + ey * sd.s) / 0.056, qq = (-ex * sd.s + ey * sd.c) / (0.032 * (1 - 0.3 * t));
             const dd = t * t + qq * qq;
             if (dd < 2.2) halo = Math.max(halo, 1 - dd / 2.2);
             if (dd < 1) seed = Math.max(seed, 1 - dd);
@@ -667,11 +708,14 @@
           tint(o, HALO, halo * gel * 0.45);
           tint(o, SEED, smooth(0, 0.4, seed) * gel * 0.85);
         }
-        o.h = s.z + 0.068 + 0.003 * (1 - rho * rho) - 0.007 * gel + 0.005 * Math.sqrt(seed) * gel + 0.0015 * n3(lx * 20, ly * 20);
+        o.h = s.z + 0.068 + 0.004 * (1 - rho * rho) - 0.012 * gel + 0.007 * Math.sqrt(seed) * gel + 0.002 * n3(lx * 20, ly * 20) + 0.0025 * sept;
         o.hb = s.z;
-        o.sp = 0.3 + 0.35 * gel; o.sh = 34 + 30 * gel; o.cc = 0.4 + 0.55 * gel; o.ss = 0.45 + 0.4 * gel;
+        // l'albédo réel d'une tomate : sous la lumière de studio, le rouge ne doit pas saturer (rouge « fluo »)
+        o.r *= 0.7; o.g *= 0.7; o.b *= 0.7;
+        // la gelée : un vernis mouillé, très brillant, et translucide (la lumière la traverse)
+        o.sp = 0.3 + 0.5 * gel; o.sh = 34 + 50 * gel; o.cc = 0.45 + 0.7 * gel; o.ss = 0.18 + 0.32 * gel;
         o.id = 1 + bj; o.k = 5;
-        o.sr = 188; o.sg = 30; o.sb = 22;
+        o.sr = 118; o.sg = 20; o.sb = 16;
       };
     });
 
@@ -4120,12 +4164,23 @@
       LO[0] = r; LO[1] = g; LO[2] = b;
     }
     const glassOp = (op0) => { const g = 1 - LNV; const v = op0 + 1.5 * LSP + 0.45 * g * g * g; return v > 1 ? 1 : v; };
-    // courbe des tons : saturation un peu relevée, épaule douce (les reflets ne brûlent pas), noirs profonds
+    // le développement « photo culinaire » : épaule douce (les reflets ne brûlent pas), puis une courbe en S
+    // de tirage (noirs plus denses, milieux plus francs), les hautes lumières qui se désaturent comme sur un
+    // capteur (plus de plastique fluo), un virage léger (ombres froides, lumières chaudes) et un grain fin,
+    // fixe (le même pixel garde le même grain : rien ne scintille), qui casse l'aspect lisse de synthèse
     const shoulder = (v) => (v <= 0 ? 0 : v < 0.8 ? v : 0.8 + 0.2 * (1 - Math.exp(-(v - 0.8) / 0.2)));
-    function toneOut(r, g, b, out, o) {
-      const l = 0.3 * r + 0.59 * g + 0.11 * b;
-      r = l + (r - l) * 1.1; g = l + (g - l) * 1.1; b = l + (b - l) * 1.1;
-      out[o] = 255 * shoulder(r); out[o + 1] = 255 * shoulder(g); out[o + 2] = 255 * shoulder(b);
+    const sCurve = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v + 0.14 * (v * v * (3 - 2 * v) - v));
+    function toneOut(r, g, b, out, o, px) { // px : le numéro du pixel (son grain)
+      const l0 = 0.3 * r + 0.59 * g + 0.11 * b;
+      const hl = l0 > 0.62 ? Math.min(1, (l0 - 0.62) / 0.38) : 0;
+      const sat = 1.12 - 0.3 * hl;
+      r = l0 + (r - l0) * sat; g = l0 + (g - l0) * sat; b = l0 + (b - l0) * sat;
+      r = sCurve(shoulder(r)); g = sCurve(shoulder(g)); b = sCurve(shoulder(b));
+      const l = 0.3 * r + 0.59 * g + 0.11 * b, sh = (1 - l) * (1 - l), li = l * l;
+      r += 0.012 * li - 0.006 * sh; g += 0.004 * li; b += 0.012 * sh - 0.012 * li;
+      let h = Math.imul(px | 0, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13;
+      const n = ((h & 1023) / 1023 - 0.5) * 0.022 * (0.4 + 0.6 * (1 - li));
+      out[o] = 255 * (r + n); out[o + 1] = 255 * (g + n); out[o + 2] = 255 * (b + n);
     }
     // tranches : [assombrissement vers le bas, grain, fréquence x, fréquence y, part de la brillance du dessus]
     // (6e valeur : galbe — la normale plonge vers le bas en descendant la tranche)
@@ -4308,7 +4363,7 @@
           const qx = px + ox < 0 ? 0 : px + ox >= W ? W - 1 : px + ox, qy = py + oy < 0 ? 0 : py + oy >= NY ? NY - 1 : py + oy;
           const ds = clamp01((HB[qy * W + qx] - h - 0.003) * 18);
           lit(nx, ny, nz, F.r[i] / 255, F.g[i] / 255, F.b[i] / 255, F.sp[i], F.sh[i], F.cc[i], F.ss[i], ao, 1 - 0.62 * ds);
-          toneOut(LO[0], LO[1], LO[2], TMP, 0);
+          toneOut(LO[0], LO[1], LO[2], TMP, 0, i);
           LR[i] = TMP[0]; LG[i] = TMP[1]; LB[i] = TMP[2];
           if (OPT && OPA[i] < 1) OPT[i] = glassOp(OPA[i]);
           // normale horizontale de la tranche : vers l'extérieur du contour, sinon du haut vers le bas d'une marche
@@ -4406,7 +4461,7 @@
             ptex = 1 + (tex - 1) * SC.tex;
           }
           lit(nx, ny, nz, ar * ptex, ag * ptex, ab * ptex, psp, psh, pcc, pss, occ, 0.55 + 0.45 * occ);
-          toneOut(LO[0], LO[1], LO[2], TW, 0);
+          toneOut(LO[0], LO[1], LO[2], TW, 0, row * 8191 + cx);
           if (op < 1) op = glassOp(op);
           if (ST && SC.em > 0) {
             // un reflet de studio (bande lumineuse) : il éclaire, et rend le verre visible

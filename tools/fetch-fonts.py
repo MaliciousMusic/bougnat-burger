@@ -3,8 +3,8 @@
 
 Usage : python tools/fetch-fonts.py
 Génère css/fonts.css et télécharge les fichiers .woff2 (sous-ensembles latin + latin étendu)
-ainsi que les licences de chaque famille (SIL OFL ; Apache 2.0 pour Ultra).
-Titres : Shrikhand ; texte : Instrument Sans ; Ultra et les autres ne servent qu'aux comparaisons (?font=).
+ainsi que les licences de chaque famille (SIL OFL).
+Titres : Bagel Fat One (grasse et ronde) ; texte : Inter ; tampon : Alfa Slab One ; main : Gochi Hand.
 """
 import re
 import urllib.request
@@ -14,23 +14,22 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "assets" / "fonts"
 CSS = ROOT / "css" / "fonts.css"
 API = (
-    "https://fonts.googleapis.com/css2?family=Shrikhand&family=Ultra"
-    "&family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700"
-    "&family=Gochi+Hand"
-    # polices de comparaison de l'ouverture (?font=alfa | holtwood | bagel), chargées seulement si utilisées
-    "&family=Alfa+Slab+One&family=Holtwood+One+SC&family=Bagel+Fat+One"
+    "https://fonts.googleapis.com/css2"
+    # titres : Bagel Fat One, une linéale très grasse aux formes toutes rondes (gourmande, « bubble »)
+    "?family=Bagel+Fat+One"
+    # texte : Inter, variable (graisse et taille optique)
+    "&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800"
+    # le tampon « frites maison » ; l'écriture à la main
+    "&family=Alfa+Slab+One&family=Gochi+Hand"
     "&display=swap"
 )
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
 KEEP = {"latin", "latin-ext"}
 LICENSES = {
-    "shrikhand": "https://raw.githubusercontent.com/google/fonts/main/ofl/shrikhand/OFL.txt",
-    "ultra": "https://raw.githubusercontent.com/google/fonts/main/apache/ultra/LICENSE.txt",
-    "instrument-sans": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/OFL.txt",
+    "bagel-fat-one": "https://raw.githubusercontent.com/google/fonts/main/ofl/bagelfatone/OFL.txt",
+    "inter": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt",
     "gochi-hand": "https://raw.githubusercontent.com/google/fonts/main/ofl/gochihand/OFL.txt",
     "alfa-slab-one": "https://raw.githubusercontent.com/google/fonts/main/ofl/alfaslabone/OFL.txt",
-    "holtwood-one-sc": "https://raw.githubusercontent.com/google/fonts/main/ofl/holtwoodonesc/OFL.txt",
-    "bagel-fat-one": "https://raw.githubusercontent.com/google/fonts/main/ofl/bagelfatone/OFL.txt",
 }
 
 

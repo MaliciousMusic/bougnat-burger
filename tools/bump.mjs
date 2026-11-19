@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { PAGES } from './pages-list.mjs';
 
 const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'index.html');
 const d = new Date();
@@ -22,4 +23,7 @@ const estampiller = (f, re) => {
   writeFileSync(f, out);
 };
 estampiller(file, /(href|src)="((?:css|js)\/[^"?]+\.(?:css|js))(?:\?v=[^"]*)?"/g);
+for (const p of PAGES) {
+  try { estampiller(join(dirname(file), p.slug, 'index.html'), /(href|src)="((?:\.\.\/)?(?:css|js)\/[^"?]+\.(?:css|js))(?:\?v=[^"]*)?"/g); } catch { /* page pas encore écrite : node tools/build-pages.mjs */ }
+}
 console.log(`${n} fichier(s) estampillé(s) v=${stamp}`);

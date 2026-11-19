@@ -44,7 +44,10 @@
       b.setAttribute('data-sfx', 'key');
       const ferme = !ouvert(d);
       b.disabled = ferme;
-      b.innerHTML = `<small>${esc(isToday(d) ? BB.t('today') : BB.t('daysShort')[d.getDay()])}</small><b>${d.getDate()}</b><small>${esc(ferme ? BB.t('weekClosed') : BB.t('months')[d.getMonth()])}</small>`;
+      // une case de calendrier : le jour en abrégé et son numéro ; aujourd'hui, un point ; fermé, grisé
+      if (isToday(d)) b.classList.add('auj');
+      b.setAttribute('aria-label', (isToday(d) ? BB.t('today') + ', ' : '') + BB.fmtJour(d, true) + (ferme ? ' · ' + BB.t('weekClosed') : ''));
+      b.innerHTML = `<small>${esc(BB.t('daysShort')[d.getDay()].replace(/\.$/, ''))}</small><b>${d.getDate()}</b>`;
       b.addEventListener('click', () => { st.day = d; st.time = null; renderDays(); renderTimes(); });
       box.appendChild(b);
     });
@@ -73,6 +76,18 @@
       b.addEventListener('click', () => { st.time = t; renderTimes(); });
       box.appendChild(b);
     });
+    recap();
+  }
+
+  /* la barre du bas : ce qu'on s'apprête à demander, mis à jour à chaque choix */
+  function recap() {
+    const el = $('#resa-recap');
+    if (!el || !st.day) return;
+    const jour = isToday(st.day) ? BB.t('today') : BB.fmtJour(st.day, true);
+    el.innerHTML = `<b>${esc(jour)}${st.time ? ' · ' + esc(BB.fmtTime(st.time)) : ''}</b><span>${esc(st.time ? guestsLabel(st.guests) : BB.t('pickTime'))}</span>`;
+    el.classList.toggle('a-choisir', !st.time);
+    const nb = $('#resa-guests-txt');
+    if (nb) nb.textContent = guestsLabel(st.guests);
   }
 
   /* à partir de 10 couverts (BB.INFO.groupFrom), la demande en ligne laisse place à un bouton d'appel */
@@ -162,9 +177,11 @@
         st.guests = BB.clamp(st.guests + Number(b.dataset.step), 1, BB.INFO.maxGuests);
         $('#resa-count').textContent = String(st.guests);
         groupe();
+        recap();
       });
       $('#resa-form').addEventListener('submit', submit);
       BB.on('lang', () => { renderDays(); renderTimes(); groupe(true); majStatut(false); });
+      recap();
       if (BB.restoApi) BB.restoApi.resas.onChange(() => majStatut(true));
       setInterval(() => { renderDays(); renderTimes(); }, 60000);
     },

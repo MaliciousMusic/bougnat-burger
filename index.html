@@ -65,9 +65,9 @@
   <link rel="alternate" type="text/markdown" href="llms-full.txt" title="Bougnat Burger · tout le site en texte (carte complète, questions fréquentes)">
 
   <!-- Polices hébergées sur le site (tools/fetch-fonts.py) : aucun appel à Google -->
-  <link rel="stylesheet" href="css/fonts.css?v=20261110141408">
-  <link rel="stylesheet" href="css/bougnat.css?v=20261110141408">
-  <link rel="stylesheet" href="css/puys.css?v=20261110141408">
+  <link rel="stylesheet" href="css/fonts.css?v=20261119181342">
+  <link rel="stylesheet" href="css/bougnat.css?v=20261119181342">
+  <link rel="stylesheet" href="css/puys.css?v=20261119181342">
 
   <!-- Données structurées (Google et assistants IA) : le restaurant ; la carte et les questions fréquentes sont ajoutées
        par tools/build-menu.mjs. Pas d'aggregateRating : la note vient de Google, et Google refuse les avis « auto-servis »
@@ -111,6 +111,7 @@
     ],
     "sameAs": ["https://www.instagram.com/bougnatburger/", "https://www.facebook.com/BougnatBurger"],
     "hasMenu": { "@id": "https://maliciousmusic.github.io/bougnat-burger/#carte" },
+    "menu": "https://maliciousmusic.github.io/bougnat-burger/carte/",
     "subjectOf": { "@id": "https://maliciousmusic.github.io/bougnat-burger/#faq" },
     "currenciesAccepted": "EUR",
     "potentialAction": [
@@ -158,7 +159,7 @@
 
 <div class="app" id="app">
 
-  <!-- Ouverture : le volcan se compose, les deux mots s'enroulent autour -->
+  <!-- Ouverture (muette, ~2,6 s, un toucher la passe) : l'écusson se pose, le volcan se peint, les mots s'impriment -->
   <div class="splash" id="splash" role="dialog" aria-label="Bougnat Burger">
     <div class="splash-paysage" aria-hidden="true">
       <img class="pl-lointain" src="assets/img/puys/lointain.svg" alt="" width="480" height="320">
@@ -167,30 +168,27 @@
       <img class="pl-premier" fetchpriority="high" src="assets/img/puys/premier.svg" alt="" width="480" height="320">
     </div>
     <div class="splash-stage" id="splash-stage"></div>
-    <button class="splash-go" id="splash-go" type="button" data-sfx="none"><span data-i18n="splash.go">Entrer</span></button>
-    <p class="splash-hint" data-i18n="splash.hint">Le son est plus beau, montez le volume.</p>
   </div>
 
   <header class="topbar">
     <a class="brand" href="#accueil" aria-label="Bougnat Burger, accueil" data-sfx="tab">
       <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#logo-mini"/></svg>
-      <span class="brand-name">Bougnat<br>Burger</span>
+      <span class="brand-txt"><span class="brand-name">Bougnat Burger</span><span class="brand-ville" data-i18n="brand.ville">Clermont-Ferrand</span></span>
     </a>
     <div class="top-actions">
       <div class="lang-choix">
+        <div class="lang-pill">
         <button class="top-btn lang-btn" id="lang-btn" type="button" aria-expanded="false" aria-controls="lang-list" aria-label="Langue : Français" data-sfx="none">
-          <span class="lang-on" id="lang-cur">FR</span><svg class="lang-fleche" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="lang-on" id="lang-cur">FR</span>
         </button>
-        <ul class="lang-list" id="lang-list" hidden>
+        <ul class="lang-list" id="lang-list" inert>
           <li><a href="?lang=fr" data-lang="fr" lang="fr" hreflang="fr">Français</a></li>
           <li><a href="?lang=en" data-lang="en" lang="en" hreflang="en">English</a></li>
           <li><a href="?lang=es" data-lang="es" lang="es" hreflang="es">Español</a></li>
           <li><a href="?lang=zh" data-lang="zh" lang="zh-Hans" hreflang="zh-Hans">中文</a></li>
         </ul>
+        </div>
       </div>
-      <button class="top-btn sound-btn" id="sound-btn" type="button" aria-pressed="true" aria-label="Son" data-i18n-attr="aria-label:sound" data-sfx="none">
-        <svg class="son-on" aria-hidden="true"><use href="#i-haut-son"/></svg><svg class="son-off" aria-hidden="true"><use href="#i-haut-muet"/></svg>
-      </button>
       <a class="top-btn bag-btn" id="bag-btn" href="#commander" aria-label="Mon sac" data-i18n-attr="aria-label:bag">
         <svg aria-hidden="true"><use href="#i-haut-sac"/></svg>
         <span class="bag-count" id="bag-count" hidden>0</span>
@@ -207,7 +205,6 @@
         <!-- L'ardoise des horaires (dépliable) ; version statique pour les robots, enrichie par bb-hours.js -->
         <div class="ardoise" id="ardoise">
           <button class="ardoise-face" id="ardoise-face" type="button" aria-expanded="false" aria-controls="ardoise-week" data-sfx="none">
-            <span class="ens-hublot" aria-hidden="true"></span>
             <span class="ardoise-state" id="ardoise-state">Ouvert du mercredi au samedi</span>
             <span class="ardoise-more" data-i18n="hours.more">les horaires</span>
           </button>
@@ -228,14 +225,13 @@
         </div>
 
         <div class="accroche reveal">
-          <p class="kicker" data-i18n="home.kicker">Burgers · Clermont-Ferrand</p>
           <h1 id="accueil-title"><span data-i18n="home.title1">Le burger d'Auvergne,</span> <em data-i18n="home.title2">depuis 2012</em></h1>
           <p data-i18n="home.lede">Saint-Nectaire, Cantal et Bleu d'Auvergne AOP, steak haché bouchère, pain artisanal et frites maison. Au 10 boulevard Léon-Malfreyt, à Clermont-Ferrand.</p>
         </div>
 
         <nav class="quick reveal" aria-label="Accès rapides" data-i18n-attr="aria-label:quick">
+          <a class="quick-btn is-main" href="#commander" data-sfx="tab"><svg aria-hidden="true"><use href="#i-sac"/></svg><span data-i18n="quick.order">Commander</span></a>
           <a class="quick-btn" href="#reserver" data-sfx="tab"><svg aria-hidden="true"><use href="#i-couverts"/></svg><span data-i18n="quick.book">Réserver</span></a>
-          <a class="quick-btn" href="#commander" data-sfx="tab"><svg aria-hidden="true"><use href="#i-sac"/></svg><span data-i18n="quick.order">Commander</span></a>
           <a class="quick-btn" href="tel:+33760120063"><svg aria-hidden="true"><use href="#i-tel"/></svg><span data-i18n="quick.call">Appeler</span></a>
           <a class="quick-btn" id="quick-route" href="https://www.google.com/maps/dir/?api=1&amp;destination=45.7739412,3.0856348&amp;destination_place_id=ChIJ-SIFuukb90cRnD9t-Ioq67Y" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="quick.route">Itinéraire</span></a>
         </nav>
@@ -243,7 +239,6 @@
         <section class="signatures reveal" aria-labelledby="sig-title">
           <div class="sec-head">
             <h2 id="sig-title" data-i18n="sig.title">Les incontournables</h2>
-            <a class="link-more" href="#carte" data-sfx="tab" data-i18n="sig.all">Toute la carte</a>
           </div>
           <div class="sig-row" id="sig-row"></div>
         </section>
@@ -283,12 +278,64 @@
 
           <section class="terroir reveal" aria-labelledby="terroir-title">
             <h3 id="terroir-title" data-i18n="terroir.title">Ce qu'il y a dans le pain</h3>
-            <ul class="terroir-list">
-              <li><svg aria-hidden="true"><use href="#i-fromage"/></svg><div><b data-i18n="terroir.aop">Quatre AOP d'Auvergne</b><span data-i18n="terroir.aop.t">Saint-Nectaire fermier, Cantal, Salers et Bleu d'Auvergne.</span></div></li>
-              <li><svg aria-hidden="true"><use href="#i-steak"/></svg><div><b data-i18n="terroir.beef">Du bœuf français</b><span data-i18n="terroir.beef.t">Steak haché bouchère et bavette, viande bovine origine France.</span></div></li>
-              <li><svg aria-hidden="true"><use href="#i-frites"/></svg><div><b data-i18n="terroir.fries">Frites maison</b><span data-i18n="terroir.fries.t">Avec chaque burger, et une salade maison.</span></div></li>
-              <li><svg aria-hidden="true"><use href="#i-biere"/></svg><div><b data-i18n="terroir.beer">Bières du coin</b><span data-i18n="terroir.beer.t">Brasserie des Sagnes, Brasserie Desprat, vins d'Auvergne.</span></div></li>
-            </ul>
+            <!-- Le burger éclaté : chaque couche tombe à sa place, puis flotte ; deux étiquettes pointent le fromage et le steak,
+                 les frites et la bière en dessous (le texte reste une vraie liste, pour les lecteurs d'écran et les robots) -->
+            <ul class="terroir-fig">
+              <li class="tf-burger" aria-hidden="true">
+                <svg viewBox="0 0 160 236">
+                  <g class="tf-vapeur" fill="none" stroke="#F5EAD4" stroke-width="3" stroke-linecap="round">
+                    <path d="M60 30c-6-6 6-10 0-16s6-8 0-12"/><path d="M80 26c-6-6 6-10 0-16s6-8 0-10"/><path d="M100 30c-6-6 6-10 0-16s6-8 0-12"/>
+                  </g>
+                  <g class="tf-c tf-c1">
+                    <path d="M12 84C12 50 44 34 80 34s68 16 68 50q0 6-6 6H18q-6 0-6-6z" fill="#E39A4E"/>
+                    <path d="M34 60c10-12 26-16 40-16" fill="none" stroke="#F5C489" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+                    <g fill="#F5EAD4"><ellipse cx="52" cy="54" rx="3.2" ry="1.7" transform="rotate(-20 52 54)"/><ellipse cx="82" cy="46" rx="3.2" ry="1.7" transform="rotate(10 82 46)"/><ellipse cx="108" cy="55" rx="3.2" ry="1.7" transform="rotate(25 108 55)"/><ellipse cx="66" cy="68" rx="3.2" ry="1.7" transform="rotate(-8 66 68)"/><ellipse cx="96" cy="69" rx="3.2" ry="1.7" transform="rotate(15 96 69)"/><ellipse cx="124" cy="74" rx="3.2" ry="1.7" transform="rotate(30 124 74)"/><ellipse cx="38" cy="74" rx="3.2" ry="1.7" transform="rotate(-30 38 74)"/></g>
+                  </g>
+                  <g class="tf-c tf-c2"><path d="M6 102c8-8 16 6 24-2s16 8 24 0 16 8 24 0 16 8 24 0 16 8 24 0 20 8 28 0l-4 8H10z" fill="#8DBB2B"/></g>
+                  <g class="tf-c tf-c3">
+                    <path d="M10 112h140l-4 10h-22q-3 0-3 6 0 8-5 8t-5-8v-4H64v8q0 8-6 8t-6-8v-10H14z" fill="#F0C14B"/>
+                    <path d="M16 116h128" stroke="#F9DE9E" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+                  </g>
+                  <g class="tf-c tf-c4">
+                    <rect x="14" y="150" width="132" height="30" rx="15" fill="#6A3B26"/>
+                    <path d="M30 155h100" stroke="#8A5236" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+                    <path d="M40 163l10 8M66 163l10 8M92 163l10 8M118 163l8 6" stroke="#47240F" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+                  <g class="tf-c tf-c5">
+                    <path d="M14 196h132v12c0 14-10 22-26 22H40c-16 0-26-8-26-22z" fill="#D98C45"/>
+                    <path d="M20 200h120" stroke="#EDAE6A" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+                </svg>
+              </li>
+              <li class="tf-lab tf-aop"><b data-i18n="terroir.aop">Quatre AOP d'Auvergne</b><span data-i18n="terroir.aop.t">Saint-Nectaire fermier, Cantal, Salers et Bleu d'Auvergne.</span></li>
+              <li class="tf-lab tf-boeuf"><b data-i18n="terroir.beef">Du bœuf français</b><span data-i18n="terroir.beef.t">Steak haché bouchère et bavette, viande bovine origine France.</span></li>
+              <li class="tf-bas tf-frites">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <g fill="#F9DE9E" stroke="#E2B04F" stroke-width="1.5">
+                    <rect class="tf-frite" x="30" y="16" width="8" height="46" rx="2" transform="rotate(-10 34 40)"/>
+                    <rect class="tf-frite" x="41" y="8" width="8" height="52" rx="2"/>
+                    <rect class="tf-frite" x="52" y="12" width="8" height="50" rx="2" transform="rotate(6 56 37)"/>
+                    <rect class="tf-frite" x="62" y="18" width="8" height="44" rx="2" transform="rotate(14 66 40)"/>
+                  </g>
+                  <path d="M20 44h60l-9 50H29z" fill="#E5673A"/>
+                  <path d="M37 44l3 50M50 44v50M63 44l-3 50" stroke="#F5EAD4" stroke-width="4" opacity=".85"/>
+                  <path d="M20 44h60" stroke="#B94A24" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <b data-i18n="terroir.fries">Frites maison</b><span data-i18n="terroir.fries.t">Avec chaque burger, et une salade maison.</span>
+              </li>
+              <li class="tf-bas tf-biere">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <path d="M66 40h8a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10h-8" fill="none" stroke="#F5EAD4" stroke-width="5" opacity=".75"/>
+                  <rect x="22" y="28" width="46" height="64" rx="7" fill="#F0C14B"/>
+                  <rect x="22" y="28" width="46" height="64" rx="7" fill="none" stroke="#F5EAD4" stroke-width="2.5" opacity=".6"/>
+                  <path d="M30 40v44" stroke="#F9DE9E" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+                  <g fill="#FFF6DC">
+                    <circle class="tf-bulle" cx="40" cy="86" r="2"/><circle class="tf-bulle" cx="52" cy="88" r="1.6"/><circle class="tf-bulle" cx="60" cy="84" r="2.2"/><circle class="tf-bulle" cx="46" cy="88" r="1.3"/>
+                  </g>
+                  <path class="tf-mousse" d="M18 32c0-8 8-12 14-9 3-7 15-8 19-1 5-5 16-3 17 5 6 1 8 9 2 12H20c-2-2-2-5-2-7z" fill="#F5EAD4"/>
+                </svg>
+                <b data-i18n="terroir.beer">Bières du coin</b><span data-i18n="terroir.beer.t">Brasserie des Sagnes, Brasserie Desprat, vins d'Auvergne.</span>
+              </li>
           </section>
 
           <section class="avis reveal" id="nous-avis" aria-labelledby="avis-title">
@@ -383,6 +430,8 @@
           </section>
 
           <footer class="nous-foot">
+            <!-- Les pages thématiques (tools/build-pages.mjs) : du texte pour Google et les assistants IA -->
+            <nav class="nous-pages" aria-label="À lire aussi"><a href="carte/">La carte et les prix</a> · <a href="burger-auvergnat-saint-nectaire/">Le burger auvergnat</a> · <a href="burger-sans-gluten-clermont-ferrand/">Burgers sans gluten</a> · <a href="burger-vegetarien-clermont-ferrand/">Burgers végétariens</a> · <a href="burger-a-emporter-livraison-clermont-ferrand/">À emporter et livraison</a></nav>
             <a href="mentions-legales.html" data-i18n="foot.legal">Mentions légales et confidentialité</a>
             <p data-i18n="foot.demo">Maquette de démonstration. Prix et informations issus de la carte du restaurant, septembre 2026.</p>
           </footer>
@@ -545,12 +594,13 @@
           <h2 id="resa-title" data-i18n="resa.title">Réserver une table</h2>
           <p data-i18n="resa.lede">Dites-nous quand, on vous garde la table. À partir de 10 personnes, appelez-nous.</p>
         </header>
+        <!-- Quatre cartes (jour, heure, couverts, coordonnées) et la barre du bas : le récapitulatif et le bouton -->
         <form class="resa" id="resa-form" novalidate>
-          <fieldset>
+          <fieldset class="resa-card">
             <legend data-i18n="resa.day">Quel jour&#8239;?</legend>
             <div class="days" id="resa-days" role="radiogroup"></div>
           </fieldset>
-          <fieldset>
+          <fieldset class="resa-card">
             <legend data-i18n="resa.service">Quel service&#8239;?</legend>
             <div class="seg seg-sm" id="resa-service" role="radiogroup">
               <button type="button" role="radio" aria-checked="true" data-service="midi" data-sfx="tab" data-sfx-i="1"><span data-i18n="resa.lunch">Midi</span></button>
@@ -558,24 +608,30 @@
             </div>
             <div class="times" id="resa-times" role="radiogroup"></div>
           </fieldset>
-          <fieldset>
+          <fieldset class="resa-card">
             <legend data-i18n="resa.guests">Combien de couverts&#8239;?</legend>
-            <div class="stepper" id="resa-guests">
-              <button type="button" data-step="-1" aria-label="Un couvert de moins" data-i18n-attr="aria-label:resa.less" data-sfx="down"><svg aria-hidden="true"><use href="#i-moins"/></svg></button>
-              <output id="resa-count" aria-live="polite">2</output>
-              <button type="button" data-step="1" aria-label="Un couvert de plus" data-i18n-attr="aria-label:resa.more" data-sfx="up"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <div class="resa-ligne">
+              <output class="resa-nb" id="resa-guests-txt" aria-hidden="true">2 couverts</output>
+              <div class="stepper" id="resa-guests">
+                <button type="button" data-step="-1" aria-label="Un couvert de moins" data-i18n-attr="aria-label:resa.less" data-sfx="down"><svg aria-hidden="true"><use href="#i-moins"/></svg></button>
+                <output id="resa-count" aria-live="polite">2</output>
+                <button type="button" data-step="1" aria-label="Un couvert de plus" data-i18n-attr="aria-label:resa.more" data-sfx="up"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+              </div>
             </div>
             <!-- à partir de 10 couverts : pas de demande en ligne, on appelle (bb-resa.js le remplit et l'annonce) -->
             <div class="resa-groupe" id="resa-groupe" aria-live="polite"></div>
           </fieldset>
-          <fieldset class="who">
+          <fieldset class="resa-card who">
             <legend data-i18n="resa.who">À quel nom&#8239;?</legend>
             <label><span data-i18n="co.name">Prénom</span><input id="resa-name" name="name" autocomplete="given-name" maxlength="40" required></label>
             <label><span data-i18n="co.phone">Téléphone</span><input id="resa-phone" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
             <label><span data-i18n="resa.note">Un mot pour l'équipe (facultatif)</span><input id="resa-note" name="note" autocomplete="off" maxlength="240"></label>
           </fieldset>
-          <button class="btn btn-main" type="submit" data-sfx="none"><svg aria-hidden="true"><use href="#i-couverts"/></svg><span data-i18n="resa.send">Demander la table</span></button>
           <p class="fine" data-i18n="resa.fine">Maquette : la demande n'est pas transmise. En vrai, le restaurant confirme par SMS.</p>
+          <div class="resa-barre">
+            <p class="resa-recap" id="resa-recap" aria-live="polite"></p>
+            <button class="btn btn-main" type="submit" data-sfx="none"><span data-i18n="resa.send">Demander la table</span></button>
+          </div>
         </form>
         <div class="resa-done" id="resa-done" hidden></div>
       </div>
@@ -731,13 +787,13 @@
         <circle cx="50" cy="50" r="26.4" fill="none" stroke-width="1.3"/>
         <path id="tampon-haut" d="M19.30 54.31A31 31 0 1 1 80.70 54.31" fill="none" stroke="none"/>
         <path id="tampon-bas" d="M18.92 66.53A35.2 35.2 0 0 0 81.08 66.53" fill="none" stroke="none"/>
-        <text stroke="none" font-family="'Instrument Sans', Arial, sans-serif" font-weight="700" font-size="9" letter-spacing="1.3" text-anchor="middle"><textPath href="#tampon-haut" startOffset="50%">BOUGNAT BURGER</textPath></text>
-        <text stroke="none" font-family="'Instrument Sans', Arial, sans-serif" font-weight="700" font-size="7.6" letter-spacing="2" text-anchor="middle"><textPath href="#tampon-bas" startOffset="50%">CLERMONT-FD</textPath></text>
+        <text stroke="none" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="9" letter-spacing="1.3" text-anchor="middle"><textPath href="#tampon-haut" startOffset="50%">BOUGNAT BURGER</textPath></text>
+        <text stroke="none" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="7.6" letter-spacing="2" text-anchor="middle"><textPath href="#tampon-bas" startOffset="50%">CLERMONT-FD</textPath></text>
         <path stroke="none" d="M18.62 57.10L19.44 59.07L21.56 59.24L19.94 60.63L20.44 62.71L18.62 61.59L16.79 62.71L17.29 60.63L15.67 59.24L17.80 59.07ZM81.38 57.10L82.20 59.07L84.33 59.24L82.71 60.63L83.21 62.71L81.38 61.59L79.56 62.71L80.06 60.63L78.44 59.24L80.56 59.07Z"/>
         <path stroke="none" d="M31 46.5C34 45.9 36.3 44.7 38.3 42.8C40 41.3 41.3 39.4 42.8 38.1L43.6 37.7H44.5C46.3 38 48.5 38.4 49.6 39.2C51.1 40.3 52.4 42.4 54.1 44.1C55 45 56.3 45.7 69 46.5V47.6H31Z"/>
         <path stroke="none" d="M44 37.8V32.4h.9v5.4z"/>
-        <text x="50" y="60.4" stroke="none" text-anchor="middle" font-family="Shrikhand, Georgia, serif" font-size="12.4">merci</text>
-        <text x="50" y="67.6" stroke="none" text-anchor="middle" font-family="'Instrument Sans', Arial, sans-serif" font-weight="700" font-size="4.8" letter-spacing="1">DEPUIS 2012</text>
+        <text x="50" y="60.4" stroke="none" text-anchor="middle" font-family="'Bagel Fat One', Arial, sans-serif" font-size="12.4">merci</text>
+        <text x="50" y="67.6" stroke="none" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="4.8" letter-spacing="1">DEPUIS 2012</text>
         <g fill="none" stroke-width="2.3" stroke-linecap="round"><path d="M94 35q5.5-3.6 11 0t11 0 11 0 11 0 11 0"/><path d="M94 44.5q5.5-3.6 11 0t11 0 11 0 11 0 11 0"/><path d="M94 54q5.5-3.6 11 0t11 0 11 0 11 0 11 0"/><path d="M94 63.5q5.5-3.6 11 0t11 0 11 0 11 0 11 0"/></g>
       </g>
     </symbol>
@@ -777,9 +833,7 @@
     <symbol id="i-pin-net" viewBox="0 0 24 24"><g fill="currentColor" fill-rule="evenodd"><path d="M12 21.7c3.9-3.8 7-7.6 7-11.4a7 7 0 0 0-14 0c0 3.8 3.1 7.6 7 11.4zM8.4 12.6l2.4-3.3 1 .9 1.6-2.1 2.1 4.5z"/></g></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><g fill="currentColor" fill-rule="evenodd" filter="url(#encre)"><path d="M4.8 5.1h14.4c1.3 0 2.3 1 2.3 2.3v9.2c0 1.3-1 2.3-2.3 2.3H4.8c-1.3 0-2.3-1-2.3-2.3V7.4c0-1.3 1-2.3 2.3-2.3zM4.4 7.3l6.8 5.3c.5.4 1.1.4 1.6 0l6.8-5.3.6.8-6.8 5.3c-.8.7-2 .7-2.8 0L3.8 8.1z"/></g></symbol>
     <symbol id="i-velo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#encre)"><circle cx="5.6" cy="16.4" r="3.4"/><circle cx="18.4" cy="16.4" r="3.4"/><path d="m5.6 16.4 3.3-6.6h6.8l2.7 6.6M8.9 9.8l3.5 6.6h1.6M11.3 6.6h3"/><rect x="14.4" y="4" width="5.2" height="4.2" rx=".8" fill="currentColor"/></g></symbol>
-    <symbol id="i-haut-son" viewBox="0 0 24 24"><!-- barre du haut : dessins nets (sans encre), lisibles en petit -->
-      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 9.4h3.1L11.6 5.6v12.8l-4.7-3.8H3.8z" fill="currentColor"/><path d="M15.3 9.2a4 4 0 0 1 0 5.6M18.2 6.5a7.8 7.8 0 0 1 0 11"/></g></symbol>
-    <symbol id="i-haut-muet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 9.4h3.1L11.6 5.6v12.8l-4.7-3.8H3.8z" fill="currentColor"/><path d="M15.6 9.6l5 5M20.6 9.6l-5 5"/></g></symbol>
+    <!-- barre du haut : dessins nets (sans encre), lisibles en petit -->
     <symbol id="i-haut-sac" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.2h10.8L20 6.8v12.6a1.9 1.9 0 0 1-1.9 1.9H5.9A1.9 1.9 0 0 1 4 19.4V6.8z"/><path d="M4 6.8h16"/><path d="M15.6 10.2a3.6 3.6 0 0 1-7.2 0"/></g></symbol>
     <symbol id="i-fermer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></g></symbol>
     <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 8.2c0-1 .8-1.8 1.8-1.8h2.4l1.5-2.1h5.6l1.5 2.1h2.4c1 0 1.8.8 1.8 1.8v9.6c0 1-.8 1.8-1.8 1.8H5.3c-1 0-1.8-.8-1.8-1.8z"/><circle cx="12" cy="13" r="3.6"/></g></symbol>
@@ -830,25 +884,25 @@
   </defs>
 </svg>
 
-<!-- (le film de l'accueil, ~300 Ko : js/film/*.js et bb-film-sound.js, chargés par bb-app.js pendant l'ouverture) -->
-<script src="js/bb-core.js?v=20261110141408" defer></script>
-<script src="js/bb-anim.js?v=20261110141408" defer></script>
-<script src="js/bb-data.js?v=20261110141408" defer></script>
-<script src="js/bb-resto-api.js?v=20261110141408" defer></script>
-<script src="js/i18n/bb-lang-es.js?v=20261110141408" defer></script>
-<script src="js/i18n/bb-lang-zh.js?v=20261110141408" defer></script>
-<script src="js/bb-i18n.js?v=20261110141408" defer></script>
-<script src="js/bb-logo.js?v=20261110141408" defer></script>
-<script src="js/bb-splash.js?v=20261110141408" defer></script>
-<script src="js/bb-hours.js?v=20261110141408" defer></script>
-<script src="js/bb-vignettes.js?v=20261110141408" defer></script>
-<script src="js/bb-carte.js?v=20261110141408" defer></script>
-<script src="js/bb-shop.js?v=20261110141408" defer></script>
-<script src="js/bb-avis.js?v=20261110141408" defer></script>
-<script src="js/bb-qr.js?v=20261110141408" defer></script>
-<script src="js/bb-fid-api.js?v=20261110141408" defer></script>
-<script src="js/bb-fidelite.js?v=20261110141408" defer></script>
-<script src="js/bb-resa.js?v=20261110141408" defer></script>
-<script src="js/bb-app.js?v=20261110141408" defer></script>
+<!-- (le film de l'accueil, ~300 Ko : js/film/*.js, chargés par bb-app.js pendant l'ouverture) -->
+<script src="js/bb-core.js?v=20261119181342" defer></script>
+<script src="js/bb-anim.js?v=20261119181342" defer></script>
+<script src="js/bb-data.js?v=20261119181342" defer></script>
+<script src="js/bb-resto-api.js?v=20261119181342" defer></script>
+<script src="js/i18n/bb-lang-es.js?v=20261119181342" defer></script>
+<script src="js/i18n/bb-lang-zh.js?v=20261119181342" defer></script>
+<script src="js/bb-i18n.js?v=20261119181342" defer></script>
+<script src="js/bb-logo.js?v=20261119181342" defer></script>
+<script src="js/bb-splash.js?v=20261119181342" defer></script>
+<script src="js/bb-hours.js?v=20261119181342" defer></script>
+<script src="js/bb-vignettes.js?v=20261119181342" defer></script>
+<script src="js/bb-carte.js?v=20261119181342" defer></script>
+<script src="js/bb-shop.js?v=20261119181342" defer></script>
+<script src="js/bb-avis.js?v=20261119181342" defer></script>
+<script src="js/bb-qr.js?v=20261119181342" defer></script>
+<script src="js/bb-fid-api.js?v=20261119181342" defer></script>
+<script src="js/bb-fidelite.js?v=20261119181342" defer></script>
+<script src="js/bb-resa.js?v=20261119181342" defer></script>
+<script src="js/bb-app.js?v=20261119181342" defer></script>
 </body>
 </html>

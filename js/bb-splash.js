@@ -1,25 +1,22 @@
 /* ==========================================================================
    Bougnat Burger — l'ouverture, avec LEUR logo : le volcan vert peint au pinceau et son contour
    blanc, vectorisés tels quels (js/bb-logo.js), posés sur un écusson charbon comme sur leur
-   enseigne. « BOUGNAT » et « BURGER » s'enroulent autour, dans une police plus belle.
-   · Avant le geste : l'écusson se pose, le vert se peint d'un coup de pinceau, puis le contour ;
-     les mots, déjà pleins, en blanc crème (ils ne se remplissent plus) ; bouton « Entrer ».
-   · « Entrer » (le geste qui autorise le son) : les lettres sautent une à une, chacune sur sa note,
-     puis accord final, un reflet traverse le volcan.
-   · Son coupé : elle part toute seule. Une fois par session ; ?intro la rejoue ; un tap la passe.
-   · ?font=ultra | alfa | holtwood | bagel pour comparer d'autres polices (Shrikhand par défaut).
+   enseigne. « BOUGNAT » et « BURGER » s'enroulent autour, en Bagel Fat One, grasse et ronde.
+   Muette (le site n'a plus de son : seulement des vibrations, au doigt) et sans bouton :
+   · l'écusson descend se poser sur le paysage, son ombre de contact se resserre sous lui ;
+   · le vert se peint d'un coup de pinceau, puis le contour blanc ;
+   · les lettres s'impriment une à une (un tampon : légère descente, l'encre se pose) ;
+   · un reflet de lumière traverse l'écusson, puis tout s'efface sur l'appli.
+   ~2,6 s ; un toucher la passe ; une fois par session ; ?intro la rejoue. Mouvement réduit : posée d'un coup.
    ========================================================================== */
 (function () {
   'use strict';
   const BB = (window.BB = window.BB || {});
   const S = (tag, attrs, parent) => BB.svg(tag, attrs, parent);
 
+  // Bagel Fat One : des lettres grasses et toutes rondes, gourmandes
   const FONTS = {
-    shrikhand: { family: 'Shrikhand', size: 38, spacing: 1.6, cap: 0.74 },
-    ultra: { family: 'Ultra', size: 40, spacing: 3, cap: 0.7 },
-    alfa: { family: 'Alfa Slab One', size: 40, spacing: 2.6, cap: 0.7 },
-    holtwood: { family: 'Holtwood One SC', size: 30, spacing: 1.6, cap: 0.76 },
-    bagel: { family: 'Bagel Fat One', size: 42, spacing: 2.2, cap: 0.72 },
+    bagel: { family: 'Bagel Fat One', size: 40, spacing: 2, cap: 0.72, weight: 400 },
   };
 
   const CX = 200, CY = 200;   // centre de l'écusson (viewBox 400 × 400)
@@ -38,11 +35,23 @@
       <radialGradient id="sp-halo" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0.7" stop-color="#6B3E22" stop-opacity="0.28"/><stop offset="1" stop-color="#6B3E22" stop-opacity="0"/>
       </radialGradient>
+      <radialGradient id="sp-ombre" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="0.6" stop-color="#000" stop-opacity="0.22"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="sp-lustre" cx="0.3" cy="0.22" r="0.7">
+        <stop offset="0" stop-color="#FFE9CF" stop-opacity="0.16"/><stop offset="0.45" stop-color="#FFE9CF" stop-opacity="0.04"/><stop offset="1" stop-color="#000" stop-opacity="0.22"/>
+      </radialGradient>
+      <linearGradient id="sp-balayage" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#FFF6E4" stop-opacity="0"/><stop offset="0.5" stop-color="#FFF6E4" stop-opacity="0.13"/><stop offset="1" stop-color="#FFF6E4" stop-opacity="0"/>
+      </linearGradient>
+      <clipPath id="sp-disc-clip"><circle cx="200" cy="200" r="178"/></clipPath>
       <linearGradient id="sp-glint" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
       </linearGradient>`;
 
     /* l'écusson : ombre douce, disque charbon, filets, deux losanges entre les mots */
+    // l'ombre de contact (hors du groupe de l'écusson : elle se resserre quand il se pose)
+    const shadow = S('ellipse', { class: 'sp-shadow', cx: CX, cy: CY + R_DISC + 10, rx: R_DISC * 0.78, ry: 16, fill: 'url(#sp-ombre)' }, svg);
     const disc = S('g', { class: 'sp-disc' }, svg);
     S('circle', { cx: CX, cy: CY + 6, r: R_DISC + 14, fill: 'url(#sp-halo)' }, disc);
     S('circle', { cx: CX, cy: CY, r: R_DISC, fill: 'url(#sp-disc)' }, disc);
@@ -57,6 +66,8 @@
       S('path', { d: `M${x} ${y - 6}L${x + 5} ${y}L${x} ${y + 6}L${x - 5} ${y}Z`, fill: L.green }, disc);
     });
 
+    // le volume du disque : lumière haute à gauche, bord assombri (comme une plaque émaillée)
+    S('circle', { cx: CX, cy: CY, r: R_DISC, fill: 'url(#sp-lustre)', 'pointer-events': 'none' }, disc);
     /* le volcan, tel quel : l'aplat vert puis le contour blanc, chacun révélé par un coup de pinceau */
     const s = VOLCANO_W / L.w;
     const vh = L.h * s;
@@ -86,7 +97,7 @@
     /* ---------- les mots, lettre par lettre, posés sur l'arc ---------- */
     const words = S('g', { class: 'sp-words' }, svg);
     const letters = [];
-    const measure = S('text', { x: -999, y: -999, 'font-family': `'${font.family}'`, 'font-size': font.size }, svg);
+    const measure = S('text', { x: -999, y: -999, 'font-family': `'${font.family}'`, 'font-size': font.size, 'font-weight': font.weight }, svg);
     const widthOf = (ch) => { measure.textContent = ch; return measure.getComputedTextLength() || font.size * 0.7; };
     const cap = font.size * font.cap;
     function place(word, top) {
@@ -104,7 +115,7 @@
         const rot = top ? (th * 180) / Math.PI : (-th * 180) / Math.PI;
         const g = S('g', { transform: `translate(${BB.f(x)} ${BB.f(y)}) rotate(${BB.f(rot)})` }, words);
         const inner = S('g', { class: 'sp-l' }, g); // on anime ce groupe (jamais le <text> : WebKit)
-        const attrs = { 'text-anchor': 'middle', 'font-family': `'${font.family}', Georgia, serif`, 'font-size': font.size };
+        const attrs = { 'text-anchor': 'middle', 'font-family': `'${font.family}', Georgia, serif`, 'font-size': font.size, 'font-weight': font.weight };
         // le nom se lit en blanc crème du début à la fin (impression en deux couleurs : crème et olive)
         const shadow = S('text', { ...attrs, x: 1.8, y: 2.4, fill: '#7C8A3A' }, inner);
         const body = S('text', { ...attrs, fill: '#FBF4E6' }, inner);
@@ -116,7 +127,11 @@
     place('BURGER', false);
     measure.remove();
 
-    return { svg, disc, revGreen, revWhite, glint, letters, L };
+    // le reflet de lumière qui traverse tout l'écusson à la fin (au-dessus des mots)
+    const sheenG = S('g', { 'clip-path': 'url(#sp-disc-clip)', 'pointer-events': 'none' }, svg);
+    const sheen = S('rect', { x: -260, y: -40, width: 200, height: 480, fill: 'url(#sp-balayage)', opacity: 0 }, sheenG);
+
+    return { svg, disc, shadow, revGreen, revWhite, glint, sheen, letters, L };
   }
 
   /* ---------- animation ---------- */
@@ -145,40 +160,59 @@
     requestAnimationFrame(step);
   }
 
-  function compose(P, fast) {
-    const k = fast ? 0.3 : 1;
-    P.disc.style.transformBox = 'fill-box';
-    P.disc.style.transformOrigin = '50% 50%';
-    anim(P.disc, [{ transform: 'scale(0.6)', opacity: 0 }, { transform: 'scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 620 * k, easing: 'cubic-bezier(.3,.7,.3,1)' });
-    sweep(P.revGreen, P.L, 950 * k, 380 * k);
-    sweep(P.revWhite, P.L, 850 * k, 1050 * k);
-    P.letters.forEach((l, i) => anim(l.g, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: (1300 + i * 30) * k }));
-    return 2000 * k;
+  // la lumière qui traverse l'écusson (repère de l'écusson 400 × 400)
+  function sheen(el, dur, delay) {
+    const t0 = performance.now() + delay;
+    const step = (now) => {
+      const p = BB.clamp((now - t0) / dur);
+      el.setAttribute('transform', `translate(${BB.f(660 * BB.ease.inOutSine(p))} 0) skewX(-20)`);
+      el.setAttribute('opacity', String(Math.sin(Math.PI * p).toFixed(3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
-  function lettersPop(P, withSound) {
-    const n = P.letters.length;
-    const step = 95;
+  // tout le récit ; renvoie sa durée (ms). fast : mouvement réduit (tout est en place d'un coup)
+  function play(P, fast) {
+    const box = (el, origin) => { el.style.transformBox = 'fill-box'; el.style.transformOrigin = origin; };
+    if (fast) {
+      sweep(P.revGreen, P.L, 1, 0);
+      sweep(P.revWhite, P.L, 1, 0);
+      return 900;
+    }
+    // 1. l'écusson descend et se pose : un léger tassement, sans rebond de dessin animé
+    box(P.disc, '50% 100%');
+    anim(P.disc, [
+      { transform: 'translateY(-34px) scale(0.94)', opacity: 0 },
+      { transform: 'translateY(0) scale(1.012, 0.988)', opacity: 1, offset: 0.72 },
+      { transform: 'translateY(0) scale(1)', opacity: 1 },
+    ], { duration: 760, easing: 'cubic-bezier(.22,.8,.26,1)' });
+    box(P.shadow, '50% 50%');
+    anim(P.shadow, [{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 760, easing: 'cubic-bezier(.22,.8,.26,1)' });
+    // 2. le pinceau : le vert, puis le contour blanc
+    sweep(P.revGreen, P.L, 820, 420);
+    sweep(P.revWhite, P.L, 700, 1000);
+    // 3. les lettres s'impriment une à une
+    const t3 = 1150, pas = 42;
     P.letters.forEach((l, i) => {
-      const delay = i * step + (i >= 7 ? 140 : 0); // petite respiration entre les deux mots
-      l.g.style.transformBox = 'fill-box';
-      l.g.style.transformOrigin = '50% 70%';
-      if (withSound) setTimeout(() => BB.sfx.play('tab', { i: i >= 7 ? i - 5 : i }), delay);
-      anim(l.g, [{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: 0.55 }, { transform: 'scale(1)' }], { duration: 420, delay, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'none' });
+      box(l.g, '50% 80%');
+      anim(l.g, [
+        { transform: 'translateY(-7px) scale(1.12)', opacity: 0 },
+        { transform: 'translateY(0) scale(0.97)', opacity: 1, offset: 0.65 },
+        { transform: 'translateY(0) scale(1)', opacity: 1 },
+      ], { duration: 360, delay: t3 + i * pas + (i >= 7 ? 90 : 0), easing: 'cubic-bezier(.3,.7,.3,1)' });
     });
-    const end = (n - 1) * step + 140 + 420;
-    setTimeout(() => {
-      if (withSound) BB.sfx.play('chord');
-      glide(P.glint, P.L, 900, 0);
-    }, end);
-    return end + 700;
+    const t4 = t3 + (P.letters.length - 1) * pas + 90 + 360;
+    // 4. la lumière : le reflet sur le vert, et le balayage sur tout l'écusson
+    glide(P.glint, P.L, 800, t4 - 200);
+    sheen(P.sheen, 900, t4 - 120);
+    return t4 + 760;
   }
 
   /* ---------- point d'entrée ---------- */
   BB.splash = function (onDone) {
     const el = document.getElementById('splash');
     const stage = document.getElementById('splash-stage');
-    const go = document.getElementById('splash-go');
     if (!el) { onDone && onDone(); return; }
     let params;
     try { params = new URLSearchParams(location.search); } catch (e) { params = new URLSearchParams(); }
@@ -186,8 +220,7 @@
     try { seen = sessionStorage.getItem('bb:intro') === '1'; } catch (e) { /* navigation privée */ }
     if ((seen && !params.has('intro')) || !BB.LOGO) { el.remove(); onDone && onDone(); return; }
 
-    const key = (params.get('font') || 'shrikhand').toLowerCase();
-    const font = FONTS[key] || FONTS.shrikhand;
+    const font = FONTS.bagel;
 
     let finished = false;
     const finish = () => {
@@ -198,34 +231,16 @@
       setTimeout(() => el.remove(), 900);
       onDone && onDone();
     };
+    // un toucher la passe
+    el.addEventListener('click', finish);
 
     const ready = document.fonts && document.fonts.load
-      ? Promise.race([document.fonts.load(`${font.size}px '${font.family}'`), BB.wait(1800)])
+      ? Promise.race([document.fonts.load(`${font.weight} ${font.size}px '${font.family}'`), BB.wait(1800)])
       : BB.wait(300);
     ready.then(() => {
+      if (finished) return;
       const P = build(stage, font);
-      const tCompose = compose(P, BB.reduced);
-      const soundOn = BB.sfx && BB.sfx.supported && BB.sfx.on !== false;
-      if (!soundOn || BB.reduced) {
-        // son coupé (ou mouvement réduit) : pas de bouton, elle part toute seule
-        go.remove();
-        setTimeout(() => setTimeout(finish, lettersPop(P, false)), tCompose + 200);
-        el.addEventListener('click', finish);
-        return;
-      }
-      setTimeout(() => go.classList.add('is-ready'), tCompose - 200);
-      let started = false;
-      go.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (started) return;
-        started = true;
-        BB.sfx.unlock && BB.sfx.unlock();
-        go.classList.remove('is-ready');
-        go.disabled = true;
-        setTimeout(finish, lettersPop(P, true));
-      });
-      // un tap ailleurs pendant l'animation la passe
-      el.addEventListener('click', () => { if (started) finish(); });
+      setTimeout(finish, play(P, BB.reduced));
     });
   };
 })();

@@ -1245,7 +1245,7 @@
     el('path', { d: 'M-8.4 -56Q0 -60 8.4 -56L8.8 -44Q0 -47-8.8 -44Z', fill: '#34505C' }, corps); // le pare-brise
     el('path', { d: 'M-6 -55Q-2 -57 1 -56.5L-5.5 -47Z', fill: '#BFD6DC', opacity: 0.6 }, corps);
     el('rect', { x: -1.4, y: 40, width: 2.8, height: 24, rx: 1.2, fill: '#D5CBB6' }, corps); // la dérive, vue par la tranche
-    const imm = el('text', { x: 58, y: -20.5, 'text-anchor': 'middle', 'font-family': 'Instrument Sans, sans-serif', 'font-weight': 700, 'font-size': 8.5, fill: C.olive2, 'letter-spacing': 1.2 }, corps);
+    const imm = el('text', { x: 58, y: -20.5, 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif', 'font-weight': 700, 'font-size': 8.5, fill: C.olive2, 'letter-spacing': 1.2 }, corps);
     imm.textContent = 'F-BRGR';
     const helice = el('g', { transform: 'translate(0 -88)' }, corps);
     el('circle', { r: 19, fill: 'url(#h-helice)' }, helice);
@@ -1475,7 +1475,7 @@
       });
       el('rect', { x: -144, y: -95, width: 98, height: 27, rx: 3, fill: '#E9E1D2' }, S.para);
       el('rect', { x: -141, y: -92, width: 92, height: 21, rx: 2, fill: 'none', stroke: '#8E8466', 'stroke-width': 1 }, S.para);
-      const tp = el('text', { x: -95, y: -77, 'text-anchor': 'middle', 'font-family': 'Instrument Sans, sans-serif', 'font-weight': 700, 'font-size': 11.5, fill: '#3F4222', 'letter-spacing': 1.1, textLength: 80, lengthAdjust: 'spacingAndGlyphs' }, S.para);
+      const tp = el('text', { x: -95, y: -77, 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif', 'font-weight': 700, 'font-size': 11.5, fill: '#3F4222', 'letter-spacing': 1.1, textLength: 80, lengthAdjust: 'spacingAndGlyphs' }, S.para);
       tp.textContent = 'PARACHUTE';
       el('path', { d: 'M-42 18C-26 18-24 38-42 38', fill: 'none', stroke: '#1A130F', 'stroke-width': 7, 'stroke-opacity': 0.3, transform: 'translate(2 2)' }, S.para);
       el('path', { d: 'M-42 18C-26 18-24 38-42 38Z', fill: 'none', stroke: '#D9D2C2', 'stroke-width': 5, 'stroke-linejoin': 'round' }, S.para);
@@ -1492,10 +1492,10 @@
       el('path', { d: 'M72 -96C70 -140 120 -140 118 -96', fill: 'none', stroke: '#1A130F', 'stroke-width': 9, 'stroke-opacity': 0.25, transform: 'translate(4 6)' }, S.kraft);
       el('path', { d: 'M72 -96C70 -140 120 -140 118 -96', fill: 'none', stroke: '#A9824F', 'stroke-width': 8, 'stroke-linecap': 'round' }, S.kraft);
       el('path', { d: 'M72 -96C70 -140 120 -140 118 -96', fill: 'none', stroke: '#DDBE8E', 'stroke-width': 2.6, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' }, S.kraft);
-      const tb = el('text', { x: 95, y: -30, 'text-anchor': 'middle', 'font-family': 'Instrument Sans, sans-serif', 'font-weight': 700, 'font-size': 8.5, fill: '#6B4A2A', 'letter-spacing': 2.4, opacity: 0.85 }, S.kraft);
+      const tb = el('text', { x: 95, y: -30, 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif', 'font-weight': 700, 'font-size': 8.5, fill: '#6B4A2A', 'letter-spacing': 2.4, opacity: 0.85 }, S.kraft);
       tb.textContent = 'BOUGNAT BURGER';
       logo(S.kraft, 95, 8, 0.72, '#8F6A3E');
-      const te = el('text', { x: 95, y: 72, 'text-anchor': 'middle', 'font-family': 'Shrikhand, Georgia, serif', 'font-size': 18, fill: '#6B4A2A' }, S.kraft);
+      const te = el('text', { x: 95, y: 72, 'text-anchor': 'middle', 'font-family': "'Bagel Fat One', Arial, sans-serif", 'font-size': 18, fill: '#6B4A2A' }, S.kraft);
       te.textContent = 'à emporter';
       el('path', { d: 'M160 -20Q172 -14 170 -2', fill: 'none', stroke: '#8F6A3E', 'stroke-width': 1.6 }, S.kraft);
       el('circle', { cx: 170, cy: 5, r: 7.5, fill: 'none', stroke: C.vert, 'stroke-width': 3.4 }, S.kraft);

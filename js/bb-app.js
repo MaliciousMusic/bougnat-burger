@@ -18,7 +18,7 @@
   function chargerFilm() {
     if (!filmCharge) {
       const script = (f) => new Promise((ok) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js' + VERSION; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
-      filmCharge = script('film/bb-bougnat-dessin').then(() => script('film/bb-histoire')).then(() => script('bb-film-sound'));
+      filmCharge = script('film/bb-bougnat-dessin').then(() => script('film/bb-histoire'));
     }
     return filmCharge;
   }
@@ -32,26 +32,35 @@
       if (BB.Histoire) {
         try {
           film = new BB.Histoire(host, {});
-          if (BB.filmSound) film.onEvent = (type) => BB.filmSound.onEvent(type);
           host.classList.add('histoire');
         } catch (e) { console.warn('Histoire indisponible', e); film = null; }
       }
     }
     if (!film) { host.classList.add('no-film'); return; } // sinon le ciel peint du hublot (.film-fallback)
     film.start && film.start();
-    BB.filmSound && BB.filmSound.start();
   }
   function stopFilm() {
     if (film && film.stop) film.stop();
-    BB.filmSound && BB.filmSound.stop();
   }
-  // « Nous » est en bas de l'accueil : descendu jusque-là, le film (et son vent) se met en pause
+  // « Nous » est en bas de l'accueil : descendu jusque-là, le film se met en pause
   let filmVu = true;
   function syncFilm() { if (filmAllowed && current === 'accueil' && filmVu) startFilm(); else stopFilm(); }
   function suivreFilm() {
     const host = $('#film');
     if (!host || !('IntersectionObserver' in window)) return;
     new IntersectionObserver((es) => { const vu = es[0].isIntersecting; if (vu !== filmVu) { filmVu = vu; syncFilm(); } }).observe(host);
+  }
+
+  // sur l'accueil, tant que le film est sous la barre du haut, la barre est transparente
+  function barreSurFilm() {
+    const bar = $('.topbar'), sc = $('#accueil .view-scroll'), host = $('#film');
+    if (!bar) return;
+    bar.classList.toggle('is-clear', current === 'accueil' && !!sc && !!host && sc.scrollTop < host.offsetHeight - bar.offsetHeight - 40);
+  }
+  function suivreBarre() {
+    const sc = $('#accueil .view-scroll');
+    if (sc) sc.addEventListener('scroll', barreSurFilm, { passive: true });
+    barreSurFilm();
   }
 
   /* ---------- onglets ---------- */
@@ -68,7 +77,7 @@
     show(view, first);
     if (target) setTimeout(() => {
       const sc = target.closest('.view-scroll');
-      if (sc) sc.scrollTo({ top: target.offsetTop - 12, behavior: BB.reduced ? 'auto' : 'smooth' });
+      if (sc) sc.scrollTo({ top: target.offsetTop - 12 - ((document.querySelector('.topbar') || {}).offsetHeight || 0), behavior: BB.reduced ? 'auto' : 'smooth' });
     }, first ? 0 : 380);
   }
 
@@ -101,6 +110,7 @@
     void first; void iOld;
     current = view;
     syncFilm();
+    barreSurFilm();
     BB.emit && BB.emit('view', view);
   }
 
@@ -291,28 +301,24 @@
     });
   }
 
-  /* ---------- son et langue ---------- */
-  function initSound() {
-    const b = $('#sound-btn');
-    if (!b) return;
-    const sync = () => b.setAttribute('aria-pressed', String(!!BB.sfx.on));
-    b.addEventListener('click', () => {
-      BB.sfx.on = !BB.sfx.on;
-      sync();
-      BB.emit('sound', BB.sfx.on);
-      if (BB.sfx.on) { BB.sfx.play('on'); syncFilm(); }
-    });
-    sync();
-  }
+  /* ---------- langue ---------- */
   function initLang() {
-    const b = $('#lang-btn'), list = $('#lang-list');
-    if (!b || !list) return;
+    const b = $('#lang-btn'), list = $('#lang-list'), choix = b && b.closest('.lang-choix');
+    if (!b || !list || !choix) return;
+    // la place du bouton fermé dans la barre : sa largeur naturelle (elle change avec FR / EN / ES / 中文)
+    const cale = () => { choix.style.setProperty('--lang-w', b.offsetWidth + 'px'); };
+    cale();
+    document.fonts && document.fonts.ready.then(cale);
+    new MutationObserver(cale).observe(b, { childList: true, subtree: true, characterData: true });
+    let ouvert = false;
     const ouvrir = (on) => {
-      list.hidden = !on;
+      ouvert = on;
+      choix.classList.toggle('is-open', on);
+      list.inert = !on;
       b.setAttribute('aria-expanded', String(on));
-      if (on) { const cur = list.querySelector('[aria-current="true"]') || list.querySelector('a'); cur && cur.focus(); }
+      if (on) { const cur = list.querySelector('[aria-current="true"]') || list.querySelector('a'); cur && cur.focus({ preventScroll: true }); }
     };
-    b.addEventListener('click', () => { ouvrir(list.hidden); BB.sfx.play(list.hidden ? 'close' : 'open'); });
+    b.addEventListener('click', () => { ouvrir(!ouvert); BB.sfx.play(ouvert ? 'open' : 'close'); });
     list.addEventListener('click', (e) => {
       const a = e.target.closest('[data-lang]');
       if (!a) return;
@@ -321,8 +327,8 @@
       b.focus();
       if (a.dataset.lang !== BB.lang) { BB.setLang(a.dataset.lang); BB.sfx.play('flip'); }
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { ouvrir(false); b.focus(); } });
-    document.addEventListener('pointerdown', (e) => { if (!list.hidden && !e.target.closest('.lang-choix')) ouvrir(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ouvert) { ouvrir(false); b.focus(); } });
+    document.addEventListener('pointerdown', (e) => { if (ouvert && !e.target.closest('.lang-choix')) ouvrir(false); });
   }
 
   /* le QR code du décor pour ordinateur est écrit dans la page (tools/render-qr.py) */
@@ -330,7 +336,6 @@
   /* ---------- démarrage ---------- */
   function init() {
     BB.applyLang();
-    initSound();
     initLang();
     initSheets();
     BB.hours.init();
@@ -342,6 +347,7 @@
     route(true);
     initRetour();
     suivreFilm();
+    suivreBarre();
     BB.splash(() => { filmAllowed = true; syncFilm(); });
     // le film se charge pendant que l'ouverture joue (après la première image)
     requestAnimationFrame(() => setTimeout(chargerFilm, 60));

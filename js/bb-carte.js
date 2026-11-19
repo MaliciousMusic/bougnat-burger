@@ -361,7 +361,7 @@
         const sc = $('#carte-scroll');
         if (sec && sc) {
           lockSpy = true;
-          sc.scrollTo({ top: sec.offsetTop - 56, behavior: BB.reduced ? 'auto' : 'smooth' });
+          sc.scrollTo({ top: sec.offsetTop - 56 - barreH(), behavior: BB.reduced ? 'auto' : 'smooth' });
           setTimeout(() => { lockSpy = false; }, 700);
         }
         setChip(cat.id);
@@ -370,6 +370,8 @@
     });
   }
   let lockSpy = false;
+  // la barre du haut flotte au-dessus des vues : les sauts et l'éclaireur des rubriques en tiennent compte
+  const barreH = () => (document.querySelector('.topbar') || {}).offsetHeight || 0;
   function setChip(id) {
     document.querySelectorAll('#chips .chip').forEach((c) => {
       const on = c.dataset.cat === id;
@@ -390,7 +392,7 @@
       if (raf || lockSpy) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        const y = sc.scrollTop + 90;
+        const y = sc.scrollTop + 90 + barreH();
         let cur = BB.CATS[0].id;
         BB.CATS.forEach((c) => { const s = document.getElementById('m-' + c.id); if (s && s.offsetTop <= y) cur = c.id; });
         if (cur !== spyCur) { spyCur = cur; setChip(cur); } // les puces ne bougent que quand la rubrique change
@@ -480,26 +482,82 @@
       if (!e.target.closest('.chip-filtre')) return;
       e.stopPropagation();
       const sc = $('#carte-scroll');
-      if (sc) sc.scrollTo({ top: Math.max(0, box.offsetTop - 70), behavior: BB.reduced ? 'auto' : 'smooth' });
+      if (sc) sc.scrollTo({ top: Math.max(0, box.offsetTop - 70 - barreH()), behavior: BB.reduced ? 'auto' : 'smooth' });
     }, true);
   }
 
-  /* ---------- les incontournables de l'accueil ---------- */
+  /* ---------- les incontournables de l'accueil : un bandeau qui défile en boucle ----------
+     Les cartes sont posées deux fois (la seconde série, muette pour les lecteurs d'écran et hors tabulation) ;
+     le rang avance tout seul et, arrivé au bout de la première série, revient d'une série en arrière sans que
+     ça se voie. On peut toujours le faire glisser au doigt : il s'arrête, puis repart. */
   function renderSignatures() {
     const row = $('#sig-row');
     if (!row) return;
     row.innerHTML = '';
-    BB.BURGER_LIST.filter((b) => b.signature).forEach((item) => {
+    const sigs = BB.BURGER_LIST.filter((b) => b.signature);
+    [0, 1].forEach((serie) => sigs.forEach((item) => {
       const c = el('button', 'sig-card');
       c.type = 'button';
       c.dataset.open = item.id;
       c.setAttribute('data-sfx', 'open');
+      if (serie) { c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; }
       c.innerHTML = `<div class="vis" data-id="${item.id}"><div class="ph">${icon('i-burger')}</div></div>
         <h3>${esc(BB.t('ti'))} ${esc(BB.tr(item.name))}</h3><p>${esc(BB.tr(item.tagline))}</p>${priceHTML(item)}`;
       row.appendChild(c);
       lazyBurger(c.querySelector('.vis'));
       if (vuIO) vuIO.observe(c); else c.classList.add('is-vu');
-    });
+    }));
+    defilerSignatures(row, sigs.length);
+  }
+
+  const SIG_VITESSE = 28; // px par seconde
+  function defilerSignatures(row, n) {
+    row._n = n;
+    if (row._defile) return; // (déjà branché ; un nouveau rendu garde la boucle)
+    row._defile = true;
+    let pos = row.scrollLeft, last = 0, raf = 0, vu = false, pause = 0, tenu = false;
+    // la largeur d'une série : de la 1re carte à sa copie
+    const serie = () => { const a = row.children[0], b = row.children[row._n]; return a && b ? b.offsetLeft - a.offsetLeft : 0; };
+    const boucler = () => {
+      const w = serie();
+      if (!w) return;
+      if (pos >= w) pos -= w;
+      else if (pos < 0) pos += w;
+    };
+    const tick = (t) => {
+      raf = 0;
+      if (!vu || !row.closest('.view.is-active')) return; // hors de l'écran ou sur un autre onglet : à l'arrêt
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      if (!tenu && t >= pause) {
+        pos += SIG_VITESSE * dt;
+        boucler();
+        row.scrollLeft = pos;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const lancer = () => { if (!raf && vu && !BB.reduced) { last = 0; raf = requestAnimationFrame(tick); } };
+    BB.on && BB.on('view', (v) => { if (v === 'accueil') lancer(); });
+    // la main de l'utilisateur : on s'arrête, on suit, on repart 2,5 s après
+    const prendre = () => { tenu = true; };
+    const lacher = () => { tenu = false; pause = performance.now() + 2500; pos = row.scrollLeft; };
+    row.addEventListener('pointerdown', prendre, { passive: true });
+    row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') prendre(); });
+    row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') lacher(); });
+    row.addEventListener('touchstart', prendre, { passive: true });
+    row.addEventListener('touchend', lacher, { passive: true });
+    row.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') lacher(); }, { passive: true });
+    row.addEventListener('focusin', prendre);
+    row.addEventListener('focusout', lacher);
+    row.addEventListener('scroll', () => {
+      if (!tenu && performance.now() >= pause) return; // c'est nous qui faisons défiler
+      pos = row.scrollLeft;
+      const w = serie();
+      if (w && (pos >= w || pos < 1)) { boucler(); row.scrollLeft = pos; } // au doigt aussi, la boucle est sans fin
+    }, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => { vu = es[0].isIntersecting; if (vu) lancer(); }).observe(row);
+    } else { vu = true; lancer(); }
   }
 
   /* ---------- la fiche d'un plat ---------- */
@@ -570,13 +628,20 @@
     $('#p-add').hidden = !ok;
     $('#p-add').disabled = fini;
     $('#p-surplace').hidden = ok && !fini;
-    if (!ok) $('#p-surplace').textContent = it.price != null || it.variants ? BB.t('emporterNon') : BB.t('surPlaceLong');
+    // servi seulement sur place : la barre garde le prix (les options n'en montrent plus), suivi du pourquoi
+    const prixSurPlace = it.price != null || (v && v.price != null) ? BB.fmtPriceL(unitPrice()) + ' · ' : '';
+    if (!ok) $('#p-surplace').textContent = it.price != null || it.variants ? prixSurPlace + BB.t('emporterNon') : BB.t('surPlaceLong');
     if (fini) $('#p-surplace').textContent = BB.t('epuise');
-    $('#p-price').textContent = BB.fmtPriceL(unitPrice() * sheet.qty);
+    const prix = $('#p-price'), total = BB.fmtPriceL(unitPrice() * sheet.qty);
+    if (prix.textContent !== total) {
+      const avant = prix.textContent;
+      prix.textContent = total;
+      if (avant) { prix.classList.remove('maj'); void prix.offsetWidth; prix.classList.add('maj'); }
+    }
     // options
     const opts = $('#p-options');
     opts.innerHTML = '';
-    if (isBurger) opts.appendChild(seg('format', [['ti', BB.t('ti') + ' ' + BB.tr(it.name) + '\n' + BB.fmtPriceL(it.price)], ['double', BB.tr(it.name) + ' ' + BB.t('double').toLowerCase() + '\n' + BB.fmtPriceL(prixBurger(it, true, sheet.veggie))]], sheet.double ? 'double' : 'ti', (v) => { sheet.double = v === 'double'; refreshSheet(true); }));
+    if (isBurger) opts.appendChild(seg('format', [['ti', BB.t('ti') + ' ' + BB.tr(it.name)], ['double', BB.tr(it.name) + ' ' + BB.t('double').toLowerCase()]], sheet.double ? 'double' : 'ti', (v) => { sheet.double = v === 'double'; refreshSheet(true); }));
     if (it.variants) opts.appendChild(choix(it));
     // le menu enfant : le burger Lo Petiot, ou un steak haché tout seul
     if (it.burger) opts.appendChild(seg('formule', [['burger', BB.t('petiotBurger')], ['steak', BB.t('petiotSteak')]], sheet.steakSeul ? 'steak' : 'burger', (v) => { sheet.steakSeul = v === 'steak'; refreshSheet(true); }));
@@ -584,14 +649,14 @@
     if (it.sansGluten && !sheet.steakSeul) opts.appendChild(seg('pain', [['pain', BB.t('painShort')], ['sansGluten', BB.t('sansGlutenShort')]], sheet.sansGluten ? 'sansGluten' : 'pain', (v) => { sheet.sansGluten = v === 'sansGluten'; refreshSheet(true); }));
     if (redraw) drawSheetVisual();
   }
-  // le choix d'une bière, d'un vin, d'un soft : une liste de boutons radio (clavier et lecteurs d'écran natifs)
+  // le choix d'une bière, d'un vin, d'un soft : une liste de boutons radio (clavier et lecteurs d'écran natifs).
+  // Pas de prix dans les options : seul le bouton « Ajouter » (la barre du bas) donne le total, et suit chaque choix.
   function choix(it) {
     const f = el('fieldset', 'choix');
     const cur = variante();
     f.innerHTML = `<legend>${esc(BB.t('choix'))}</legend>` + it.variants.map((v) => `<label class="choix-opt">
         <input type="radio" name="variante" value="${esc(v.id)}"${v === cur ? ' checked' : ''}${v._epuise ? ' disabled' : ''}>
-        <span class="c-nom">${esc(BB.tr(v.name))}${v._epuise ? ` <em class="c-epuise">${esc(BB.t('epuiseCourt'))}</em>` : ''}${v.surPlace && !it.surPlace ? ` <em class="c-surplace">${esc(BB.t('surPlaceVariante'))}</em>` : ''}</span>${v.desc ? `<span class="c-desc">${esc(BB.tr(v.desc)).replace(/(\d) %/g, '$1\u00a0%')}</span>` : ''}
-        <span class="c-prix">${esc(BB.fmtPriceL(v.price))}</span></label>`).join('');
+        <span class="c-nom">${esc(BB.tr(v.name))}${v._epuise ? ` <em class="c-epuise">${esc(BB.t('epuiseCourt'))}</em>` : ''}${v.surPlace && !it.surPlace ? ` <em class="c-surplace">${esc(BB.t('surPlaceVariante'))}</em>` : ''}</span>${v.desc ? `<span class="c-desc">${esc(BB.tr(v.desc)).replace(/(\d) %/g, '$1\u00a0%')}</span>` : ''}</label>`).join('');
     f.addEventListener('change', (e) => {
       if (!e.target.matches('input[name="variante"]')) return;
       sheet.variant = e.target.value;

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Les quatre langues de la page (hreflang). Les mentions légales sont en noindex : pas dans le sitemap.
-     L'adresse se change partout d'un coup : node tools/set-domain.mjs https://www.bougnatburger.fr -->
+<!-- Écrit par tools/build-pages.mjs : la page (ses quatre langues, hreflang) et les pages thématiques.
+     Les mentions légales sont en noindex : pas dans le sitemap. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://maliciousmusic.github.io/bougnat-burger/</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-11-19</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://maliciousmusic.github.io/bougnat-burger/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://maliciousmusic.github.io/bougnat-burger/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://maliciousmusic.github.io/bougnat-burger/?lang=es"/>
@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://maliciousmusic.github.io/bougnat-burger/?lang=en</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-11-19</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://maliciousmusic.github.io/bougnat-burger/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://maliciousmusic.github.io/bougnat-burger/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://maliciousmusic.github.io/bougnat-burger/?lang=es"/>
@@ -27,7 +27,7 @@
   </url>
   <url>
     <loc>https://maliciousmusic.github.io/bougnat-burger/?lang=es</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-11-19</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://maliciousmusic.github.io/bougnat-burger/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://maliciousmusic.github.io/bougnat-burger/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://maliciousmusic.github.io/bougnat-burger/?lang=es"/>
@@ -36,11 +36,31 @@
   </url>
   <url>
     <loc>https://maliciousmusic.github.io/bougnat-burger/?lang=zh</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-11-19</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://maliciousmusic.github.io/bougnat-burger/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://maliciousmusic.github.io/bougnat-burger/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://maliciousmusic.github.io/bougnat-burger/?lang=es"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://maliciousmusic.github.io/bougnat-burger/?lang=zh"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maliciousmusic.github.io/bougnat-burger/"/>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/carte/</loc>
+    <lastmod>2026-11-19</lastmod>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/burger-auvergnat-saint-nectaire/</loc>
+    <lastmod>2026-11-19</lastmod>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/burger-sans-gluten-clermont-ferrand/</loc>
+    <lastmod>2026-11-19</lastmod>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/burger-vegetarien-clermont-ferrand/</loc>
+    <lastmod>2026-11-19</lastmod>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/burger-a-emporter-livraison-clermont-ferrand/</loc>
+    <lastmod>2026-11-19</lastmod>
   </url>
 </urlset>

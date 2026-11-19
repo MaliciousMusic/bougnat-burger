@@ -205,359 +205,15 @@
   BB.emit = (ev, data) => (listeners[ev] || []).forEach((fn) => fn(data));
 
 
-  /* ---------- Sons : la palette produite d'avance (assets/audio/, fabriquée par tools/audio/build.py) ----------
-     De vrais enregistrements (l'accordéon musette, le marimba, le tampon en bois, le sac kraft, le verre,
-     la plancha…), tous passés dans la même chaîne d'effets et la même salle : une seule famille.
-     Provenance et licences : tools/audio/SOURCES.md ; tout s'écoute dans lab/sons.html.
-     Rien ne se charge avant le premier geste (règles de l'iPhone ; la première image n'attend rien) :
-     au premier toucher, le sprite « ui » (Opus, ou AAC pour Safari) ; « cuisine » ensuite, au calme.
-     Seule exception : quand l'ouverture attend « Entrer », ses octets sont pris d'avance, une fois la page
-     chargée (rien n'est décodé avant le geste). Doux et discrets : ils suivent le mode silencieux de
-     l'iPhone et se coupent d'un geste (haut-parleur de la barre du haut). Ouvert en file:// : pas de son.
-     BB.sfx.play('nom', { delay, gain, i, force, power, dur, rate })   son ponctuel (delay en ms)
-     BB.sfx.channel(gain)                     sous-bus qu'on coupe net (la bande-son du film) ; .voice('wind')
-     Tout bouton ou lien sans son dédié fait un petit « toc » ; data-sfx="nom" en choisit un
-     autre (data-sfx-i : sa note), data-sfx="none" le rend muet. Chaque son a ses vibrations (BB.haptic). */
+  /* ---------- Plus de son : seulement des vibrations, au doigt ----------
+     Le site est muet. BB.sfx garde sa forme (les modules l'appellent partout : BB.sfx.play('add')…),
+     mais chaque « son » ne fait plus que sa vibration (BB.haptic, plus bas), et seulement pendant un vrai geste.
+     Tout bouton ou lien fait un léger tic ; data-sfx="nom" en choisit un autre, data-sfx="none" le rend muet. */
   BB.sfx = (function () {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const BASE = (function () {
-      try { return new URL('../assets/audio/', document.currentScript.src).href; } catch (e) { return 'assets/audio/'; }
-    })();
-    let ctx = null, bus = null;
-    let on = BB.store.get('sound', true);
-    let gestureAt = -1e9, lastAny = -1e9;
-    const lastBy = {}, lastTake = {};
-
-    /* les sons qui ne sont pas dans la palette : le plus proche [nom, réglages] */
-    const ALIAS = {
-      chip: ['tab'], letter: ['tab'], chord: ['entree'], chime: ['cadeau'], like: ['yes'], flick: ['flip'],
-      dot: ['tab', { i: 7, gain: 0.35 }], arrive: ['tab', { i: 7, gain: 0.4 }],
-      etiquette: ['tab', { rate: 2, gain: 0.3 }], // une étiquette de la fiche : la gamme, une octave plus haut
-      chew: ['crunch', { gain: 0.35 }], crumbs: ['noix', { gain: 0.35 }], toss: ['whoosh', { gain: 0.6 }],
-      lick: ['pop', { gain: 0.3, rate: 1.5 }], pan: ['avion'], neon: ['chalk'],
-      // l'ancien atelier (pâte, four) : au plus proche
-      pour: ['verse'], sugar: ['fizz', { gain: 0.6 }], drops: ['noix'], stir: ['roule'], pluck: ['fromage'], pat: ['pain'],
-      roll: ['roule'], door: ['bol'], shut: ['bol'], tray: ['verre'], knob: ['key'], timer: ['ding'], place: ['bol'],
-      tag: ['tab', { i: 5, gain: 0.4 }],
-    };
-    // les notes de « tab » (la gamme de l'ouverture : do pentatonique, de mi 5 à la 6), pour « letter » (m : note MIDI)
-    const NOTES = [76, 79, 81, 84, 86, 88, 91, 93];
-    // les sons accordés : ni hauteur ni niveau au hasard (les bruits, eux, varient un peu à chaque fois)
-    const TONAL = { tab: 1, up: 1, down: 1, logo: 1, entree: 1, cadeau: 1, ding: 1, nope: 1, yes: 1, on: 1, vent: 1 };
-    // sons qui peuvent légitimement se répéter vite (sinon : 50 ms minimum entre deux identiques)
-    const GAP = { key: 0, tab: 0, etiquette: 0, crunch: 40, noix: 0, chew: 0, crumbs: 0, flap: 0, pan: 0, open: 150, close: 150, feuille: 20, tranche: 20, pain: 30, fromage: 30 };
-
-    /* ---------- la banque : sons.json + deux sprites ---------- */
-    let bank = null, bankP = null, bankRate = -1e9;
-    const local = typeof location !== 'undefined' && location.protocol === 'file:'; // (fetch refusé en file://)
-    const bufs = {}, shift = {}, loading = {};
-    const opus = (function () {
-      try {
-        const a = document.createElement('audio');
-        return !!(a.canPlayType('audio/ogg; codecs="opus"') || a.canPlayType('audio/ogg; codecs=opus'));
-      } catch (e) { return false; }
-    })();
-    const order = opus ? ['ogg', 'm4a'] : ['m4a', 'ogg'];
-    const bytes = {};
-    const get = (url, json) => fetch(url, json ? { cache: 'no-cache' } : { priority: 'low' }).then((r) => {
-      if (!r.ok) throw new Error(r.status);
-      return json ? r.json() : r.arrayBuffer();
-    });
-    function loadBank() {
-      if (local) return Promise.reject(new Error('file://'));
-      if (!bankP && performance.now() - bankRate > 10000) {
-        bankP = get(BASE + 'sons.json', true).then((b) => { bank = b; flush(); return b; })
-          .catch((e) => { bankP = null; bankRate = performance.now(); pending.length = 0; throw e; });
-      }
-      return bankP || Promise.reject(new Error('plus tard'));
-    }
-    // les octets seulement (pas de décodage : il faut un AudioContext, donc un geste)
-    function fetchBytes(sp, k) {
-      const key = sp + ':' + order[k];
-      if (!bytes[key]) bytes[key] = loadBank().then((b) => get(BASE + b.fichiers[sp][order[k]]));
-      return bytes[key];
-    }
-    function decode(ab) {
-      return new Promise((res, rej) => {
-        const p = ctx.decodeAudioData(ab, res, rej); // (Safari ancien : seulement les rappels)
-        if (p && p.then) p.then(res, rej);
-      });
-    }
-    function loadSprite(sp) {
-      if (!ctx) return Promise.reject(new Error('pas de contexte'));
-      if (!loading[sp]) {
-        const essai = (k) => fetchBytes(sp, k).then((ab) => decode(ab.slice(0)))
-          .catch((e) => { if (k + 1 < order.length) return essai(k + 1); throw e; });
-        loading[sp] = loadBank().then(() => essai(0)).then((buf) => {
-          bufs[sp] = buf;
-          shift[sp] = aligner(buf, bank.fichiers[sp].sync);
-          flush();
-          return buf;
-        }).catch((e) => { loading[sp] = null; throw e; });
-      }
-      return loading[sp];
-    }
-    // le décodeur AAC peut décaler tout le sprite de quelques ms (son amorce) : on le mesure sur les
-    // premiers sons, là où l'onde franchit 0,003 (instants notés par build.py)
-    function aligner(buf, sync) {
-      if (!sync || !sync.length) return 0;
-      const d = buf.getChannelData(0), sr = buf.sampleRate, ecarts = [];
-      sync.forEach((t) => {
-        const a = Math.max(0, Math.floor((t - 0.06) * sr)), b = Math.min(d.length, Math.floor((t + 0.06) * sr));
-        for (let i = a; i < b; i++) if (Math.abs(d[i]) > 0.003) { ecarts.push(i / sr - t); break; }
-      });
-      if (!ecarts.length) return 0;
-      ecarts.sort((x, y) => x - y);
-      const m = ecarts[ecarts.length >> 1];
-      return Math.abs(m) < 0.06 ? m : 0;
-    }
-    function decodeAll() {
-      loadSprite('ui').then(() => {
-        const plusTard = () => loadSprite('cuisine').catch(() => {});
-        const eco = navigator.connection && navigator.connection.saveData;
-        if (eco) return; // économie de données : la cuisine viendra quand on la demandera
-        if (window.requestIdleCallback) requestIdleCallback(plusTard, { timeout: 3000 });
-        else setTimeout(plusTard, 800);
-      }).catch(() => {});
-    }
-
-    /* les sons demandés pendant le chargement : joués s'il est encore temps (≤ 120 ms de retard) */
-    const pending = [];
-    function flush() {
-      if (!pending.length) return;
-      const now = performance.now();
-      for (let k = pending.length - 1; k >= 0; k--) {
-        const p = pending[k];
-        const reste = (p.opts.delay || 0) - (now - p.at);
-        if (reste < -120) { pending.splice(k, 1); continue; }
-        const e = bank && bank.sons[p.nom];
-        if (bank && !e) { pending.splice(k, 1); continue; }
-        if (e && bufs[e.f]) {
-          pending.splice(k, 1);
-          start(p.nom, Object.assign({}, p.opts, { delay: Math.max(0, reste) }), p.dst);
-        }
-      }
-    }
-
-    /* bus principal : volume général + limiteur doux */
-    function makeBus(c) {
-      const master = c.createGain();
-      master.gain.value = 0.8;
-      const lim = c.createDynamicsCompressor();
-      lim.threshold.value = -10;
-      lim.knee.value = 6;
-      lim.ratio.value = 8;
-      lim.attack.value = 0.002;
-      lim.release.value = 0.12;
-      master.connect(lim).connect(c.destination);
-      return master;
-    }
-
-    /* déblocage : il faut un geste de l'utilisateur */
-    function unlock() {
-      gestureAt = performance.now();
-      if (!on || !AC) return;
-      if (!ctx) {
-        try {
-          // « ambient » : se mélange à la musique en cours et respecte le mode silencieux
-          if (navigator.audioSession) navigator.audioSession.type = 'ambient';
-        } catch (e) { /* API absente */ }
-        try {
-          ctx = new AC();
-          bus = makeBus(ctx);
-        } catch (e) {
-          ctx = null;
-          return;
-        }
-        decodeAll();
-      }
-      if (ctx.state !== 'running') {
-        ctx.resume().catch(() => {});
-        try {
-          // iOS : un tampon muet joué pendant le geste ouvre la sortie audio
-          const s = ctx.createBufferSource();
-          s.buffer = ctx.createBuffer(1, 1, 22050);
-          s.connect(ctx.destination);
-          s.start(0);
-        } catch (e) { /* rien */ }
-      }
-    }
-    ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((type) => {
-      window.addEventListener(type, unlock, { capture: true, passive: true });
-    });
-    if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', () => {
-        if (!ctx) return;
-        if (document.hidden) ctx.suspend().catch(() => {});
-        else if (on) ctx.resume().catch(() => {});
-      });
-    }
-    /* l'ouverture attend « Entrer » : ses octets d'avance, une fois la page chargée, au calme */
-    function prefetch() {
-      if (!on || !AC || !window.fetch || location.protocol === 'file:') return;
-      if (navigator.connection && navigator.connection.saveData) return;
-      fetchBytes('ui', 0).catch(() => {});
-    }
-    window.addEventListener('load', () => {
-      if (!document.getElementById('splash-go')) return;
-      const go = () => prefetch();
-      if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 });
-      else setTimeout(go, 600);
-    }, { once: true });
-
-    /* contexte utilisable maintenant (sinon rien : pas de sons en attente rejoués d'un coup) */
-    function live() {
-      if (!on || !ctx) return null;
-      if (ctx.state === 'running') return ctx;
-      if (ctx.state === 'suspended' && performance.now() - gestureAt < 400) return ctx;
-      return null;
-    }
-
-    /* un nom (ou son alias) → le son de la palette et ses réglages */
-    function resolve(name, opts) {
-      if (name === 'letter') { // l'ancienne lettre de l'ouverture (m : sa note) → la lame la plus proche, accordée
-        const m = opts.m || 72;
-        let i = 0;
-        NOTES.forEach((n, k) => { if (Math.abs(n - m) < Math.abs(NOTES[i] - m)) i = k; });
-        return ['tab', Object.assign({}, opts, { i, rate: Math.pow(2, (m - NOTES[i]) / 12) })];
-      }
-      const a = ALIAS[name];
-      if (!a) return [name, opts];
-      const r = a[1] || {}, o = Object.assign({}, r, opts);
-      if (r.gain != null) o.gain = r.gain * (opts.gain != null ? opts.gain : 1);
-      if (r.rate != null) o.rate = r.rate * (opts.rate || 1);
-      return [a[0], o];
-    }
-
-    function start(nom, opts, dst) {
-      const c = ctx, e = bank.sons[nom], buf = bufs[e.f];
-      const n = e.t.length;
-      let k;
-      if (e.i) k = (((opts.i | 0) % n) + n) % n; // la note : par son rang
-      else { // une prise au hasard, jamais deux fois la même de suite
-        k = Math.floor(Math.random() * n);
-        if (n > 1 && k === lastTake[nom]) k = (k + 1) % n;
-      }
-      lastTake[nom] = k;
-      const [o, d] = e.t[k];
-      const tonal = !!TONAL[nom];
-      const rate = (opts.rate || 1) * (tonal ? 1 : Math.pow(2, (Math.random() * 2 - 1) * 0.3 / 12)); // ±30 cents
-      let v = (opts.gain != null ? opts.gain : 1) * (opts.force != null ? opts.force : 1) *
-        (opts.power != null ? Math.min(1.2, Math.max(0.2, opts.power)) : 1);
-      if (!tonal) v *= Math.pow(10, (Math.random() * 2 - 1) * 1.5 / 20); // ±1,5 dB
-      const t = c.currentTime + 0.005 + Math.max(0, opts.delay || 0) / 1000;
-      const src = c.createBufferSource();
-      src.buffer = buf;
-      src.playbackRate.value = rate;
-      const g = c.createGain();
-      g.gain.value = v;
-      let len = d;
-      if (e.dur && opts.dur > 0 && opts.dur + 0.25 < d) { // une durée demandée : on s'arrête en fondu
-        len = opts.dur + 0.25;
-        g.gain.setValueAtTime(v, t + opts.dur / rate);
-        g.gain.linearRampToValueAtTime(0.0001, t + len / rate);
-      }
-      src.connect(g).connect(dst);
-      src.onended = () => { try { g.disconnect(); } catch (er) { /* déjà fait */ } };
-      src.start(t, Math.max(0, o + (shift[e.f] || 0)), len);
-    }
-
-    function emit(name, opts, dst) {
-      lastAny = performance.now();
-      if (BB.haptic) BB.haptic.pour(name);
-      const c = live();
-      if (!c || !dst || local) return;
-      const now = performance.now();
-      if (!(opts.delay > 0) && now - (lastBy[name] || -1e9) < (GAP[name] != null ? GAP[name] : 50)) return;
-      lastBy[name] = now;
-      if (window.KK_SFX_LOG) window.KK_SFX_LOG.push(name); // test : liste des sons joués
-      const [nom, o] = resolve(name, opts);
-      const e = bank && bank.sons[nom];
-      if (bank && !e) return;
-      if (e && bufs[e.f]) {
-        try { start(nom, o, dst); } catch (er) { /* audio indisponible */ }
-        return;
-      }
-      // pas encore chargé : il attend un peu (le tout premier geste, l'ouverture)
-      if (pending.length < 24) pending.push({ nom, opts: o, at: now, dst });
-      if (e) loadSprite(e.f).catch(() => {});
-      else loadBank().then((b) => { const x = b.sons[nom]; if (x) loadSprite(x.f).catch(() => {}); }).catch(() => {});
-    }
-    const play = (name, opts = {}) => emit(name, opts, bus);
-
-    /* voix continue (le vent du film) : une boucle de la palette, réglée par level(0..1) */
-    const VOICES = { wind: 'vent' };
-    function voice(name, dst) {
-      const g = ctx.createGain();
-      g.gain.value = 0;
-      g.connect(dst);
-      let src = null, stopped = false, lvl = 0;
-      const nom = VOICES[name];
-      const go = () => {
-        const e = bank && bank.sons[nom];
-        if (stopped || !e || !bufs[e.f]) return;
-        const [o, d] = e.t[0], s = o + (shift[e.f] || 0);
-        src = ctx.createBufferSource();
-        src.buffer = bufs[e.f];
-        src.loop = true;
-        src.loopStart = s;
-        src.loopEnd = s + d;
-        src.connect(g);
-        src.start(ctx.currentTime, s);
-        g.gain.setTargetAtTime(lvl, ctx.currentTime, 0.4);
-      };
-      if (nom) loadBank().then((b) => b.sons[nom] && loadSprite(b.sons[nom].f)).then(go).catch(() => {});
-      return {
-        level(x) {
-          lvl = 0.9 * Math.max(0, Math.min(1, x));
-          if (src) g.gain.setTargetAtTime(lvl, ctx.currentTime, 0.4);
-        },
-        stop() {
-          if (stopped) return;
-          stopped = true;
-          g.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
-          if (src) src.stop(ctx.currentTime + 0.8);
-          setTimeout(() => g.disconnect(), 1000);
-        },
-      };
-    }
-
-    /* sous-bus qu'on peut couper net (le film qu'on quitte) */
-    function channel(gain = 1) {
-      let node = null;
-      const voices = new Set();
-      const get = () => {
-        const c = live();
-        if (!c) return null;
-        if (!node) {
-          node = c.createGain();
-          node.gain.value = gain;
-          node.connect(bus);
-        }
-        return node;
-      };
-      return {
-        play(name, opts = {}) { emit(name, opts, get()); },
-        voice(name) {
-          const dst = get();
-          if (!dst || !VOICES[name]) return null;
-          const v = voice(name, dst);
-          voices.add(v);
-          return v;
-        },
-        cut() {
-          voices.forEach((v) => v.stop());
-          voices.clear();
-          if (!node) return;
-          const n = node;
-          node = null;
-          n.gain.setTargetAtTime(0, n.context.currentTime, 0.03);
-          setTimeout(() => n.disconnect(), 400);
-        },
-      };
-    }
-
-    /* « toc » par défaut : un clic sur un bouton ou un lien qui n'a pas joué de son dédié */
+    let lastAny = -1e9;
+    const play = (name) => { lastAny = performance.now(); if (BB.haptic) BB.haptic.pour(name); };
+    const channel = () => ({ play, voice: () => null, cut() {} });
+    /* le tic par défaut : un clic sur un bouton ou un lien qui n'a pas déjà vibré */
     let dispatchAt = 0;
     const interne = (e) => e.target && e.target.closest && e.target.closest('[data-bb-haptic]'); // (le tic de l'iPhone)
     window.addEventListener('click', (e) => { if (!interne(e)) dispatchAt = performance.now(); }, true);
@@ -567,48 +223,31 @@
       if (!el || el.disabled) return;
       const s = el.closest('[data-sfx]');
       const name = s ? s.dataset.sfx : 'tap';
-      if (name !== 'none') play(name, { i: s && s.dataset.sfxI ? +s.dataset.sfxI : 0 });
+      if (name !== 'none') play(name);
     });
-
-    /* latence de sortie estimée (s) : pour caler une animation sur un son */
-    const latency = () => (ctx ? (ctx.outputLatency || ctx.baseLatency || 0) + 0.005 : 0);
-
+    const noop = () => {};
     return {
-      play, channel, unlock, latency, prefetch,
-      supported: !!AC,
-      /* pour le labo : la palette, et une promesse quand tout est décodé */
-      names: () => loadBank().then((b) => Object.keys(b.sons)),
-      ready: () => (ctx ? Promise.all([loadSprite('ui'), loadSprite('cuisine')]) : Promise.reject(new Error('pas de geste'))),
-      crunch: (power = 1) => play('crunch', { power }),
-      pop: () => play('pop'),
-      stamp: () => play('stamp'),
-      ding: () => play('ding'),
-      tick: () => play('key'),
-      nope: () => play('nope'),
-      flick: () => play('flick'),
-      get on() { return on; },
-      set on(v) {
-        on = !!v;
-        BB.store.set('sound', on);
-        if (on) unlock();
-        else if (ctx) ctx.suspend().catch(() => {});
-      },
+      play, channel, unlock: noop, prefetch: noop, latency: () => 0,
+      supported: false, on: false,
+      names: () => Promise.resolve([]), ready: () => Promise.resolve(),
+      crunch: () => play('crunch'), pop: () => play('pop'), stamp: () => play('stamp'), ding: () => play('ding'),
+      tick: () => play('key'), nope: () => play('nope'), flick: () => play('flick'),
     };
   })();
 
   /* ---------- Vibrations : le geste se sent aussi sous le doigt ----------
      BB.haptic('nom') : tick (une sélection), add (dans le sac), stamp (le tampon), success (c'est fait),
      error (non), cadeau (un cadeau débloqué), pret (la commande est prête).
-     Les sons les déclenchent d'eux-mêmes (BB.sfx.play('add') → 'add'), seulement pendant un vrai geste.
+     BB.sfx.play('add') → 'add' (l'ancien nom du son), seulement pendant un vrai geste.
      Android : l'API Vibration, des impulsions courtes et légères. iPhone : pas d'API ; depuis iOS 18,
      basculer un interrupteur <input type="checkbox" switch> fait faire au système son petit « tic » :
      on en bascule un, caché, pendant le geste (un tic par bascule : les motifs deviennent des tics espacés).
-     Réglage « vibrations » : BB.haptic.on (mémorisé, actif par défaut ; indépendant du son).
+     Réglage « vibrations » : BB.haptic.on (mémorisé, actif par défaut).
      BB.vibrate(ms | motif) : l'ancienne porte, branchée ici. */
   BB.haptic = (function () {
     const PAT = { tick: 8, add: 14, stamp: 22, success: [12, 70, 18], error: [26, 60, 26], cadeau: [12, 50, 12, 50, 34], pret: [60, 60, 60] };
     const TICS = { tick: [0], add: [0], stamp: [0], success: [0, 110], error: [0, 90, 180], cadeau: [0, 80, 160, 300], pret: [0, 140, 280] };
-    const DU_SON = { tab: 'tick', key: 'tick', up: 'tick', down: 'tick', on: 'tick', chip: 'tick', add: 'add', stamp: 'stamp', nope: 'error', ding: 'success', logo: 'success', yes: 'success', cadeau: 'cadeau', chime: 'cadeau' };
+    const DU_SON = { tap: 'tick', tab: 'tick', key: 'tick', up: 'tick', down: 'tick', on: 'tick', chip: 'tick', flip: 'tick', flick: 'tick', like: 'tick', add: 'add', stamp: 'stamp', nope: 'error', ding: 'success', logo: 'success', yes: 'success', cadeau: 'cadeau', chime: 'cadeau' };
     let on = BB.store.get('haptic', true);
     let gesteA = -1e9, dernier = -1e9;
     const nav = typeof navigator !== 'undefined' ? navigator : {};

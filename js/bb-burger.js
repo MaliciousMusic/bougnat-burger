@@ -28,7 +28,7 @@
      autoplay: true | 'once' | false, // boucle ; composition unique puis image figée ; immobile
      labels: true,            // étiquettes FR/EN (défaut : grand format seulement)
      lang: 'fr' | 'en',
-     interactive: true,       // glisser verticalement écarte / rapproche (défaut : grand format)
+     interactive: true,       // un toucher ouvre / referme (défaut : grand format)
      patty: 'steak' | 'galette',
      shadows: true, float: true }); // ombres portées fines, flottement (défaut : grand format)
    b.explode = 0..1 ; b.play() ; b.stop() ; b.compose() ; b.setRecipe(r) ; b.setLang('en') ; b.destroy()
@@ -342,8 +342,7 @@
       '.bb-burger .bb-lab .bb-li{stroke:' + ink + ';stroke-width:1.1px;stroke-linecap:round;fill:none}' +
       '.bb-burger .bb-lab circle{fill:var(--bb-lab-dot,#C8E3A0);stroke:var(--bb-lab-ring,#1A130F);stroke-width:1.6px}' +
       '.bb-still{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-select:none;user-select:none;pointer-events:none}' +
-      '.bb-hit{position:absolute;top:0;bottom:0;touch-action:none;cursor:grab;z-index:1}' +
-      '.bb-hit:active{cursor:grabbing}';
+      '.bb-hit{position:absolute;top:0;bottom:0;touch-action:manipulation;cursor:pointer;z-index:1;-webkit-tap-highlight-color:transparent}';
     document.head.appendChild(st);
   }
 
@@ -1114,7 +1113,7 @@
         if (Math.abs(this._target - this._E) < 5e-4) this._E = this._target;
         if (this._wantAuto && !this._drag && this._resumeAt && t > this._resumeAt) { this._resumeAt = 0; this.play(); }
         ev.k = -1;
-        if (this._drag || ev.open) {
+        if (this._drag || this._tap || ev.open) {
           if (!ev.open && this._E > 0.08) { ev.open = true; ev.peak = this._E; this._emit('eclate'); }
           else if (ev.open) {
             ev.peak = Math.max(ev.peak, this._E);
@@ -1415,7 +1414,7 @@
       return cv;
     }
 
-    /* ---------- au doigt : glisser verticalement écarte / rapproche ---------- */
+    /* ---------- au doigt : un toucher ouvre (ingrédients étiquetés), un autre referme ---------- */
     _bindPointer() {
       const hit = document.createElement('div');
       hit.className = 'bb-hit';
@@ -1423,42 +1422,22 @@
       this.host.appendChild(hit);
       this._hit = hit;
       this._placeHit();
-      let last = null;
-      hit.addEventListener('pointerdown', (e) => {
-        if (e.button > 0 || this._frozen) return;
-        try { hit.setPointerCapture(e.pointerId); } catch (err) { /* rien */ }
+      let down = null;
+      hit.addEventListener('pointerdown', (e) => { down = e.button > 0 ? null : { x: e.clientX, y: e.clientY }; });
+      hit.addEventListener('click', (e) => {
+        // un défilement de la page qui commence sur le burger n'est pas un toucher
+        if (this._frozen || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
         // on prend le burger tel qu'il est : entièrement composé
         this.layers.forEach((L) => { L.c = 1; L.d = 0; });
-        this._drag = { y: e.clientY, e0: this._E, id: e.pointerId };
-        last = { x: e.clientX, t: performance.now() };
         this._auto = false;
-        this._target = this._E;
+        this._tap = true;
+        this._target = this._E > 0.5 ? 0 : 1;
+        this._swayV += (this._target ? 1 : -1) * 0.5;
+        // la lecture automatique reprend au bout d'un moment, seulement s'il est refermé
+        this._resumeAt = this._wantAuto && !this._target ? performance.now() / 1000 + 8 : 0;
+        if (BB.haptic) BB.haptic('tick');
         this._kick(true);
       });
-      hit.addEventListener('pointermove', (e) => {
-        const d = this._drag;
-        if (!d || e.pointerId !== d.id) return;
-        const span = Math.max(160, this._h * 0.55);
-        this._target = clamp(d.e0 + (d.y - e.clientY) / span);
-        const now = performance.now();
-        if (last) {
-          const vx = (e.clientX - last.x) / Math.max(8, now - last.t);
-          this._swayV += clamp(vx, -3, 3) * 0.35;
-        }
-        last = { x: e.clientX, t: now };
-        this._kick();
-      });
-      const end = (e) => {
-        const d = this._drag;
-        if (!d || e.pointerId !== d.id) return;
-        this._drag = null;
-        // petit rebond au lâcher ; la lecture automatique reprend au bout de quelques secondes
-        this._swayV += (Math.random() - 0.5) * 0.4;
-        if (this._wantAuto) this._resumeAt = performance.now() / 1000 + 6;
-        this._kick();
-      };
-      hit.addEventListener('pointerup', end);
-      hit.addEventListener('pointercancel', end);
     }
     _placeHit() {
       if (!this._hit) return;

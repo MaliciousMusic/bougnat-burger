@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'assets', 'img', 'vignettes');
-const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const CHROME = process.env.CHROME || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
 fs.mkdirSync(OUT, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-vignettes-'));
 const port = 9300 + Math.floor(Math.random() * 90);
@@ -74,7 +74,7 @@ const ids = Object.keys(images || {});
 console.log(ids.length + ' vignettes figées');
 for (const id of ids) fs.writeFileSync(path.join(tmp, id + '.png'), Buffer.from(images[id].split(',')[1], 'base64'));
 // en WebP (transparence gardée), avec Pillow
-execFileSync('python', ['-c', `
+execFileSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), ['-c', `
 import sys, os
 from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]

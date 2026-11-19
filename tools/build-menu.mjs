@@ -2,13 +2,16 @@
 // Écrit, à partir de la source unique js/bb-data.js et des questions fréquentes écrites dans index.html :
 //   · la carte en HTML statique (français) dans index.html, et ses données structurées (schema.org Menu) ;
 //   · le FAQPage (JSON-LD), tiré tel quel de la section « Questions fréquentes » de index.html (id="faq") ;
-//   · llms.txt (le résumé pour les assistants IA) et llms-full.txt (tout : carte complète, FAQ, allergènes…).
+//   · llms.txt (le résumé pour les assistants IA) et llms-full.txt (tout : carte complète, FAQ, allergènes…) ;
+//   · puis, par tools/build-pages.mjs, les pages thématiques (carte/, sans gluten…) et sitemap.xml.
 // Vérifie au passage que les prix cités dans la FAQ sont ceux de la carte.
 // À relancer après chaque changement de carte ou de FAQ. Usage : node tools/build-menu.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
+import { PAGES } from './pages-list.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, console };
@@ -198,6 +201,7 @@ let llms = tete + '\n' + faqMd + `
 ## Pour aller plus loin
 - [Tout en texte : la carte complète avec les prix, les allergènes, la fidélité](${canonical}/llms-full.txt)
 - [La carte](${canonical}/#carte) · [Commander à emporter](${canonical}/#commander) · [Réserver une table](${canonical}/#reserver) · [Carte de fidélité](${canonical}/#fidelite)
+${PAGES.map((p) => `- [${p.nav}](${canonical}/${p.slug}/)`).join('\n')}
 - [Mentions légales](${canonical}/mentions-legales.html)
 
 ` + langues + `
@@ -243,4 +247,6 @@ _Mis à jour le ${dateFr(auj)}, d'après la carte du restaurant (octobre 2026)._
 writeFileSync(join(root, 'llms.txt'), llms);
 writeFileSync(join(root, 'llms-full.txt'), full);
 console.log(`carte HTML, JSON-LD (Menu, FAQPage : ${FAQ.length} questions), llms.txt et llms-full.txt écrits${maquette ? ' (maquette : noindex)' : ''}`);
+// les pages thématiques et le sitemap suivent la carte
+execFileSync(process.execPath, [join(root, 'tools', 'build-pages.mjs')], { stdio: 'inherit' });
 if (warnings) process.exitCode = 1;

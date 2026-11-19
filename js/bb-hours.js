@@ -55,19 +55,20 @@
     const st = status(now);
     const H = BB.INFO.hours;
     const order = [1, 2, 3, 4, 5, 6, 0]; // la semaine commence le lundi
+    const nom = (d) => BB.t('days')[d];
+    const maj = (t) => t.replace(/^./, (c) => c.toUpperCase());
     ul.innerHTML = '';
-    order.forEach((d) => {
+    // les jours ouverts, un par ligne
+    order.filter((d) => (H[d] || []).length).forEach((d) => {
+      const svc = H[d];
       const li = document.createElement('li');
-      const svc = H[d] || [];
       if (d === now.getDay()) li.classList.add('is-today');
-      if (!svc.length) li.classList.add('closed');
       const b = document.createElement('b');
-      b.textContent = BB.t('days')[d].replace(/^./, (c) => c.toUpperCase());
+      b.textContent = maj(nom(d));
       li.appendChild(b);
       const span = document.createElement('span');
       span.className = 'svc';
-      if (!svc.length) span.textContent = BB.t('weekClosed');
-      else svc.forEach(([a, z]) => {
+      svc.forEach(([a, z]) => {
         const s = document.createElement('span');
         s.textContent = `${BB.fmtTime(a)}–${BB.fmtTime(z)}`;
         if (st.open && d === now.getDay() && st.service === a) s.classList.add('now');
@@ -76,6 +77,21 @@
       li.appendChild(span);
       ul.appendChild(li);
     });
+    // les jours fermés, tous sur une ligne, en bas (dimanche, lundi, mardi)
+    const fermes = [0, 1, 2, 3, 4, 5, 6].filter((d) => !(H[d] || []).length);
+    if (fermes.length) {
+      const li = document.createElement('li');
+      li.className = 'closed week-fermes';
+      if (fermes.includes(now.getDay())) li.classList.add('is-today');
+      const b = document.createElement('b');
+      b.textContent = maj(fermes.map(nom).join(BB.lang === 'zh' ? '、' : ', '));
+      li.appendChild(b);
+      const span = document.createElement('span');
+      span.className = 'svc';
+      span.textContent = BB.t('weekClosed');
+      li.appendChild(span);
+      ul.appendChild(li);
+    }
   }
 
   function renderFace() {
