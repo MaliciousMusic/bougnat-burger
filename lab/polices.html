@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labo · Polices du Bougnat</title>
+<meta name="robots" content="noindex">
+<!-- Labo seulement : les candidates sont chargées depuis Google Fonts pour comparer.
+     La police retenue sera ensuite hébergée sur le site (tools/fetch-fonts.py), sans appel à Google. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caprasimo&family=Lilita+One&family=Fraunces:opsz,wght,SOFT,WONK@9..144,700..900,100,1&family=Young+Serif&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,700..800&family=Titan+One&family=Inter:opsz,wght@14..32,400..700&family=Figtree:wght@400..700&family=Plus+Jakarta+Sans:wght@400..700&family=Onest:wght@400..700&family=Geist:wght@400..700&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<style>
+  :root {
+    --nuit: #0F0B08; --charbon: #1A130F; --charbon-2: #231A14; --charbon-3: #2E231B; --line: rgba(245, 234, 212, 0.12);
+    --creme: #F5EAD4; --creme-2: #D8C6A8; --creme-3: #A3907A;
+    --vert: #96C124; --vert-encre: #16210A; --pomme: #C8E3A0; --olive: #7C8A3A; --fromage: #F0C14B;
+    --f-display: 'Bagel Fat One'; --w-display: 400; --display-extra: normal;
+    --f-ui: 'Inter';
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #120D0A; color: var(--creme); font: 15px/1.5 var(--f-ui), system-ui, sans-serif; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1.lab { font: 700 26px/1.2 var(--f-ui), system-ui; margin: 0 0 6px; }
+  .page > p { color: var(--creme-2); max-width: 70ch; margin: 0 0 20px; }
+
+  /* les choix */
+  .choix { display: grid; gap: 18px; margin-bottom: 26px; }
+  .choix h2 { font: 700 12px/1 var(--f-ui), system-ui; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pomme); margin: 0 0 10px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .opt { text-align: left; cursor: pointer; padding: 12px 14px 12px; border: 0; border-radius: 14px; background: var(--charbon-2); color: var(--creme); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.15s, background 0.15s; }
+  .opt:hover { background: var(--charbon-3); }
+  .opt[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--vert); background: rgba(150, 193, 36, 0.1); }
+  .opt .ech { display: block; font-size: 26px; line-height: 1.1; margin-bottom: 6px; }
+  .opt .nom { display: block; font: 650 13px/1.2 var(--f-ui), system-ui; }
+  .opt .note { display: block; font: 400 12px/1.35 var(--f-ui), system-ui; color: var(--creme-3); margin-top: 3px; }
+  .opt .act { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--charbon-3); color: var(--creme-2); font-size: 10.5px; font-weight: 600; vertical-align: 1px; }
+
+  .resume { position: sticky; top: 0; z-index: 5; margin: 0 -16px 18px; padding: 12px 16px; background: rgba(18, 13, 10, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); font: 600 14px/1.3 var(--f-ui), system-ui; }
+  .resume b { color: var(--pomme); }
+
+  /* l'aperçu : deux téléphones (accueil, carte) + un spécimen */
+  .apercu { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 22px; align-items: start; }
+  .tel { border-radius: 34px; padding: 10px; background: #0B0806; box-shadow: 0 0 0 1.5px rgba(150, 193, 36, 0.5), 0 30px 60px -30px #000; }
+  .ecran { border-radius: 26px; overflow: hidden; background: var(--charbon); font-family: var(--f-ui), system-ui, sans-serif; }
+  .d { font-family: var(--f-display), system-ui; font-weight: var(--w-display); font-variation-settings: var(--display-extra); letter-spacing: 0.005em; }
+  .barre { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+  .logo { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #B4DB45, #6E9419); box-shadow: 0 0 0 2.5px var(--olive); flex: none; }
+  .marque b { display: block; font-size: 20px; line-height: 1; }
+  .marque small { display: block; margin-top: 3px; font: 700 10px/1 var(--f-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--pomme); }
+  .barre .lang { margin-left: auto; height: 36px; min-width: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--charbon-3); font: 700 12px/1 var(--f-ui); color: var(--pomme); letter-spacing: 0.06em; }
+  .ciel { height: 150px; background: linear-gradient(180deg, #9FBBCB, #E7B8AC 45%, #F2B48C 65%, #7E9A6A); position: relative; }
+  .ciel span { position: absolute; left: 16px; top: 12px; right: 16px; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 12px; background: rgba(26, 19, 15, 0.62); backdrop-filter: blur(10px); }
+  .ciel span b { font-size: 18px; color: var(--vert); font-weight: inherit; }
+  .ciel span i { font: 600 12px/1 var(--f-ui); font-style: normal; color: var(--creme-3); }
+  .corps { padding: 16px 16px 20px; }
+  .corps h3 { font-size: 32px; line-height: 1.06; margin: 0 0 10px; }
+  .corps h3 em { font-style: normal; color: var(--pomme); }
+  .corps p { margin: 0 0 14px; color: var(--creme-2); font-size: 15px; line-height: 1.55; }
+  .tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+  .tuile { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 14px; background: var(--charbon-2); box-shadow: inset 0 0 0 1px var(--line); font: 650 14px/1 var(--f-ui); }
+  .tuile i { width: 32px; height: 32px; border-radius: 10px; background: rgba(200, 227, 160, 0.1); flex: none; }
+  .tuile.main { background: var(--vert); color: var(--vert-encre); }
+  .tuile.main i { background: rgba(22, 33, 10, 0.14); }
+  .corps h4 { font-size: 26px; margin: 4px 0 10px; }
+  .carte { border-radius: 18px; background: var(--charbon-2); box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px 16px; margin-bottom: 10px; }
+  .carte h5 { font-size: 22px; margin: 0 0 6px; font-weight: var(--w-display); }
+  .carte p { font-size: 13.5px; margin: 0 0 10px; line-height: 1.4; }
+  .prix { display: flex; align-items: center; gap: 8px; }
+  .prix b { padding: 4px 9px; border-radius: 7px; background: var(--pomme); color: #24300F; font: 700 14px/1 var(--f-ui); font-variant-numeric: tabular-nums; }
+  .prix span { font: 600 12px/1 var(--f-ui); color: var(--creme-3); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chips span { padding: 7px 12px; border-radius: 12px; background: var(--charbon-2); box-shadow: inset 0 0 0 1px var(--line); font: 600 13px/1 var(--f-ui); }
+  .chips span:first-child { background: rgba(150, 193, 36, 0.18); color: var(--pomme); box-shadow: inset 0 0 0 1px rgba(150, 193, 36, 0.5); }
+  .semaine { list-style: none; margin: 0; padding: 0; font: 500 14px/1.3 var(--f-ui); font-variant-numeric: tabular-nums; }
+  .semaine li { display: grid; grid-template-columns: 6.6em 1fr; padding: 7px 0; border-bottom: 1px dashed rgba(245, 234, 212, 0.12); }
+  .semaine li b { color: var(--creme-2); }
+  .semaine li.auj, .semaine li.auj b { color: var(--pomme); }
+  .semaine li.f { opacity: 0.5; grid-template-columns: 1fr auto; border: 0; }
+
+  .specimen { border-radius: 22px; padding: 20px; background: var(--charbon-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .specimen .gros { font-size: 54px; line-height: 0.98; margin: 0 0 14px; }
+  .specimen .moyen { font-size: 28px; line-height: 1.1; margin: 0 0 14px; color: var(--pomme); }
+  .specimen .chiffres { font: 650 22px/1.2 var(--f-ui); font-variant-numeric: tabular-nums; margin: 0 0 12px; }
+  .specimen .texte { font-size: 15.5px; line-height: 1.6; color: var(--creme-2); margin: 0 0 10px; }
+  .specimen .petit { font-size: 12.5px; color: var(--creme-3); }
+  .specimen .zh { font-size: 15px; color: var(--creme-2); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 class="lab">Polices du Bougnat : à toi de choisir</h1>
+  <p>Toutes les candidates sont libres de droits (licence SIL Open Font License, Google Fonts) : usage commercial, web et print, gratuit. Clique une police « de caractère » (titres, nom, prix des burgers) et une linéale (textes, boutons, horaires) : les deux téléphones et le spécimen se mettent à jour. Le choix reste dans l'adresse de la page.</p>
+
+  <div class="resume" id="resume">Choix : …</div>
+
+  <div class="choix">
+    <section>
+      <h2>Police de caractère · titres</h2>
+      <div class="opts" id="opts-display"></div>
+    </section>
+    <section>
+      <h2>Linéale · textes et interface</h2>
+      <div class="opts" id="opts-ui"></div>
+    </section>
+  </div>
+
+  <div class="apercu">
+    <div class="tel"><div class="ecran">
+      <div class="barre"><span class="logo"></span><span class="marque"><b class="d">Bougnat Burger</b><small>Clermont-Ferrand</small></span><span class="lang">FR</span></div>
+      <div class="ciel"><span><b class="d">Ouvert</b><i>les horaires</i></span></div>
+      <div class="corps">
+        <h3 class="d">Le burger d'Auvergne, <em>depuis 2012</em></h3>
+        <p>Saint-Nectaire, Cantal et Bleu d'Auvergne AOP, steak haché bouchère, pain artisanal et frites maison. Au 10 boulevard Léon-Malfreyt, à Clermont-Ferrand.</p>
+        <div class="tuiles"><span class="tuile main"><i></i>Commander</span><span class="tuile"><i></i>Réserver</span><span class="tuile"><i></i>Appeler</span><span class="tuile"><i></i>Itinéraire</span></div>
+        <h4 class="d">Les incontournables</h4>
+        <div class="carte"><h5 class="d">Ti' Mefia Te</h5><p>Bleu et Saint-Nectaire d'un coup. « Méfie-toi » : il est copieux.</p><div class="prix"><b>18,90 €</b><span>Double 23,90 €</span></div></div>
+      </div>
+    </div></div>
+
+    <div class="tel"><div class="ecran">
+      <div class="barre"><span class="logo"></span><span class="marque"><b class="d">Bougnat Burger</b><small>Clermont-Ferrand</small></span><span class="lang">FR</span></div>
+      <div class="corps">
+        <h3 class="d">La carte</h3>
+        <p>Chaque burger est servi avec frites maison et salade. Steak haché bouchère ou galette de pommes de terre, au choix.</p>
+        <div class="chips"><span>Burgers</span><span>Grillades</span><span>Salades</span><span>Wraps</span></div>
+        <div class="carte"><h5 class="d">Ti' Bougnat</h5><p>Le classique de la maison : Saint-Nectaire et lard grillé.</p><div class="prix"><b>16,90 €</b><span>Double 21,90 €</span></div></div>
+        <div class="carte"><h5 class="d">Ti' Vulcano</h5><p>Chorizo, poivrons et sauce chili : ça gronde.</p><div class="prix"><b>16,90 €</b><span>Double 21,90 €</span></div></div>
+        <h4 class="d">Horaires</h4>
+        <ul class="semaine">
+          <li><b>Mercredi</b>11h30–14h · 18h30–22h</li>
+          <li class="auj"><b>Jeudi</b>11h30–14h · 18h30–22h</li>
+          <li><b>Vendredi</b>11h30–14h · 18h30–22h15</li>
+          <li><b>Samedi</b>11h30–14h · 18h30–22h15</li>
+          <li class="f"><b>Dimanche, lundi, mardi</b>fermé</li>
+        </ul>
+      </div>
+    </div></div>
+
+    <div class="specimen">
+      <p class="gros d">Un bougnat, c'est un Auvergnat qui régale.</p>
+      <p class="moyen d">Quatre AOP d'Auvergne · Fidélité · Réserver</p>
+      <p class="chiffres">16,90 € · 21,90 € · 4,6 ★ · 2 039 avis · 04 73 00 00 00</p>
+      <p class="texte">Au Bougnat Burger, on garde l'esprit et on change le menu : le burger, fait maison, avec ce que l'Auvergne a de meilleur. Œufs, bœuf, Salers, crème fraîche — « à emporter » ou sur place.</p>
+      <p class="petit">ÀÂÇÉÈÊËÎÏÔŒÙÛÜŸ àâçéèêëîïôœùûüÿ · Ff fi fl · 0123456789</p>
+      <p class="zh">Bougnat Burger 克莱蒙费朗的奥弗涅汉堡（中文由系统字体显示）</p>
+    </div>
+  </div>
+</div>
+<script src="polices.js"></script>
+</body>
+</html>

@@ -880,10 +880,11 @@
     if (jo > 0.02) { const k = f2(0.5 + 0.5 * jo); poser(F.jg0, 'transform', `translate(-33 22) scale(${k})`); poser(F.jd0, 'transform', `translate(33 22) scale(${k})`); }
     // la bouche : hauteur (bouche = ry de l'animatique), largeur (boucheL)
     const ry = clamp(num(o.bouche, 2), 0, 20), w = clamp(num(o.boucheL, 12), 4, 22);
-    const cleB = f(ry) + ',' + f(w);
+    // la peur tire les coins de la bouche vers le bas : un cri en « O » qui retombe, plus jamais un rire
+    const cleB = f(ry) + ',' + f(w) + ',' + f(p * 10);
     if (F._bouche !== cleB) {
       F._bouche = cleB;
-      const yc = 30 - 0.3 * ry, yb = 30 + ry * 1.25, yh = 30 - ry * 0.9;
+      const yc = 30 - 0.3 * ry + p * 0.85 * ry, yb = 30 + ry * (1.25 + 0.15 * p), yh = 30 - ry * (0.9 + 0.12 * p);
       const dB = `M${f(-w)} ${f(yc)}C${f(-w)} ${f(yb)} ${f(w)} ${f(yb)} ${f(w)} ${f(yc)}C${f(w * 0.6)} ${f(yh)} ${f(-w * 0.6)} ${f(yh)} ${f(-w)} ${f(yc)}Z`;
       const yHaut = 0.25 * yc + 0.75 * yh, yBas = 0.25 * yc + 0.75 * yb;
       F.boucheD.setAttribute('d', dB);

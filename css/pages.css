@@ -3,8 +3,8 @@
   --charbon: #1A130F; --charbon-2: #231A14; --charbon-4: #3D2F24;
   --creme: #F5EAD4; --creme-2: #D8C6A8; --creme-3: #A3907A;
   --vert: #96C124; --vert-encre: #16210A; --pomme: #C8E3A0;
-  --f-display: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif; --w-display: 400;
-  --f-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-display: 'Caprasimo', 'Cooper Black', Georgia, serif; --w-display: 400;
+  --f-ui: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }

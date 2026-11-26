@@ -394,55 +394,86 @@
       };
     });
 
-    /* ---------- Steak haché façon bouchère : croûte saisie, grain de hachage, jus ---------- */
-    def('steak', { ext: 1.04, hmax: 0.3 }, () => {
+    /* ---------- Steak haché façon bouchère, formé à la main ----------
+       Un steak de boucher, pas d'usine : un contour un peu bosselé avec de petites crevasses au bord,
+       légèrement bombé avec la fossette du pouce au centre ; le hachage à grosse grille se lit en
+       « vermicelles » de viande couchés dans tous les sens ; une croûte de Maillard acajou, des pointes
+       noircies et croustillantes au bord, des reflets caramel, du gras fondu et du jus qui brille dans
+       les creux ; la tranche montre le même grain, pas un aplat. */
+    def('steak', { ext: 1.06, hmax: 0.31, ky: 1.3 }, () => {
       const nW1 = noise2(31), nW2 = noise2(32), nL = noise2(35), nC = noise2(36), nJ = noise2(37), nD = noise2(30), nE = noise2(29);
-      const W1 = worley(39), W2 = worley(40), W3 = worley(41);
+      const nO = noise2(42), nR1 = noise2(43), nR2 = noise2(44), nS = noise2(45), nK = noise2(46);
+      const W1 = worley(39), W2 = worley(40), W3 = worley(41), WV = worley(47);
       const T = 0.25;
+      // le contour : celui de la galette (le fromage fondu l'épouse), bosselé à la main, avec des crevasses
+      const R0 = (th) => {
+        const c = Math.cos(th), sn = Math.sin(th);
+        const lump = 0.018 * nR1(c * 4 + 3, sn * 4) + 0.0035 * nR2(c * 11, sn * 11 - 4);
+        const crack = -0.013 * Math.pow(smooth(0.6, 0.95, nK(c * 7 + 1, sn * 7)), 2);
+        return PATTY(th) * (1 + lump + crack);
+      };
       return function (x, y, o) {
-        const rr = Math.sqrt(x * x + y * y), R = PATTY(Math.atan2(y, x)), u = rr / R;
+        const rr = Math.sqrt(x * x + y * y), th = Math.atan2(y, x), R = R0(th), u = rr / R;
         const a = 0.5 + (R - rr) * RPX;
         if (a <= 0) return;
         o.a = a > 1 ? 1 : a;
-        const rim = smooth(0.8, 1, u);
-        // viande hachée façon bouchère : de petits dômes de viande serrés, à deux échelles, de hauteurs
-        // inégales ; les creux ne sont que le réseau entre eux (jamais un trou isolé). C'est la lumière qui
-        // dessine le relief : la couleur, elle, reste une croûte de Maillard presque uniforme.
-        const wx = x + 0.025 * nW1(x * 6, y * 6), wy = y + 0.025 * nW2(x * 6 + 7, y * 6);
-        W1.at(wx * 19, wy * 19);
-        const c1 = Math.max(0, 1 - W1.f1 * 1.55), id1 = W1.id;
-        W2.at(wx * 37 + 3, wy * 37);
-        const c2 = Math.max(0, 1 - W2.f1 * 1.65);
-        const bumps = Math.sqrt(c1) * (0.55 + 0.7 * id1) * 0.7 + Math.sqrt(c2) * (0.5 + 0.8 * W2.id) * 0.3;
-        let h = T * (1 - 0.3 * Math.pow(rim, 1.6));
-        h += (0.013 * bumps + 0.0016 * nD(wx * 70, wy * 70) + 0.006 * nL(x * 2.4, y * 2.4)) * (1 - 0.35 * rim);
-        // croûte : brun profond, plus ou moins saisie par grandes plages
-        const n1 = nC(x * 2.2, y * 2.2), n2 = nE(x * 5, y * 5);
-        o.r = 80; o.g = 49; o.b = 32;
-        tint(o, [112, 76, 56], smooth(0.15, 0.75, n1) * 0.5); // moins saisi
-        tint(o, [50, 31, 21], smooth(0.1, 0.8, -n1) * 0.55); // plus saisi
-        tint(o, [124, 76, 46], smooth(0.45, 0.8, n2) * 0.16); // reflets caramel
-        // les grumeaux ressortent : un peu plus clairs au sommet, plus sombres entre eux (on lit des bosses, pas des trous)
-        const cv = (0.74 + 0.36 * bumps) * (0.94 + 0.12 * id1);
+        const rim = smooth(0.84, 1, u);
+        // grain : la viande sort du hachoir en vermicelles ; chaque plage a son sens (le boucher a pressé
+        // à la main) : cellules de Worley étirées le long d'une direction qui tourne lentement
+        const wx = x + 0.03 * nW1(x * 5, y * 5), wy = y + 0.03 * nW2(x * 5 + 7, y * 5);
+        const ang = Math.PI * nO(x * 1.6 + 5, y * 1.6);
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const ex = (wx * ca + wy * sa) * 30, ey = (-wx * sa + wy * ca) * 19;
+        WV.at(ex, ey);
+        const vermi = Math.max(0, 1 - WV.f1 * 1.45), vid = WV.id;
+        W1.at(wx * 17, wy * 17);
+        const c1 = Math.max(0, 1 - W1.f1 * 1.5), id1 = W1.id;
+        W2.at(wx * 41 + 3, wy * 41);
+        const c2 = Math.max(0, 1 - W2.f1 * 1.7);
+        const bumps = Math.sqrt(c1) * (0.55 + 0.7 * id1) * 0.55 + Math.sqrt(vermi) * (0.6 + 0.6 * vid) * 0.28 + Math.sqrt(c2) * 0.17;
+        // forme : bombé, fossette du pouce au centre (le steak ne gonfle pas) et surtout un bord ARRONDI,
+        // comme un steak pressé à la main : le dessus s'enroule vers le bas en quart de cercle, la croûte et le
+        // grain suivent la courbe ; le dessous reste plat (saisi sur la plancha), il ne reste qu'une tranche basse
+        const dome = 0.012 * (1 - u * u);
+        const pouce = -0.009 * Math.exp(-(rr * rr) / 0.05);
+        const RHO = T * 0.74, e = R - rr; // rayon de l'arrondi (la demi-épaisseur), distance au bord
+        const q = e < RHO ? (RHO - e) / RHO : 0;
+        const roll = RHO * (1 - Math.sqrt(Math.max(0, 1 - q * q))); // ce que l'arrondi enlève, en haut comme en bas
+        const relief = (0.016 * bumps + 0.0018 * nD(wx * 75, wy * 75) + 0.006 * nL(x * 2.3, y * 2.3)) * (1 - 0.5 * q);
+        let h = T + dome * (1 - q) + pouce - roll + relief;
+        // croûte de Maillard : acajou profond, plus ou moins saisi par grandes plages
+        const n1 = nC(x * 2.1, y * 2.1), n2 = nE(x * 5.5, y * 5.5);
+        o.r = 64; o.g = 40; o.b = 27;
+        tint(o, [106, 68, 46], smooth(0.2, 0.8, n1) * 0.4); // moins saisi : brun noisette
+        tint(o, [44, 26, 17], smooth(0.1, 0.8, -n1) * 0.55); // plus saisi
+        tint(o, [128, 78, 44], smooth(0.45, 0.85, n2) * 0.14); // reflets caramel
+        // le grain ressort : sommets plus clairs, sillons plus sombres
+        const cv = (0.76 + 0.34 * bumps) * (0.95 + 0.1 * vid);
         o.r *= cv; o.g *= cv; o.b *= cv;
-        tint(o, [62, 37, 23], rim * 0.5); // le bord, plus grillé
-        // la saisie de la plancha : les sommets des grumeaux les plus saisis tournent au brun-noir croustillant
-        const seared = smooth(-0.2, 0.7, -n1) * smooth(0.55, 1.05, bumps);
-        tint(o, [30, 18, 12], seared * 0.42);
-        // le gras de la viande hachée : de petits points crème, fondus, un peu translucides
-        W3.at(wx * 58 + 11, wy * 58);
-        const fat = W3.id < 0.16 ? smooth(0.32, 0.08, W3.f1) * (1 - 0.6 * seared) : 0;
-        tint(o, [182, 134, 96], fat * 0.6);
-        // le jus : un lustre par plaques ; entre les grumeaux, il s'accumule, plus rouge et plus brillant
-        const juice = smooth(0.0, 0.6, nJ(x * 4.5, y * 4.5));
-        const creux = 1 - smooth(0.15, 0.6, bumps);
-        tint(o, [92, 34, 20], creux * (0.25 + 0.4 * juice) * (1 - rim) * 0.5);
-        o.sp = 0.14 + 0.3 * juice + 0.25 * fat; o.sh = 28 + 20 * creux;
-        o.cc = 0.42 * juice * smooth(0.3, 0.8, bumps) + 0.5 * creux * juice;
+        // le bord : plus grillé, avec des pointes noircies et croustillantes (dentelle)
+        const lace = smooth(0.15, 0.75, nS(x * 26, y * 26)) * smooth(0.82, 0.99, u);
+        tint(o, [58, 34, 21], rim * 0.45);
+        tint(o, [26, 15, 10], lace * 0.55);
+        // la plancha : les sommets les plus saisis virent au brun-noir
+        const seared = smooth(-0.2, 0.7, -n1) * smooth(0.5, 1.0, bumps);
+        tint(o, [32, 19, 12], seared * 0.4);
+        // le gras fondu : petits grains crème, un peu translucides
+        W3.at(wx * 55 + 11, wy * 55);
+        const fat = W3.id < 0.07 ? smooth(0.3, 0.08, W3.f1) * (1 - 0.65 * seared) * (1 - 0.6 * rim) : 0;
+        tint(o, [160, 116, 82], fat * 0.45);
+        // le jus : il perle dans les sillons, plus rouge, et brille par plaques
+        const juice = smooth(-0.05, 0.6, nJ(x * 4.2, y * 4.2));
+        const creux = 1 - smooth(0.12, 0.55, bumps);
+        tint(o, [86, 38, 22], creux * (0.25 + 0.45 * juice) * (1 - rim) * 0.4);
+        o.sp = 0.1 + 0.28 * juice * (0.4 + 0.6 * creux) + 0.22 * fat; o.sh = 26 + 26 * creux;
+        o.cc = 0.4 * juice * smooth(0.3, 0.8, bumps) + 0.55 * creux * juice;
         o.ss = 0.08;
         o.h = h; o.hb = 0; o.id = 1; o.k = 2;
-        // la tranche : saisie elle aussi, brun profond (plus de rose de viande crue sur le côté)
-        o.sr = 96 + 20 * smooth(0.1, 0.7, n1); o.sg = 60 + 12 * smooth(0.1, 0.7, n1); o.sb = 40;
+        if (q > 0.6) o.hr = h;
+        // la tranche : le même grain saisi (plages plus claires et plus sombres), jamais un aplat
+        // (elle prolonge la croûte de l'arrondi, dans l'ombre : plus sombre que le dessus)
+        const sg = (0.9 + 0.16 * nS(x * 9 + 9, y * 9)) * (0.92 + 0.12 * vid);
+        o.sr = (50 + 14 * smooth(0.1, 0.7, n1)) * sg; o.sg = (30 + 8 * smooth(0.1, 0.7, n1)) * sg; o.sb = 20 * sg;
       };
     });
 

@@ -4,7 +4,7 @@
 Usage : python tools/fetch-fonts.py
 Génère css/fonts.css et télécharge les fichiers .woff2 (sous-ensembles latin + latin étendu)
 ainsi que les licences de chaque famille (SIL OFL).
-Titres : Bagel Fat One (grasse et ronde) ; texte : Inter ; tampon : Alfa Slab One ; main : Gochi Hand.
+Titres : Caprasimo (esprit Cooper, chaleureuse) ; texte : Geist ; tampon : Alfa Slab One ; main : Gochi Hand.
 """
 import re
 import urllib.request
@@ -15,10 +15,10 @@ FONTS = ROOT / "assets" / "fonts"
 CSS = ROOT / "css" / "fonts.css"
 API = (
     "https://fonts.googleapis.com/css2"
-    # titres : Bagel Fat One, une linéale très grasse aux formes toutes rondes (gourmande, « bubble »)
-    "?family=Bagel+Fat+One"
-    # texte : Inter, variable (graisse et taille optique)
-    "&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800"
+    # titres : Caprasimo, une grasse à empattements doux dans l'esprit Cooper des années 70 (diner, bistrot)
+    "?family=Caprasimo"
+    # texte : Geist, linéale nette et contemporaine, variable (graisses 300 à 800)
+    "&family=Geist:wght@300..800"
     # le tampon « frites maison » ; l'écriture à la main
     "&family=Alfa+Slab+One&family=Gochi+Hand"
     "&display=swap"
@@ -26,8 +26,8 @@ API = (
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
 KEEP = {"latin", "latin-ext"}
 LICENSES = {
-    "bagel-fat-one": "https://raw.githubusercontent.com/google/fonts/main/ofl/bagelfatone/OFL.txt",
-    "inter": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt",
+    "caprasimo": "https://raw.githubusercontent.com/google/fonts/main/ofl/caprasimo/OFL.txt",
+    "geist": "https://raw.githubusercontent.com/google/fonts/main/ofl/geist/OFL.txt",
     "gochi-hand": "https://raw.githubusercontent.com/google/fonts/main/ofl/gochihand/OFL.txt",
     "alfa-slab-one": "https://raw.githubusercontent.com/google/fonts/main/ofl/alfaslabone/OFL.txt",
 }

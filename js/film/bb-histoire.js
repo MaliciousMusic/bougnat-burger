@@ -1495,7 +1495,7 @@
       const tb = el('text', { x: 95, y: -30, 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif', 'font-weight': 700, 'font-size': 8.5, fill: '#6B4A2A', 'letter-spacing': 2.4, opacity: 0.85 }, S.kraft);
       tb.textContent = 'BOUGNAT BURGER';
       logo(S.kraft, 95, 8, 0.72, '#8F6A3E');
-      const te = el('text', { x: 95, y: 72, 'text-anchor': 'middle', 'font-family': "'Bagel Fat One', Arial, sans-serif", 'font-size': 18, fill: '#6B4A2A' }, S.kraft);
+      const te = el('text', { x: 95, y: 72, 'text-anchor': 'middle', 'font-family': "'Caprasimo', Georgia, serif", 'font-size': 18, fill: '#6B4A2A' }, S.kraft);
       te.textContent = 'à emporter';
       el('path', { d: 'M160 -20Q172 -14 170 -2', fill: 'none', stroke: '#8F6A3E', 'stroke-width': 1.6 }, S.kraft);
       el('circle', { cx: 170, cy: 5, r: 7.5, fill: 'none', stroke: C.vert, 'stroke-width': 3.4 }, S.kraft);
@@ -2202,7 +2202,11 @@
       const k = (1 - seg(u, 0.15, 1)) * 7;
       F.G.setAttribute('transform', tr(300 + Math.sin(t * 50) * k, 590 + Math.cos(t * 43) * k, 0, z));
       const p = back(seg(u, 0.05, 0.25));
-      this.rig.poseFace(F, { bg: [-62, -30, -150, -160], bd: [62, -30, 150, -160], jambes: [-34, -110, 190, 34, 110, 190], peur: p, bouche: lerp(3, 16, p), boucheL: lerp(12, 16, p), casq: Math.sin(t * 30) * 6, casqY: -26 * p, sac: true, cordon: 'libre' });
+      // les mains se plaquent sur les joues : la panique se lit d'un coup d'œil (bras levés, on croirait qu'il jubile)
+      const mains = ease(seg(u, 0.08, 0.3));
+      this.rig.poseFace(F, { bg: [-62, -30, lerp(-150, -50, mains), lerp(-160, -70, mains)], bd: [62, -30, lerp(150, 50, mains), lerp(-160, -70, mains)],
+        mainG: 'ouverte', mainD: 'ouverte', jambes: [-34, -110, 190, 34, 110, 190], peur: p, bouche: lerp(3, 15, p), boucheL: lerp(12, 11, p),
+        casq: Math.sin(t * 30) * 6, casqY: -26 * p, sac: true, cordon: 'libre' });
       // les traits de choc qui clignotent autour du cadre
       show(S.choc, u > 0.04);
       const fl = Math.floor(t * 24);
@@ -2217,7 +2221,9 @@
       setA(S.boisson.liquide, 'transform', ''); fondu(S.boisson.mousse, 1);
       S.frites.liste.forEach((fr) => show(fr, true));
       // la trajectoire : une courbe qui passe par les trois objets, puis revient au centre
-      const way = [[60, 620], [170, 330], [430, 250], [480, 500], [300, 430]];
+      // (le personnage à 1,4 : à 0,95 il se perdait dans le ciel ; la courbe est resserrée d'autant)
+      const way = [[90, 640], [190, 360], [410, 280], [450, 500], [300, 450]];
+      const ZP = 1.4;
       const k = ease(u) * (way.length - 1), i = Math.min(way.length - 2, Math.floor(k)), v = k - i;
       const a = way[i], b = way[i + 1];
       const x = lerp(a[0], b[0], ease(v)), y = lerp(a[1], b[1], ease(v));
@@ -2225,17 +2231,17 @@
       const P = S.profil;
       const fin = ease(seg(u, 0.78, 0.95));
       const rot = lerp(cap, -8, fin);
-      P.G.setAttribute('transform', tr(x, y, rot, 0.95));
+      P.G.setAttribute('transform', tr(x, y, rot, ZP));
       this.rig.poseProfil(P, mix(this.P.tend, this.P.calin, fin), t);
       // chaque objet flotte jusqu'à son passage, puis se range contre lui
       const rr = (rot * Math.PI) / 180;
-      const toS = (lx, ly) => [x + (lx * Math.cos(rr) - ly * Math.sin(rr)) * 0.95, y + (lx * Math.sin(rr) + ly * Math.cos(rr)) * 0.95];
-      const objets = [[S.burger, [170, 290], 0.22, [95, 34]], [S.frites, [430, 205], 0.47, [60, 30]], [S.boisson, [485, 450], 0.72, [125, 24]]];
+      const toS = (lx, ly) => [x + (lx * Math.cos(rr) - ly * Math.sin(rr)) * ZP, y + (lx * Math.sin(rr) + ly * Math.cos(rr)) * ZP];
+      const objets = [[S.burger, [190, 320], 0.22, [95, 34]], [S.frites, [410, 235], 0.47, [60, 30]], [S.boisson, [455, 455], 0.72, [125, 24]]];
       objets.forEach(([O, pos, tPrise, rangement], j) => {
         const pris = ease(seg(u, tPrise - 0.04, tPrise + 0.08));
         const flotte = [pos[0] + Math.sin(t * 2 + j) * 12, pos[1] + Math.cos(t * 1.7 + j) * 10];
         const cible = toS(rangement[0], rangement[1]);
-        place(O.g, lerp(flotte[0], cible[0], pris), lerp(flotte[1], cible[1], pris), lerp(t * 60 * (j % 2 ? -1 : 1), rot, pris), lerp(1.2, 0.8, pris));
+        place(O.g, lerp(flotte[0], cible[0], pris), lerp(flotte[1], cible[1], pris), lerp(t * 60 * (j % 2 ? -1 : 1), rot, pris), lerp(1.6, 1.15, pris));
       });
     }
     /* ---------- 10 · Tout manger : face, à toute vitesse ---------- */
@@ -2461,7 +2467,9 @@
     _iris(t, u, setIris) {
       this._crunch(t, 1);
       const face = [300, 360 + (530 - 96 * 0.95 - 434) * 2.1];
-      setIris([face[0], face[1], lerp(900, 0, ease(seg(u, 0, 0.8)))]);
+      // à la manière des fins de dessin animé : l'iris se pose sur son visage le temps d'un sourire, puis se ferme
+      const r = u < 0.32 ? lerp(900, 150, ease(seg(u, 0, 0.32))) : lerp(150, 0, easeIn(seg(u, 0.62, 0.86)));
+      setIris([face[0], face[1], r]);
     }
 
     /* la scène « ciel » de profil (plan 9) : parallaxe de la chaîne, cadre penché */

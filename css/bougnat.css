@@ -2,7 +2,7 @@
    Bougnat Burger — l'identité : l'affiche d'Auvergne, la nuit tombée.
    Fond charbon (brun-noir, jamais gris), texte crème, le vert du logo en signature.
    Deux motifs : le hublot (la fenêtre ronde de la salle, jante verte) et la ligne des
-   Puys (du Pariou au puy de Dôme et son antenne). Titres en Bagel Fat One (ronde), texte en Inter, icônes tamponnées.
+   Puys (du Pariou au puy de Dôme et son antenne). Titres en Caprasimo (esprit Cooper), texte en Geist, icônes tamponnées.
    ========================================================================== */
 
 :root {
@@ -43,11 +43,11 @@
   --shadow: 0 1px 0 rgba(255, 240, 210, 0.04) inset, 0 14px 30px -18px rgba(0, 0, 0, 0.9);
   --shadow-lg: 0 30px 60px -24px rgba(0, 0, 0, 0.95);
 
-  /* titres : Bagel Fat One, une linéale très grasse aux formes toutes rondes (gourmande) ; une seule graisse :
-     jamais de gras ni d'italique synthétiques. Texte : Inter, partout (net, très lisible en petit) */
-  --f-display: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  /* titres : Caprasimo, grasse à empattements doux dans l'esprit Cooper des années 70 (diner, bistrot) ; une seule
+     graisse : jamais de gras ni d'italique synthétiques. Texte : Geist, partout (nette, contemporaine, lisible en petit) */
+  --f-display: 'Caprasimo', 'Cooper Black', Georgia, serif;
   --w-display: 400;
-  --f-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-ui: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -80,8 +80,8 @@ body {
   font-family: var(--f-ui);
   font-size: 16px;
   line-height: 1.5;
-  font-feature-settings: 'kern', 'liga', 'cv11'; /* Inter : le « a » à un étage, plus rond */
-  font-synthesis: none; /* Bagel Fat One n'a ni gras ni italique : on ne les fabrique pas */
+  font-feature-settings: 'kern', 'liga';
+  font-synthesis: none; /* Caprasimo n'a ni gras ni italique : on ne les fabrique pas */
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -302,8 +302,8 @@ a { color: inherit; }
 #accueil .view-scroll { position: relative; padding-top: 0; }
 .view-scroll::-webkit-scrollbar { display: none; }
 
-h1, h2, h3, .p-name { letter-spacing: 0.005em; } /* la police ronde respire un peu */
-/* titres : Bagel Fat One, soulignés par la ligne des Puys qui se dessine */
+h1, h2, h3, .p-name { letter-spacing: 0; }
+/* titres : Caprasimo, soulignés par la ligne des Puys qui se dessine */
 .view-head { padding: var(--e3) 0 var(--e5); }
 .view-head h2, .sec-head h2 {
   position: relative;
@@ -1531,9 +1531,9 @@ li.ecarte .ecarte-ic b { font-size: 30px; }
 .resa-groupe .btn span, .resa-groupe .btn small { white-space: nowrap; text-align: left; }
 .resa-groupe .btn small { font: 650 13.5px/1 var(--f-ui); opacity: 0.85; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
-/* le chinois : les idéogrammes n'existent ni en Bagel Fat One ni en Inter → polices du système, en gras pour les titres
+/* le chinois : les idéogrammes n'existent ni en Caprasimo ni en Geist → polices du système, en gras pour les titres
    (font-synthesis-weight: none : pas d'épaississement artificiel) */
-:lang(zh) { --f-display: 'Bagel Fat One', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif; --f-ui: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', system-ui, sans-serif; }
+:lang(zh) { --f-display: 'Caprasimo', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif; --f-ui: 'Geist', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', system-ui, sans-serif; }
 :lang(zh) :is(h1, h2, h3, h4, legend, .p-name, .ardoise-state, .splash-go, .ticket h3, .avis-quote p, .day b) { font-weight: 700; font-synthesis-weight: none; }
 :lang(zh) .kicker, :lang(zh) .choix legend { letter-spacing: 0.08em; }
 

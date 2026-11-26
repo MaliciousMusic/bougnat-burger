@@ -1,7 +1,7 @@
 /* ==========================================================================
    Bougnat Burger — l'ouverture, avec LEUR logo : le volcan vert peint au pinceau et son contour
    blanc, vectorisés tels quels (js/bb-logo.js), posés sur un écusson charbon comme sur leur
-   enseigne. « BOUGNAT » et « BURGER » s'enroulent autour, en Bagel Fat One, grasse et ronde.
+   enseigne. « BOUGNAT » et « BURGER » s'enroulent autour, en Caprasimo, grasse et chaleureuse.
    Muette (le site n'a plus de son : seulement des vibrations, au doigt) et sans bouton :
    · l'écusson descend se poser sur le paysage, son ombre de contact se resserre sous lui ;
    · le vert se peint d'un coup de pinceau, puis le contour blanc ;
@@ -14,9 +14,9 @@
   const BB = (window.BB = window.BB || {});
   const S = (tag, attrs, parent) => BB.svg(tag, attrs, parent);
 
-  // Bagel Fat One : des lettres grasses et toutes rondes, gourmandes
+  // Caprasimo : des lettres grasses aux empattements doux, esprit Cooper
   const FONTS = {
-    bagel: { family: 'Bagel Fat One', size: 40, spacing: 2, cap: 0.72, weight: 400 },
+    titre: { family: 'Caprasimo', size: 40, spacing: 2, cap: 0.72, weight: 400 },
   };
 
   const CX = 200, CY = 200;   // centre de l'écusson (viewBox 400 × 400)
@@ -220,7 +220,7 @@
     try { seen = sessionStorage.getItem('bb:intro') === '1'; } catch (e) { /* navigation privée */ }
     if ((seen && !params.has('intro')) || !BB.LOGO) { el.remove(); onDone && onDone(); return; }
 
-    const font = FONTS.bagel;
+    const font = FONTS.titre;
 
     let finished = false;
     const finish = () => {
