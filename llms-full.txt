@@ -191,11 +191,17 @@ Sur la carte, un filtre « femme enceinte » signale le lait cru, la charcuterie
 Un point par personne et par venue, en montrant son QR code au comptoir. Cinq cadeaux : un café (1 point), un demi (3 points), une pinte (6 points), le mug du Bougnat (9 points), le t-shirt du Bougnat (12 points).
 
 ## Questions fréquentes
+### Où manger un bon burger à Clermont-Ferrand ?
+Au Bougnat Burger, 10 boulevard Léon-Malfreyt, en centre-ville près de la place de Jaude : des burgers faits maison depuis 2012, avec quatre fromages AOP d'Auvergne (Saint-Nectaire fermier, Cantal, Salers, Bleu d'Auvergne), du steak haché bouchère et des frites maison. Noté 4,6/5 sur Google (2 039 avis au 27 septembre 2026).
+
 ### Où se trouve le Bougnat Burger à Clermont-Ferrand ?
 Au 10 boulevard Léon-Malfreyt, 63000 Clermont-Ferrand, en centre-ville : à quelques minutes à pied de la place de Jaude (tram A, arrêt Jaude), à deux pas du jardin Lecoq et du musée Bargoin.
 
 ### Quand est-ce ouvert, le samedi soir aussi ?
 Du mercredi au samedi, midi et soir : de 11h30 à 14h, puis de 18h30 à 22h (22h15 le vendredi et le samedi). Fermé le dimanche, le lundi et le mardi.
+
+### Le Bougnat Burger est-il ouvert le dimanche ou le lundi ?
+Non : il est fermé le dimanche, le lundi et le mardi. Il est ouvert du mercredi au samedi, de 11h30 à 14h et de 18h30 à 22h (22h15 le vendredi et le samedi).
 
 ### Peut-on prendre un burger à emporter ?
 Oui : burgers, grillades, salades, wraps et menu enfant, tels qu'à la carte, avec les canettes et les bières en bouteille. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le 07 60 12 00 63. On commande dans l'onglet Commander ; en livraison, avec Uber Eats, Deliveroo ou Raboule.
@@ -220,6 +226,12 @@ De 15,90 € (Ti' Vegetario) à 21,90 € (Ti' Mefiano), frites maison et salade
 
 ### Comment réserver une table ?
 Dans l'onglet Réserver : le jour, midi ou soir, l'heure et le nombre de couverts ; le restaurant confirme par SMS. À partir de 10 personnes, appelez le 07 60 12 00 63.
+
+### Y a-t-il un menu enfant ?
+Oui : Lo Petiot, pour les moins de 12 ans, à 13,90 € : un petit burger ou un steak haché, avec frites maison et salade, puis une glace et un sirop.
+
+### Y a-t-il une terrasse ?
+Oui, aux beaux jours : on peut manger en terrasse, boulevard Léon-Malfreyt.
 
 ### Comment marche la carte de fidélité ?
 Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café dès 1 point, un demi à 3, une pinte à 6, le mug du Bougnat à 9 et le t-shirt à 12. La carte se crée dans l'onglet Fidélité.
