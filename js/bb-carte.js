@@ -802,6 +802,27 @@
     });
   }
 
+  /* ---------- « Ce qu'il y a dans le pain » (accueil, « Nous ») : le Ti' Mefia Te du moteur 3D, en éclaté ----------
+     Le moteur ne se charge qu'à l'approche du bloc ; le burger se compose, s'écarte en étiquetant ses ingrédients et se
+     ré-assemble, en boucle tant qu'il est à l'écran (à l'arrêt sinon). En attendant : sa vignette. */
+  function terroir3D() {
+    const host = document.getElementById('tf-burger');
+    if (!host || !('IntersectionObserver' in window)) return;
+    let b = null;
+    const monterB = () => {
+      if (b) return;
+      const it = byId.get('mefia-te');
+      if (!it) return;
+      b = mountBurger(host, it, { size: 'hero', labels: true, interactive: true, autoplay: !BB.reduced, float: true, shadows: true });
+      if (b) { host.classList.add('is-3d'); if (BB.reduced) b.explode = 1; }
+    };
+    new IntersectionObserver((es) => {
+      const vu = es[0].isIntersecting;
+      if (vu && !b) chargerMoteur().then(monterB);
+      else if (b && !BB.reduced) { if (vu) b.play(); else b.stop(); }
+    }, { rootMargin: '300px 0px' }).observe(host);
+  }
+
   BB.carte = {
     init() {
       try { document.fonts.load("12px 'Alfa Slab One'"); } catch (e) { /* la police du tampon, chargée d'avance */ }
@@ -821,6 +842,7 @@
       appliquerFiltres();
       initFiltres();
       renderSignatures();
+      terroir3D();
       spy();
       initSheet();
       BB.on('lang', () => {

@@ -34,4 +34,4 @@ Allow: /llms-full.txt
 Disallow: /tools/
 Disallow: /lab/
 
-Sitemap: https://maliciousmusic.github.io/bougnat-burger/sitemap.xml
+Sitemap: https://www.bougnatburger.fr/sitemap.xml

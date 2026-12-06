@@ -61,6 +61,22 @@
     const sc = $('#accueil .view-scroll');
     if (sc) sc.addEventListener('scroll', barreSurFilm, { passive: true });
     barreSurFilm();
+    // la barre du haut se cache quand on descend, revient dès qu'on remonte (et toujours en haut de page,
+    // menu des langues ouvert, ou fiche ouverte) ; sur ordinateur, les onglets qu'elle porte suivent
+    const app = $('#app');
+    if (!app) return;
+    const cacher = (on) => app.classList.toggle('barre-cachee', on);
+    document.querySelectorAll('.view-scroll').forEach((v) => {
+      let avant = v.scrollTop;
+      v.addEventListener('scroll', () => {
+        const y = v.scrollTop, d = y - avant;
+        if (Math.abs(d) < 6) return;
+        avant = y;
+        const ouvert = document.querySelector('.lang-choix.is-open, .sheet.is-open');
+        cacher(d > 0 && y > 140 && !ouvert);
+      }, { passive: true });
+    });
+    BB.on && BB.on('view', () => cacher(false));
   }
 
   /* ---------- onglets ---------- */
