@@ -32,6 +32,8 @@
   /* le couchant de l'affiche (illustrations, reflets) */
   --peche: #F2B48C;
   --rose: #E7B8AC;
+  --allerg: #E0928A;      /* les allergènes : un rouge rosé, mat, voisin du rose (jamais un rouge d'alerte) */
+  --allerg-rgb: 224, 146, 138;
   --soleil: #F9DE9E;
   --ciel: #9FBBCB;
   --braise: #E5673A;      /* rare : le piment, les alertes */
@@ -657,6 +659,7 @@ h1, h2, h3, .p-name { letter-spacing: 0; }
 .menu-sec > p.sec-note { margin: calc(-1 * var(--e1)) 0 var(--e4); color: var(--ink-2); font-size: 14.5px; line-height: 1.5; max-width: 40ch; }
 
 .grid-burgers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-plats + .list-items, .grid-burgers + .list-items { margin-top: 12px; } /* (les cartes illustrées, puis la liste : un espace entre les deux) */
 .bcard {
   position: relative;
   display: flex;
@@ -680,6 +683,7 @@ h1, h2, h3, .p-name { letter-spacing: 0; }
 .tag { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--r-sm); background: rgba(15, 11, 8, 0.72); color: var(--pomme); box-shadow: inset 0 0 0 1px var(--line); }
 .tag svg { width: 17px; height: 17px; }
 .tag.hot { color: var(--braise); }
+.tag.allerg { color: var(--allerg); }
 
 .price { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; font: 800 15px/1 var(--f-ui); font-variant-numeric: tabular-nums; }
 .price .p-main { padding: 6px 10px; border-radius: var(--r-sm); background: var(--pomme); color: var(--pomme-encre); }
@@ -782,6 +786,12 @@ h1, h2, h3, .p-name { letter-spacing: 0; }
   transition: transform 0.8s var(--ease-spring), opacity 0.5s var(--ease);
 }
 .sig-card::before { --d: 184px; }
+/* boissons et desserts : leurs images sont fines (verres, bouteilles, assiettes) ; un simple halo chaud derrière,
+   sans trame, les détache mieux que le nuage de points */
+#m-boissons .bcard::before, #m-desserts .bcard::before {
+  background: radial-gradient(ellipse 62% calc(var(--d) * 0.55) at 50% calc(var(--d) * 0.5), rgba(249, 222, 158, 0.22), rgba(242, 180, 140, 0.08) 55%, transparent 80%);
+  -webkit-mask: none; mask: none;
+}
 .bcard.reveal:not(.is-in)::before, .reveal:not(.is-in) .sig-card::before { transform: scale(0.4); opacity: 0; }
 .bcard .vis::after, .sig-card .vis::after { content: none; }
 /* les plats figés flottent : un léger balancement droite-gauche, transform seul (sur le compositeur), chacun à son rythme */
@@ -1194,18 +1204,31 @@ legend { float: left; width: 100%; white-space: nowrap; font: var(--w-display) c
 
 /* ---------- les filtres de la carte : grossesse et les 14 allergènes ---------- */
 .filtres { margin: 0 0 var(--e5); }
-.filtres-titre { margin: 0 0 var(--e2); font: 700 12px/1.2 var(--f-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--creme-3); }
-.filtres-rang {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  margin: 0 calc(-1 * var(--gut));
-  padding: 2px var(--gut) 6px;
-  scrollbar-width: none;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 28px), transparent);
-  mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 28px), transparent);
+.filtres-titre { margin: 0 0 var(--e3); font: 700 12px/1.2 var(--f-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--creme-3); }
+/* le bouton qui déplie la grille (il porte le nombre de filtres cochés) */
+.filtres-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 42px; padding: 0 14px 0 11px;
+  border: 0; border-radius: var(--r-btn);
+  background: rgba(var(--allerg-rgb), 0.1);
+  box-shadow: inset 0 0 0 1.2px rgba(var(--allerg-rgb), 0.45);
+  color: var(--creme); font: 650 14px/1 var(--f-ui);
+  transition: background 0.2s, transform 0.18s var(--ease);
 }
-.filtres-rang::-webkit-scrollbar { display: none; }
+.filtres-btn svg { width: 20px; height: 20px; color: var(--allerg); }
+.filtres-btn::after { content: ''; width: 7px; height: 7px; margin: -3px 2px 0 2px; border-right: 2px solid var(--creme-3); border-bottom: 2px solid var(--creme-3); transform: rotate(45deg); transition: transform 0.3s var(--ease); }
+.filtres.is-open .filtres-btn::after { transform: rotate(-135deg); margin-top: 4px; }
+.filtres-btn:hover { background: rgba(var(--allerg-rgb), 0.16); }
+.filtres-btn:active { transform: scale(0.97); }
+.filtres-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--allerg); color: #2A1210; font: 800 12px/20px var(--f-ui); text-align: center; }
+/* la grille, repliée par défaut */
+.filtres-panneau { display: none; margin-top: var(--e3); }
+.filtres.is-open .filtres-panneau { display: block; animation: filtres-ouvre 0.3s var(--ease) both; }
+@keyframes filtres-ouvre { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .filtres.is-open .filtres-panneau { animation: none; } }
+.filtres-rang { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.filtres-rang .filtre { width: 100%; min-width: 0; }
+.filtres-rang .filtre span { overflow: hidden; text-overflow: ellipsis; }
 .filtre {
   flex: none;
   display: inline-flex;
@@ -1222,19 +1245,19 @@ legend { float: left; width: 100%; white-space: nowrap; font: var(--w-display) c
   white-space: nowrap;
   transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.18s var(--ease);
 }
-.filtre svg { width: 21px; height: 21px; color: var(--olive-clair); transition: color 0.2s; }
+.filtre svg { width: 21px; height: 21px; color: var(--allerg); transition: color 0.2s; }
 .filtre:active { transform: scale(0.94); }
-/* coché : le tampon rouge brique, comme une mise en garde */
-.filtre[aria-pressed="true"] { background: rgba(229, 103, 58, 0.16); color: var(--creme); box-shadow: inset 0 0 0 1.5px rgba(229, 103, 58, 0.75); }
-.filtre[aria-pressed="true"] svg { color: #F08A62; animation: tampon 0.4s var(--ease-spring); }
+/* coché : le tampon rouge rosé, comme une mise en garde douce */
+.filtre[aria-pressed="true"] { background: rgba(var(--allerg-rgb), 0.16); color: var(--creme); box-shadow: inset 0 0 0 1.5px rgba(var(--allerg-rgb), 0.75); }
+.filtre[aria-pressed="true"] svg { color: var(--allerg); animation: tampon 0.4s var(--ease-spring); }
 .filtre.f-enceinte svg { color: var(--rose); }
 .filtre.f-enceinte[aria-pressed="true"] { background: rgba(231, 184, 172, 0.18); box-shadow: inset 0 0 0 1.5px rgba(231, 184, 172, 0.8); }
 .filtre.f-enceinte[aria-pressed="true"] svg { color: var(--rose); }
 .filtres-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: var(--e2) 0 0; font-size: 12.5px; line-height: 1.35; color: var(--creme-3); }
 .filtres-raz { flex: none; padding: 6px 0; border: 0; background: none; color: var(--pomme); font: 650 13px/1 var(--f-ui); text-decoration: underline; text-underline-offset: 3px; }
 /* le rappel dans la rangée collante des rubriques */
-.chip-filtre { gap: 3px; padding: 0 13px 0 9px; background: rgba(229, 103, 58, 0.16); box-shadow: inset 0 0 0 1.5px rgba(229, 103, 58, 0.7); }
-.chip-filtre svg { width: 18px; height: 18px; color: #F08A62; }
+.chip-filtre { gap: 3px; padding: 0 13px 0 9px; background: rgba(var(--allerg-rgb), 0.16); box-shadow: inset 0 0 0 1.5px rgba(var(--allerg-rgb), 0.7); }
+.chip-filtre svg { width: 18px; height: 18px; color: var(--allerg); }
 .chip-filtre span { margin-left: 4px; }
 
 /* ce qui ne convient pas : à 20 %, le symbole en gros au centre */
@@ -1250,9 +1273,9 @@ legend { float: left; width: 100%; white-space: nowrap; font: var(--w-display) c
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #F08A62;
+  color: var(--allerg);
   background: rgba(15, 11, 8, 0.72);
-  box-shadow: 0 0 0 2px rgba(229, 103, 58, 0.85), 0 0 0 5px rgba(15, 11, 8, 0.5);
+  box-shadow: 0 0 0 2px rgba(var(--allerg-rgb), 0.85), 0 0 0 5px rgba(15, 11, 8, 0.5);
   translate: -50% -58%; /* (propre : l'animation du tampon, elle, joue sur transform) */
   pointer-events: none;
   animation: tampon 0.42s var(--ease-spring) both;
@@ -1617,7 +1640,7 @@ li.sur-place .item .price .p-alt { color: var(--creme-2); }
   .tab-dot { top: 8px; right: 8px; }
 
   /* les vues : la colonne centrée, plus de place pour la barre d'onglets en bas */
-  .view-scroll { padding: calc(var(--top-h) + var(--safe-t) + 24px) var(--px) 96px; scrollbar-width: thin; }
+  .view-scroll { padding: calc(var(--top-h) + var(--safe-t) + 24px) var(--px) 96px; }
   .view-head { padding-top: var(--e5); }
   .view-head h2 { font-size: 48px; }
   .view-head p { max-width: 60ch; font-size: 17.5px; }
@@ -1628,12 +1651,18 @@ li.sur-place .item .price .p-alt { color: var(--creme-2); }
     padding-top: calc(var(--top-h) + var(--safe-t) + 28px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(380px, 500px);
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: min-content auto min-content; /* (min-content : avec auto 1fr, Chrome laissait la 1re rangée à 0 et l'ardoise dépliée chevauchait le titre) */
     column-gap: 64px;
     align-content: start;
   }
   #accueil .view-scroll > * { grid-column: 1 / -1; }
   #accueil .ardoise { position: relative; top: auto; left: auto; right: auto; grid-column: 1; grid-row: 1; align-self: start; max-width: 460px; }
+  /* les horaires sont dépliés d'office : sur grand écran, la place est là ; plus de bouton à déplier */
+  #accueil .ardoise { background: rgba(35, 26, 20, 0.86); border-radius: 18px; }
+  #accueil .ardoise-week { max-height: none; }
+  #accueil .week { transform: none; opacity: 1; }
+  #accueil .ardoise-face { pointer-events: none; cursor: default; }
+  #accueil .ardoise-more { display: none; }
   #accueil .film {
     grid-column: 2; grid-row: 1 / span 3;
     margin: 0;
@@ -1644,8 +1673,8 @@ li.sur-place .item .price .p-alt { color: var(--creme-2); }
     box-shadow: 0 0 0 1.5px rgba(150, 193, 36, 0.55), 0 0 0 7px rgba(124, 138, 58, 0.18), 0 40px 80px -40px #000;
   }
   #accueil .film::before { display: none; }
-  #accueil .accroche { grid-column: 1; grid-row: 2; align-self: end; margin: 32px 0 32px; }
-  #accueil .accroche h1 { font-size: clamp(48px, 4.6vw, 68px); line-height: 1.02; margin-bottom: 20px; }
+  #accueil .accroche { grid-column: 1; grid-row: 2; align-self: end; margin: 26px 0 26px; }
+  #accueil .accroche h1 { font-size: clamp(42px, 3.9vw, 58px); line-height: 1.02; margin-bottom: 16px; }
   #accueil .accroche p { font-size: 18px; line-height: 1.6; max-width: 46ch; }
   #accueil .quick { grid-column: 1; grid-row: 3; align-self: end; margin: 0; max-width: 560px; }
   .quick-btn { height: 64px; font-size: 15.5px; }

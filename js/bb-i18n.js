@@ -163,6 +163,7 @@
     'fid.visits': 'My visits',
     'fid.demo': 'Demo: for real, it is the counter\'s scans that move the bougnat forward. To try it, simulate a visit:',
     'fid.delete': 'Delete my card',
+    'filtres.btn': 'Allergens and pregnancy',
     'filtres.title': 'Allergies, pregnancy: tap what applies to you',
   };
 

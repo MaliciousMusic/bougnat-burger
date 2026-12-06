@@ -259,7 +259,7 @@
     const t = [];
     const tag = (cls, txt, ic) => `<span class="${cls}" role="img" title="${esc(txt)}" aria-label="${esc(txt)}">${icon(ic + '-net')}</span>`; // sans encre : elles sont des dizaines
     if (item.veggie) t.push(tag('tag', BB.t('veggie'), 'i-feuille'));
-    if (item.raw) t.push(tag('tag', BB.t('raw'), 'i-lait-cru'));
+    if (item.raw) t.push(tag('tag allerg', BB.t('raw'), 'i-lait-cru')); // (le lait cru : un allergène, en rose)
     if (item.spicy) t.push(tag('tag hot', BB.t('spicy'), 'i-piment'));
     if (item.homemade) t.push(tag('tag', BB.t('homemade'), 'i-dessert'));
     if (item.local) t.push(tag('tag', BB.t('local'), 'i-pin'));
@@ -421,7 +421,7 @@
       note = el('div', 'filtres-note');
       note.id = 'filtres-note';
       note.setAttribute('aria-live', 'polite');
-      rang.after(note);
+      $('#filtres-panneau').after(note);
     }
   }
   function appliquerFiltres() {
@@ -460,9 +460,25 @@
       r.setAttribute('aria-label', BB.t('fActifsLong', { a: BB.liste([...filtres].map(nomFiltre)) }));
     }
   }
+  // le bouton « Allergènes et grossesse » déplie la grille ; il porte le nombre de filtres cochés
+  function ouvrirFiltres(on) {
+    const box = $('#filtres'), btn = $('#filtres-titre');
+    if (!box || !btn) return;
+    box.classList.toggle('is-open', on);
+    btn.setAttribute('aria-expanded', String(on));
+  }
+  function compterFiltres() {
+    const n = $('#filtres-n');
+    if (!n) return;
+    n.hidden = !filtres.size;
+    n.textContent = String(filtres.size);
+  }
   function initFiltres() {
     const box = $('#filtres');
     if (!box) return;
+    compterFiltres();
+    if (filtres.size) ouvrirFiltres(true);
+    $('#filtres-titre').addEventListener('click', () => ouvrirFiltres(!box.classList.contains('is-open')));
     box.addEventListener('click', (e) => {
       const b = e.target.closest('[data-filtre]');
       if (b) {
@@ -475,12 +491,14 @@
         box.querySelectorAll('[data-filtre]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
       } else return;
       BB.store.set('filtres', [...filtres]);
+      compterFiltres();
       appliquerFiltres();
     });
     // le rappel des filtres (rangée des rubriques) ramène aux filtres
     $('#chips').addEventListener('click', (e) => {
       if (!e.target.closest('.chip-filtre')) return;
       e.stopPropagation();
+      ouvrirFiltres(true);
       const sc = $('#carte-scroll');
       if (sc) sc.scrollTo({ top: Math.max(0, box.offsetTop - 70 - barreH()), behavior: BB.reduced ? 'auto' : 'smooth' });
     }, true);

@@ -164,6 +164,7 @@
       'fid.visits': '我的到店记录',
       'fid.demo': '演示版：正式版中，是柜台扫码让 bougnat 前进。想试试的话，模拟一次到店：',
       'fid.delete': '删除我的会员卡',
+      'filtres.btn': '过敏原与孕期',
       'filtres.title': '过敏、怀孕：点选与你有关的项目',
     },
     dyn: {

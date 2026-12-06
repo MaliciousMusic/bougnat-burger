@@ -157,6 +157,7 @@
       'fid.visits': 'Mis visitas',
       'fid.demo': 'Maqueta: en la versión real, son los escaneos de la barra los que hacen avanzar al bougnat. Para probar, simula una visita:',
       'fid.delete': 'Eliminar mi tarjeta',
+      'filtres.btn': 'Alérgenos y embarazo',
       'filtres.title': 'Alergias, embarazo: toca lo que te afecta',
     },
     dyn: {
