@@ -47,7 +47,7 @@
 (function () {
   'use strict';
   const BB = (window.BB = window.BB || {});
-  const K = { cmd: 'commandes', resa: 'resas', carte: 'carte-reglages', regl: 'reglages', camp: 'sms-campagnes', journal: 'sms-journal' };
+  const K = { cmd: 'commandes', resa: 'resas', carte: 'carte-reglages', plats: 'carte-plats', regl: 'reglages', camp: 'sms-campagnes', journal: 'sms-journal', stats: 'stats', equipe: 'equipe' };
 
   const lire = (k, d) => BB.store.get(k, d) || d;
   const ecrire = (k, v) => BB.store.set(k, v);
@@ -153,11 +153,34 @@
   tous().forEach((it) => {
     ORIG.prix[it.id] = { price: it.price, double: it.double, variants: (it.variants || []).reduce((o, v) => { o[v.id] = v.price; return o; }, {}), allergens: it.allergens };
   });
+  // les photos d'origine (bb-data.js) : une photo posée au comptoir les remplace, sans les effacer
+  const PHOTOS0 = Object.assign({}, BB.PHOTOS || {});
+  const NOM_MAX = 50, DESC_MAX = 220;
   const carte = {
     // les réglages de tous les plats
     reglages() { return ok(lire(K.carte, {})); },
-    origine(id) { return copie(ORIG.prix[id] || null); },
-    tous() { return [...ORIG.burgers, ...ORIG.autres]; },
+    /* Les plats ajoutés au comptoir (un burger du mois, un dessert de saison…) :
+       [{ id: 'n-XXXXX', cat, nom, desc, price, surPlace, cree }] — ils prennent place dans leur rubrique, sur le site. */
+    plats() { return ok(lire(K.plats, [])); },
+    ajouter(p) {
+      const nom = texte(p && p.nom, NOM_MAX);
+      const price = Math.round(Number(p && p.price) * 100) / 100;
+      if (!nom) return non('Il faut un nom');
+      if (!(price > 0 && price < 1000)) return non('Prix invalide');
+      const cats = (BB.CATS || []).map((c) => c.id).filter((c) => c !== 'burgers');
+      const cat = cats.includes(p.cat) ? p.cat : cats[0];
+      const l = lire(K.plats, []);
+      const n = { id: 'n-' + alea(5).toLowerCase(), cat, nom, desc: texte(p.desc, DESC_MAX), price, surPlace: !!p.surPlace, cree: maintenant() };
+      l.push(n);
+      ecrire(K.plats, l);
+      return ok(n);
+    },
+    retirer(id) { ecrire(K.plats, lire(K.plats, []).filter((x) => x.id !== id)); const all = lire(K.carte, {}); delete all[id]; ecrire(K.carte, all); return ok(true); },
+    origine(id) { const p = lire(K.plats, []).find((x) => x.id === id); return copie(ORIG.prix[id] || (p ? { price: p.price } : null)); },
+    // tous les plats (ceux de la carte, puis ceux ajoutés au comptoir, marqués nouveau)
+    tous() {
+      return [...ORIG.burgers, ...ORIG.autres, ...lire(K.plats, []).map((p) => ({ id: p.id, cat: p.cat, name: { fr: p.nom, en: p.nom }, desc: p.desc ? { fr: p.desc } : undefined, price: p.price, surPlace: p.surPlace, nouveau: true }))];
+    },
     regler(id, r) {
       const all = lire(K.carte, {});
       const v = Object.assign({}, all[id] || {}, r);
@@ -185,12 +208,26 @@
         });
         it._epuise = r.epuise === j || (!!it.variants && it.variants.every((v) => v._epuise));
         it._allergenes = Array.isArray(r.allergenes) ? r.allergenes.slice() : null;
+        // le nom et la description réécrits au comptoir (en français ; les autres langues gardent l'original)
+        if (!it._nom0) { it._nom0 = it.name; it._desc0 = it.desc; }
+        it.name = r.nom ? Object.assign({}, it._nom0, { fr: r.nom }) : it._nom0;
+        it.desc = r.desc ? Object.assign({}, it._desc0 || {}, { fr: r.desc }) : it._desc0;
+        if (BB.PHOTOS) { if (r.photo) BB.PHOTOS[it.id] = r.photo; else if (PHOTOS0[it.id]) BB.PHOTOS[it.id] = PHOTOS0[it.id]; else delete BB.PHOTOS[it.id]; }
+      });
+      // les plats ajoutés au comptoir, à la suite de leur rubrique
+      const nouveaux = lire(K.plats, []).map((p) => {
+        const r = R[p.id] || {};
+        const it = { id: p.id, cat: p.cat, name: { fr: r.nom || p.nom, en: r.nom || p.nom }, desc: (r.desc || p.desc) ? { fr: r.desc || p.desc, en: r.desc || p.desc } : undefined,
+          price: r.price != null ? r.price : p.price, surPlace: !!p.surPlace, nouveau: true, _epuise: r.epuise === j, _allergenes: Array.isArray(r.allergenes) ? r.allergenes.slice() : null };
+        if (BB.PHOTOS) { if (r.photo) BB.PHOTOS[p.id] = r.photo; else delete BB.PHOTOS[p.id]; }
+        return it;
       });
       const garde = (it) => !(R[it.id] && R[it.id].cache);
       if (BB.BURGER_LIST) { BB.BURGER_LIST.length = 0; ORIG.burgers.filter(garde).forEach((it) => BB.BURGER_LIST.push(it)); }
-      if (BB.MENU_OTHER) { BB.MENU_OTHER.length = 0; ORIG.autres.filter(garde).forEach((it) => BB.MENU_OTHER.push(it)); }
+      if (BB.MENU_OTHER) { BB.MENU_OTHER.length = 0; [...ORIG.autres, ...nouveaux].filter(garde).forEach((it) => BB.MENU_OTHER.push(it)); }
+      if (BB.menuItemsChanged) BB.menuItemsChanged();
     },
-    onChange(fn) { ecoute([K.carte], fn); },
+    onChange(fn) { ecoute([K.carte, K.plats], fn); },
   };
   // les allergènes réglés au comptoir remplacent ceux déduits de la recette
   if (BB.allergens && !BB.allergens._regle) {
@@ -202,9 +239,55 @@
   }
 
   /* ---------- Les réglages du restaurant ----------
-     pause : jusqu'à quand les commandes en ligne sont suspendues (ISO), ou 'service' (jusqu'à la reprise manuelle) */
+     pause : jusqu'à quand les commandes en ligne sont suspendues (ISO), ou 'service' (jusqu'à la reprise manuelle)
+     fermetures : les fermetures exceptionnelles posées au comptoir (congés, jour férié, soirée privatisée…) :
+       [{ id, du: 'AAAA-MM-JJ', au: 'AAAA-MM-JJ', service: 'tout' | 'midi' | 'soir', motif }]
+       Le site les applique partout (horaires, réservation, retrait à emporter) : BB.servicesDu (bb-hours.js).
+       PROD : GET/POST/DELETE /api/reglages/fermetures (admin pour écrire ; lecture publique). */
+  // les horaires et la capacité d'origine (bb-data.js) : un réglage du comptoir les remplace, sans les effacer
+  const INFO0 = BB.INFO ? copie({ hours: BB.INFO.hours, tableSlots: BB.INFO.tableSlots, emporter: BB.INFO.emporter, maxGuests: BB.INFO.maxGuests, groupFrom: BB.INFO.groupFrom }) : null;
+  const HH = /^([01]\d|2[0-3]):[0-5]\d$/;
+  const mn = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+  const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  // les heures de réservation d'un service : de l'ouverture à une demi-heure avant la fermeture, toutes les 30 min
+  const creneaux = (a, b) => { const o = []; for (let m = mn(a); m <= mn(b) - 30; m += 30) o.push(hm(m)); return o; };
   const reglages = {
     get() { return ok(lire(K.regl, {})); },
+    /* Les horaires de la semaine : { 0..6: [['11:30', '14:00'], ['18:30', '22:00']] } (0 = dimanche ; [] = fermé).
+       null : ceux de bb-data.js. */
+    horaires() { return copie(lire(K.regl, {}).horaires || (INFO0 && INFO0.hours)); },
+    reglerHoraires(h) {
+      const out = {};
+      for (let d = 0; d < 7; d++) {
+        const l = (h && h[d]) || [];
+        out[d] = [];
+        for (const [a, b] of l) {
+          if (!HH.test(a) || !HH.test(b) || mn(b) <= mn(a)) return non(`Horaires invalides (${['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][d]})`);
+          out[d].push([a, b]);
+        }
+        out[d].sort((x, y) => mn(x[0]) - mn(y[0]));
+      }
+      const r = lire(K.regl, {}); r.horaires = out; ecrire(K.regl, r); appliquerInfo(); return ok(out);
+    },
+    /* La capacité : { couverts: { midi, soir } (couverts au plus par service ; 0 = sans limite), attente (min de préparation
+       d'une commande), maxEnCours (commandes en cuisine au-delà desquelles on appelle), soirFerme ([jours sans retrait
+       le soir]), maxGuests (couverts d'une réservation en ligne), groupFrom (à partir de combien on appelle) } */
+    capacite() {
+      const c = lire(K.regl, {}).capacite || {};
+      const e = (INFO0 && INFO0.emporter) || {};
+      return { couverts: Object.assign({ midi: 0, soir: 0 }, c.couverts), attente: c.attente != null ? c.attente : e.attente, maxEnCours: c.maxEnCours != null ? c.maxEnCours : e.maxEnCours,
+        soirFerme: c.soirFerme || e.soirFerme || [], maxGuests: c.maxGuests || (INFO0 && INFO0.maxGuests), groupFrom: c.groupFrom || (INFO0 && INFO0.groupFrom) };
+    },
+    reglerCapacite(c) {
+      const ent = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+      const v = { couverts: { midi: ent(c.couverts && c.couverts.midi, 0, 500), soir: ent(c.couverts && c.couverts.soir, 0, 500) }, attente: ent(c.attente, 5, 120),
+        maxEnCours: ent(c.maxEnCours, 1, 50), soirFerme: (c.soirFerme || []).map(Number).filter((d) => d >= 0 && d <= 6), maxGuests: ent(c.maxGuests, 1, 200), groupFrom: ent(c.groupFrom, 2, 200) };
+      const r = lire(K.regl, {}); r.capacite = v; ecrire(K.regl, r); appliquerInfo(); return ok(v);
+    },
+    // les couverts déjà pris (demandes et confirmées) pour un jour et un service
+    couvertsPris(jour, svc) {
+      return lire(K.resa, []).filter((x) => x.jour === jour && ['demande', 'confirmee', 'venue'].includes(x.statut) && (mn(x.heure) < 16 * 60 ? 'midi' : 'soir') === svc).reduce((s, x) => s + (Number(x.couverts) || 0), 0);
+    },
     regler(r) { const v = Object.assign(lire(K.regl, {}), r); Object.keys(v).forEach((k) => v[k] == null && delete v[k]); ecrire(K.regl, v); return ok(v); },
     // les commandes en ligne sont-elles en pause ? → null, ou { jusqua: Date | null }
     pause() {
@@ -214,7 +297,154 @@
       const d = new Date(p);
       return d.getTime() > Date.now() ? { jusqua: d } : null;
     },
-    onChange(fn) { ecoute([K.regl], fn); },
+    // les fermetures à venir (ou en cours), dans l'ordre : lecture immédiate (le site en a besoin pour dessiner)
+    fermetures() {
+      const auj = aujourdhui();
+      return copie((lire(K.regl, {}).fermetures || []).filter((f) => f.au >= auj).sort((a, b) => a.du.localeCompare(b.du)));
+    },
+    fermer(f) {
+      const jour = /^\d{4}-\d{2}-\d{2}$/;
+      const du = String(f && f.du || ''), au = String(f && f.au || du);
+      if (!jour.test(du) || !jour.test(au) || au < du) return non('Dates de fermeture invalides');
+      if (au < aujourdhui()) return non('Cette fermeture est déjà passée');
+      const service = ['tout', 'midi', 'soir'].includes(f.service) ? f.service : 'tout';
+      const r = lire(K.regl, {});
+      const l = (r.fermetures || []).filter((x) => x.au >= aujourdhui());
+      const nouv = { id: 'F-' + alea(5), du, au, service, motif: texte(f.motif, 60), cree: maintenant() };
+      l.push(nouv);
+      r.fermetures = l;
+      ecrire(K.regl, r);
+      return ok(nouv);
+    },
+    rouvrir(id) {
+      const r = lire(K.regl, {});
+      r.fermetures = (r.fermetures || []).filter((x) => x.id !== id);
+      ecrire(K.regl, r);
+      return ok(true);
+    },
+    onChange(fn) { ecoute([K.regl], () => { appliquerInfo(); fn(); }); },
+  };
+  // applique horaires et capacité à BB.INFO (le site et le comptoir lisent BB.INFO) ; au chargement, puis à chaque réglage
+  function appliquerInfo() {
+    if (!BB.INFO || !INFO0) return;
+    const h = reglages.horaires(), c = reglages.capacite();
+    Object.keys(BB.INFO.hours).forEach((k) => delete BB.INFO.hours[k]);
+    Object.assign(BB.INFO.hours, h);
+    const midi = new Set(), soir = new Set();
+    Object.values(h).forEach((l) => l.forEach(([a, b]) => creneaux(a, b).forEach((t) => (mn(a) < 16 * 60 ? midi : soir).add(t))));
+    BB.INFO.tableSlots.midi = [...midi].sort(); BB.INFO.tableSlots.soir = [...soir].sort();
+    Object.assign(BB.INFO.emporter, { attente: c.attente, maxEnCours: c.maxEnCours, soirFerme: c.soirFerme });
+    BB.INFO.maxGuests = c.maxGuests; BB.INFO.groupFrom = c.groupFrom;
+    BB.INFO.couvertsMax = c.couverts;
+  }
+  appliquerInfo();
+
+  /* ---------- Les statistiques (anonymes) ----------
+     Ce que le site compte, sans rien qui désigne une personne (ni cookie, ni identifiant, ni adresse IP) :
+     par jour, les visites, les fiches de plats ouvertes et les ajouts au sac, et l'heure des visites.
+     { 'AAAA-MM-JJ': { visites, heures: { 0..23: n }, vues: { plat: n }, ajouts: { plat: n }, resas: n } }
+     Les commandes et les réservations, elles, sont déjà gardées : le tableau de bord les croise avec ces comptes.
+     PROD : POST /api/stats { type, id } (agrégé au serveur, jamais par visiteur) ; 13 mois de conservation. */
+  const stats = {
+    compter(type, id) {
+      if (!['visite', 'vue', 'ajout', 'resa'].includes(type)) return;
+      const all = lire(K.stats, {});
+      const j = aujourdhui();
+      const d = all[j] || (all[j] = { visites: 0, heures: {}, vues: {}, ajouts: {}, resas: 0 });
+      if (type === 'visite') { d.visites++; const h = (BB.parisNow ? BB.parisNow() : new Date()).getHours(); d.heures[h] = (d.heures[h] || 0) + 1; }
+      else if (type === 'resa') d.resas++;
+      else if (id) { const t = type === 'vue' ? d.vues : d.ajouts; const k = String(id).slice(0, 40); t[k] = (t[k] || 0) + 1; }
+      const limite = jourDe(new Date(Date.now() - 400 * 86400000));
+      Object.keys(all).forEach((k) => { if (k < limite) delete all[k]; });
+      ecrire(K.stats, all);
+    },
+    jours() { return ok(lire(K.stats, {})); },
+    onChange(fn) { ecoute([K.stats], fn); },
+  };
+
+  /* ---------- Les clients ----------
+     Une fiche par numéro de téléphone, rassemblée depuis les commandes, les réservations et la carte de fidélité :
+     { tel, nom, commandes, depense, couverts, resas, venues, absences, premier, dernier, plats: { nom: qty }, carte, sms }
+     Rien n'est stocké en plus : la fiche se recalcule. RGPD : exporter(tel) rend tout ce qu'on sait d'une personne ;
+     oublier(tel) l'efface partout (commandes anonymisées pour la comptabilité, réservations et carte supprimées). */
+  const clients = {
+    async liste() {
+      const C = new Map();
+      const fiche = (tel, nom) => {
+        const t = telNorm(tel);
+        if (!t) return null;
+        if (!C.has(t)) C.set(t, { tel: t, nom: '', commandes: 0, depense: 0, couverts: 0, resas: 0, venues: 0, absences: 0, premier: null, dernier: null, plats: {}, carte: null, sms: false });
+        const f = C.get(t);
+        if (nom && !f.nom) f.nom = nom;
+        return f;
+      };
+      const date = (f, iso) => { if (!iso) return; if (!f.premier || iso < f.premier) f.premier = iso; if (!f.dernier || iso > f.dernier) f.dernier = iso; };
+      lire(K.cmd, []).slice().sort((a, b) => b.cree.localeCompare(a.cree)).forEach((c) => {
+        const f = fiche(c.tel, c.nom);
+        if (!f || c.statut === 'annulee') return;
+        f.commandes++; f.depense += Number(c.total) || 0; date(f, c.cree.slice(0, 10));
+        (c.lignes || []).forEach((l) => { f.plats[l.nom] = (f.plats[l.nom] || 0) + (Number(l.qty) || 1); });
+      });
+      lire(K.resa, []).slice().sort((a, b) => b.jour.localeCompare(a.jour)).forEach((r) => {
+        const f = fiche(r.tel, r.nom);
+        if (!f) return;
+        f.resas++;
+        if (r.statut === 'venue') { f.venues++; f.couverts += Number(r.couverts) || 0; }
+        if (r.statut === 'absente') f.absences++;
+        if (['confirmee', 'venue'].includes(r.statut) && r.jour <= aujourdhui()) date(f, r.jour);
+      });
+      if (BB.fidApi) (await BB.fidApi.toutes()).forEach((k) => {
+        const f = fiche(k.tel, [k.prenom, k.nom].filter(Boolean).join(' '));
+        if (!f) return;
+        f.carte = { id: k.id, points: k.points || 0, passages: (k.passages || []).length };
+        f.sms = !!k.sms;
+        (k.passages || []).forEach((p) => date(f, String(p.d).slice(0, 10)));
+      });
+      return [...C.values()];
+    },
+    async exporter(tel) {
+      const t = telNorm(tel);
+      return {
+        tel: t,
+        commandes: lire(K.cmd, []).filter((c) => telNorm(c.tel) === t),
+        reservations: lire(K.resa, []).filter((r) => telNorm(r.tel) === t),
+        carte: BB.fidApi ? (await BB.fidApi.toutes()).filter((k) => telNorm(k.tel) === t) : [],
+        exporte: maintenant(),
+      };
+    },
+    async oublier(tel) {
+      const t = telNorm(tel);
+      if (!t) return non('Numéro invalide');
+      ecrire(K.cmd, lire(K.cmd, []).map((c) => (telNorm(c.tel) === t ? Object.assign({}, c, { nom: 'Client effacé', tel: '', note: '' }) : c)));
+      ecrire(K.resa, lire(K.resa, []).filter((r) => telNorm(r.tel) !== t));
+      if (BB.fidApi) for (const k of await BB.fidApi.toutes()) if (telNorm(k.tel) === t) await BB.fidApi.supprimer(k.id);
+      return ok(true);
+    },
+  };
+
+  /* ---------- L'équipe (qui entre au comptoir, et pour quoi faire) ----------
+     [{ id, nom, role: 'patron' | 'salle' | 'cuisine', code }] — le patron voit tout ; la salle : commandes,
+     réservations, fidélité, clients ; la cuisine : commandes et carte (épuisés).
+     MAQUETTE : les codes sont gardés dans le navigateur (ils ne protègent rien). PROD : un compte par personne
+     derrière Cloudflare Access, le rôle vérifié par le serveur à chaque appel. */
+  const ROLES = {
+    patron: ['tableau', 'commandes', 'resas', 'clients', 'fidelite', 'carte', 'sms', 'reglages'],
+    salle: ['tableau', 'commandes', 'resas', 'clients', 'fidelite'],
+    cuisine: ['commandes', 'carte'],
+  };
+  const EQUIPE0 = [{ id: 'patron', nom: 'François', role: 'patron', code: '2012' }];
+  const equipe = {
+    ROLES,
+    liste() { const l = lire(K.equipe, null); return copie(l && l.length ? l : EQUIPE0); },
+    qui(code) { return equipe.liste().find((m) => m.code === String(code || '').trim()) || null; },
+    enregistrer(l) {
+      const out = (l || []).map((m) => ({ id: m.id || 'e-' + alea(4).toLowerCase(), nom: texte(m.nom, 30), role: ROLES[m.role] ? m.role : 'salle', code: String(m.code || '').replace(/\D/g, '').slice(0, 6) }));
+      if (!out.some((m) => m.role === 'patron')) return non('Il faut au moins un patron');
+      if (out.some((m) => !m.nom || m.code.length < 4)) return non('Chaque personne : un nom et un code de 4 à 6 chiffres');
+      if (new Set(out.map((m) => m.code)).size !== out.length) return non('Deux personnes ont le même code');
+      ecrire(K.equipe, out);
+      return ok(out);
+    },
   };
 
   /* ---------- Les SMS ----------
@@ -294,5 +524,5 @@
     onChange(fn) { ecoute([K.camp, K.journal], fn); },
   };
 
-  BB.restoApi = { commandes, resas, carte, reglages, sms, telNorm, jourDe, aujourdhui };
+  BB.restoApi = { commandes, resas, carte, reglages, sms, stats, clients, equipe, telNorm, jourDe, aujourdhui };
 })();

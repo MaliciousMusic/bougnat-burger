@@ -170,6 +170,11 @@
       openTonight: 'Esta noche desde las {t}',
       // {d} vaut « mañana » ou un jour (days) : sans article (« abre el mañana » serait faux)
       closedOpens: 'Cerrado · abre {d} a las {t}',
+      closedExceptOpens: 'Cierre excepcional · abre {d} a las {t}',
+      exceptTitre: 'Cierre excepcional',
+      exceptDu: 'del {a} al {b}',
+      exceptMidi: 'al mediodía',
+      exceptSoir: 'por la noche',
       closedOpensToday: 'Cerrado · abre a las {t}',
       weekClosed: 'cerrado',
       weekDaysClosed: 'Domingo, lunes y martes',

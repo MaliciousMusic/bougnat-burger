@@ -70,9 +70,8 @@
   /* ---------- la pause des commandes en ligne (décidée au comptoir quand la cuisine déborde) ----------
      et la cuisine pleine : 4 commandes à emporter en cours (nouvelles ou en cuisine), la suivante passe par le téléphone */
   const pause = () => (BB.restoApi ? BB.restoApi.reglages.pause() : null);
-  const MAX_EN_COURS = BB.INFO.emporter.maxEnCours;
   let enCours = 0;
-  const complet = () => enCours >= MAX_EN_COURS;
+  const complet = () => enCours >= BB.INFO.emporter.maxEnCours; // (réglable au comptoir : lu à chaque fois)
   // MAQUETTE : compté dans ce navigateur ; PROD : GET /api/commandes/en-cours (le nombre seulement) et le serveur refuse au-delà
   function compter() {
     if (!BB.restoApi) return Promise.resolve(enCours);
@@ -132,7 +131,7 @@
 
   /* ---------- créneaux de retrait : services d'aujourd'hui, sinon du prochain jour ouvert ----------
      Une commande est prête 30 minutes après (BB.INFO.emporter.attente) ; pas de service du soir le vendredi ni le samedi. */
-  const ATTENTE = BB.INFO.emporter.attente;
+  const attente = () => BB.INFO.emporter.attente; // (réglable au comptoir)
   const soirFerme = (d) => BB.INFO.emporter.soirFerme.includes(d.getDay());
   function slots() {
     const now = BB.parisNow();
@@ -141,11 +140,11 @@
     for (const d of days) {
       const isToday = d.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate()).toDateString();
       const out = [];
-      (BB.INFO.hours[d.getDay()] || []).forEach(([a, b], si) => {
-        if (si === 1 && soirFerme(d)) return;
-        let start = toMin(a) + ATTENTE;
-        if (isToday) start = Math.max(start, Math.ceil((nowMin + ATTENTE) / 15) * 15);
-        for (let m = start; m <= toMin(b) - 15; m += 15) out.push({ t: hhmm(m), service: si === 0 ? 'lunch' : 'dinner', date: d });
+      BB.servicesDu(d).forEach(([a, b, svc]) => { // (fermetures exceptionnelles du comptoir comprises)
+        if (svc === 'soir' && soirFerme(d)) return;
+        let start = toMin(a) + attente();
+        if (isToday) start = Math.max(start, Math.ceil((nowMin + attente()) / 15) * 15);
+        for (let m = start; m <= toMin(b) - 15; m += 15) out.push({ t: hhmm(m), service: svc === 'midi' ? 'lunch' : 'dinner', date: d });
       });
       if (out.length) return { date: d, isToday, list: out };
     }
@@ -178,7 +177,7 @@
     };
     // aujourd'hui sans retrait : fermé, ou un vendredi / samedi soir (le restaurant est ouvert, mais pas pour l'emporter)
     const auj = BB.parisNow();
-    const ouvertAuj = (BB.INFO.hours[auj.getDay()] || []).length > 0;
+    const ouvertAuj = BB.servicesDu(auj).length > 0;
     if (!S.isToday) fine(ouvertAuj && soirFerme(auj) ? BB.t('cmdSoirFerme') : BB.t('closedToday', { d: dayLabel(S.date) }));
     else if (soirFerme(S.date)) fine(BB.t('cmdSoirFerme'));
     fine(BB.t('attente'));
@@ -238,6 +237,7 @@
   // (une bière sans alcool ne compte pas)
   const avecAlcool = () => cart.some((l) => { const it = BB.menuItem && BB.menuItem(l.base); const v = it && varianteDe(it, l); return !!(it && it.alcool && !(v && v.alcool === false)); });
   function add(line) {
+    if (BB.restoApi && BB.restoApi.stats && line && line.id) BB.restoApi.stats.compter('ajout', line.base || line.id); // (anonyme : un compte par plat et par jour)
     const found = cart.find((l) => l.id === line.id);
     if (found) found.qty = Math.min(20, found.qty + line.qty);
     else cart.push({ id: line.id, base: line.base, variant: line.variant || null, name: line.name, double: !!line.double, veggie: !!line.veggie, sansGluten: !!line.sansGluten, steakSeul: !!line.steakSeul, unit: line.unit, qty: line.qty });
@@ -359,7 +359,7 @@
       BB.on('lang', () => { renderCart(); renderDelivery(); majStatut(false); });
       setInterval(() => { if (count()) renderSlots(); majPause(); }, 30000);
       if (BB.restoApi) {
-        BB.restoApi.reglages.onChange(majPause);
+        BB.restoApi.reglages.onChange(() => { majPause(); if (count()) renderSlots(); }); // (pause, fermetures exceptionnelles)
         BB.restoApi.commandes.onChange(() => { majStatut(true); if (count()) compter(); });
       }
     },

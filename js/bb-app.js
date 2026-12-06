@@ -351,6 +351,8 @@
 
   /* ---------- démarrage ---------- */
   function init() {
+    // une visite comptée par session, sans rien qui désigne la personne (ni cookie, ni identifiant)
+    try { if (BB.restoApi && BB.restoApi.stats && !sessionStorage.getItem('bb:vu')) { sessionStorage.setItem('bb:vu', '1'); BB.restoApi.stats.compter('visite'); } } catch (e) { /* navigation privée */ }
     BB.applyLang();
     initLang();
     initSheets();

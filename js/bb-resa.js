@@ -24,6 +24,15 @@
     return toMin(t) > n.getHours() * 60 + n.getMinutes() + 30; // au moins 30 min à l'avance
   }
 
+  // les heures de réservation d'un service, dans les horaires de ce jour-là (réglables au comptoir)
+  const toM = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+  const dansService = (d, t) => BB.servicesDu(d).some(([a, b]) => toM(t) >= toM(a) && toM(t) <= toM(b) - 30);
+  // les couverts qui restent pour ce service (la capacité est réglée au comptoir ; 0 = sans limite)
+  const place = (d, svc) => {
+    const max = (BB.INFO.couvertsMax || {})[svc] || 0;
+    if (!max || !BB.restoApi) return Infinity;
+    return max - BB.restoApi.reglages.couvertsPris(BB.restoApi.jourDe(d), svc);
+  };
   function renderDays() {
     const box = $('#resa-days');
     if (!box) return;
@@ -31,7 +40,9 @@
     // aujourd'hui n'est proposé que s'il reste une heure possible
     const n = BB.parisNow();
     const days = Array.from({ length: 14 }, (_, k) => new Date(n.getFullYear(), n.getMonth(), n.getDate() + k));
-    const ouvert = (d) => (BB.INFO.hours[d.getDay()] || []).length > 0 && (!isToday(d) || Object.values(BB.INFO.tableSlots).some((l) => l.some((t) => timeOk(d, t))));
+    // (les fermetures exceptionnelles du comptoir comprises : BB.servicesDu)
+    const svcOk = (d, svc) => BB.servicesDu(d).some((x) => x[2] === svc) && place(d, svc) >= 1 && BB.INFO.tableSlots[svc].some((t) => dansService(d, t) && (!isToday(d) || timeOk(d, t)));
+    const ouvert = (d) => svcOk(d, 'midi') || svcOk(d, 'soir');
     const usable = days.filter(ouvert);
     if (!st.day || !usable.some((d) => d.toDateString() === st.day.toDateString())) st.day = usable[0];
     box.innerHTML = '';
@@ -57,7 +68,7 @@
     const box = $('#resa-times');
     if (!box || !st.day) return;
     // service impossible aujourd'hui (déjà passé) : on bascule sur l'autre
-    const ok = (svc) => BB.INFO.tableSlots[svc].some((t) => timeOk(st.day, t));
+    const ok = (svc) => BB.servicesDu(st.day).some((x) => x[2] === svc) && place(st.day, svc) >= st.guests && BB.INFO.tableSlots[svc].some((t) => dansService(st.day, t) && timeOk(st.day, t));
     if (!ok(st.service)) st.service = st.service === 'midi' ? 'soir' : 'midi';
     document.querySelectorAll('#resa-service [data-service]').forEach((b) => {
       b.setAttribute('aria-checked', String(b.dataset.service === st.service));
@@ -71,7 +82,7 @@
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(st.time === t));
       b.setAttribute('data-sfx', 'key');
-      b.disabled = !timeOk(st.day, t);
+      b.disabled = !timeOk(st.day, t) || !dansService(st.day, t) || place(st.day, st.service) < st.guests;
       b.textContent = BB.fmtTime(t);
       b.addEventListener('click', () => { st.time = t; renderTimes(); });
       box.appendChild(b);
@@ -135,6 +146,7 @@
     suivie = null;
     if (BB.restoApi) {
       const r = await BB.restoApi.resas.creer({ nom: name.value.trim(), tel: phone.value, jour: BB.restoApi.jourDe(d), heure: st.time, couverts: st.guests, note: ($('#resa-note') || { value: '' }).value.trim() });
+      if (BB.restoApi.stats) BB.restoApi.stats.compter('resa'); // (anonyme)
       suivie = r.id;
     }
     const done = $('#resa-done');
@@ -181,6 +193,8 @@
       });
       $('#resa-form').addEventListener('submit', submit);
       BB.on('lang', () => { renderDays(); renderTimes(); groupe(true); majStatut(false); });
+      // une fermeture exceptionnelle posée au comptoir : les jours et les services suivent
+      if (BB.restoApi) BB.restoApi.reglages.onChange(() => { renderDays(); renderTimes(); });
       recap();
       if (BB.restoApi) BB.restoApi.resas.onChange(() => majStatut(true));
       setInterval(() => { renderDays(); renderTimes(); }, 60000);

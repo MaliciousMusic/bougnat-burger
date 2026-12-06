@@ -76,6 +76,8 @@
   const all = () => [...BB.BURGER_LIST, ...BB.MENU_OTHER];
   all().forEach((it) => byId.set(it.id, it));
   BB.menuItem = (id) => byId.get(id);
+  // les plats ajoutés au comptoir arrivent avec les réglages de la carte (BB.restoApi.carte.appliquer) : on les indexe aussi
+  BB.menuItemsChanged = () => all().forEach((it) => byId.set(it.id, it));
 
   /* ---------- le dessin d'un burger (si bb-burger.js est là) ---------- */
   // Retrouve la recette dessinée : clés possibles 'ti-bougnat' (Ti), 'bougnat' (double), 'petiot'…
@@ -173,7 +175,7 @@
       if (item && !host._burger) host._burger = monter(host, item, { size: 'card', labels: false, interactive: false, autoplay: 'once' });
     });
   }, { rootMargin: '200px 0px' }) : null;
-  const dessine = (it) => it.cat === 'burgers' || !!it.burger || !!(BB.VIGNETTES && BB.VIGNETTES[it.id]) || !!(BB.Plat && BB.hasPlat && BB.hasPlat(it.id));
+  const dessine = (it) => it.cat === 'burgers' || !!it.burger || !!(BB.VIGNETTES && BB.VIGNETTES[it.id]) || !!(BB.Plat && BB.hasPlat && BB.hasPlat(it.id)) || !!(BB.PHOTOS && BB.PHOTOS[it.id]);
   function mountPlat(host, item, opts) {
     if (!BB.Plat || !BB.hasPlat || !BB.hasPlat(item.id)) return null;
     try {
@@ -193,7 +195,7 @@
   // un cadre « photo à venir » tient sa place (les photos du restaurant arriveront).
   function vignette(host, item) {
     const url = BB.VIGNETTES && BB.VIGNETTES[item.id];
-    if (!url) return null;
+    if (!url) return photoSeule(host, item);
     const ph = host.querySelector('.ph');
     if (ph) ph.remove();
     const img = new Image();
@@ -223,6 +225,22 @@
     host.appendChild(photo);
     host.classList.add('alterne');
     return { vignette: true, destroy() { img.remove(); photo.remove(); host.classList.remove('alterne'); } };
+  }
+  // un plat sans dessin mais avec sa photo (posée au comptoir) : la photo seule, ronde, à la place de la vignette
+  function photoSeule(host, item) {
+    const purl = BB.PHOTOS && BB.PHOTOS[item.id];
+    if (!purl) return null;
+    const ph = host.querySelector('.ph');
+    if (ph) ph.remove();
+    const photo = el('span', 'photo-plat seule');
+    photo.setAttribute('aria-hidden', 'true');
+    const p = new Image();
+    p.alt = ''; p.decoding = 'async'; p.draggable = false;
+    p.onload = () => photo.classList.add('pret');
+    p.src = purl;
+    photo.appendChild(p);
+    host.appendChild(photo);
+    return { vignette: true, destroy() { photo.remove(); } };
   }
   function monter(host, item, opts) {
     if (opts && opts.size === 'card') { const v = vignette(host, item); if (v) return v; }
@@ -758,6 +776,7 @@
   function openSheet(id) {
     const it = byId.get(id);
     if (!it || !ouvrable(it)) return;
+    if (BB.restoApi && BB.restoApi.stats) BB.restoApi.stats.compter('vue', it.id); // (anonyme : un compte par plat et par jour)
     sheet.item = it;
     // une boisson : la première qui part à emporter (sinon la première de la liste)
     sheet.variant = it.variants ? (it.variants.find((v) => !v.surPlace) || it.variants[0]).id : null;

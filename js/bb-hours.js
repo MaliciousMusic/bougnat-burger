@@ -10,12 +10,26 @@
   const $ = (s) => document.querySelector(s);
   const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 
+  /* Les services d'un jour donné : les horaires habituels, moins les fermetures exceptionnelles posées au comptoir
+     (BB.restoApi.reglages.fermetures). → [[ouverture, fermeture, 'midi' | 'soir'], …] (se lit comme les horaires). */
+  const svcDe = (a) => (toMin(a) < 16 * 60 ? 'midi' : 'soir');
+  const isoDe = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  const fermetures = () => (BB.restoApi && BB.restoApi.reglages.fermetures ? BB.restoApi.reglages.fermetures() : []);
+  BB.fermetureDu = function (dt, svc) {
+    const j = isoDe(dt);
+    return fermetures().find((f) => f.du <= j && j <= f.au && (f.service === 'tout' || !svc || f.service === svc)) || null;
+  };
+  BB.servicesDu = function (dt) {
+    const j = isoDe(dt), F = fermetures().filter((f) => f.du <= j && j <= f.au);
+    return (BB.INFO.hours[dt.getDay()] || []).map(([a, b]) => [a, b, svcDe(a)]).filter(([, , svc]) => !F.some((f) => f.service === 'tout' || f.service === svc));
+  };
+
   /* État du moment : { open, text, day, service } */
   function status(now = BB.parisNow()) {
-    const H = BB.INFO.hours;
     const d = now.getDay();
     const m = now.getHours() * 60 + now.getMinutes();
-    const today = H[d] || [];
+    const today = BB.servicesDu(now);
+    const exceptAuj = !!BB.fermetureDu(now);
     for (const [a, b] of today) {
       if (m >= toMin(a) && m < toMin(b)) return { open: true, text: BB.t('openUntil', { t: BB.fmtTime(b) }), day: d, service: a };
     }
@@ -27,11 +41,14 @@
         : BB.t('closedOpensToday', { t: BB.fmtTime(later[0]) });
       return { open: false, text, day: d };
     }
-    for (let k = 1; k <= 7; k++) {
-      const nd = (d + k) % 7;
-      if ((H[nd] || []).length) {
-        const dayLabel = k === 1 ? BB.t('tomorrow') : (BB.t('daysOn') || BB.t('days'))[nd]; // daysOn : « el miércoles » (es)
-        return { open: false, text: BB.t('closedOpens', { d: dayLabel, t: BB.fmtTime(H[nd][0][0]) }), day: d, next: nd };
+    for (let k = 1; k <= 60; k++) {
+      const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k), nd = dt.getDay();
+      const S = BB.servicesDu(dt);
+      if (S.length) {
+        // au-delà d'une semaine (congés), la date en clair ; sinon le jour
+        const dayLabel = k === 1 ? BB.t('tomorrow') : k < 7 ? (BB.t('daysOn') || BB.t('days'))[nd] : BB.fmtJour(dt);
+        const cle = exceptAuj && BB.t('closedExceptOpens') !== 'closedExceptOpens' ? 'closedExceptOpens' : 'closedOpens';
+        return { open: false, text: BB.t(cle, { d: dayLabel, t: BB.fmtTime(S[0][0]) }), day: d, next: nd, except: exceptAuj };
       }
     }
     return { open: false, text: '', day: d };
@@ -43,7 +60,7 @@
     const out = [];
     for (let k = 0; out.length < count && k < 60; k++) {
       const dt = new Date(from.getFullYear(), from.getMonth(), from.getDate() + k);
-      if ((BB.INFO.hours[dt.getDay()] || []).length) out.push(dt);
+      if (BB.servicesDu(dt).length) out.push(dt);
     }
     return out;
   };
@@ -92,6 +109,22 @@
       li.appendChild(span);
       ul.appendChild(li);
     }
+    // les fermetures exceptionnelles des six semaines à venir, sous la semaine (posées au comptoir)
+    const limite = isoDe(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 42));
+    fermetures().filter((f) => f.du <= limite).forEach((f) => {
+      const li = document.createElement('li');
+      li.className = 'closed week-except';
+      const jour = (iso) => { const [y, mo, da] = iso.split('-').map(Number); return BB.fmtJour(new Date(y, mo - 1, da), true); };
+      const b = document.createElement('b');
+      b.textContent = BB.t('exceptTitre') + (f.motif ? ' · ' + f.motif : '');
+      li.appendChild(b);
+      const span = document.createElement('span');
+      span.className = 'svc';
+      span.textContent = (f.du === f.au ? jour(f.du) : BB.t('exceptDu', { a: jour(f.du), b: jour(f.au) }))
+        + (f.service === 'midi' ? ' · ' + BB.t('exceptMidi') : f.service === 'soir' ? ' · ' + BB.t('exceptSoir') : '');
+      li.appendChild(span);
+      ul.appendChild(li);
+    });
   }
 
   function renderFace() {
@@ -131,6 +164,8 @@
       });
       setInterval(() => { renderFace(); renderWeek(); }, 60000);
       BB.on('lang', () => { renderFace(); renderWeek(); });
+      // une fermeture posée au comptoir (un autre onglet ; PROD : le serveur) : l'ardoise suit
+      if (BB.restoApi) BB.restoApi.reglages.onChange(() => { renderFace(); renderWeek(); });
     },
   };
 })();
