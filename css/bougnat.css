@@ -1467,6 +1467,9 @@ li.ecarte .ecarte-ic b { font-size: 30px; }
   left: 0; right: 0; bottom: 0;
   height: min(100vw, 400px); /* l'écusson se couche juste au-dessus du Dôme */
   pointer-events: none;
+  /* sur un écran large, le paysage (3:2) est rogné par le haut : son bord se fond dans le ciel au lieu de couper net */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34%);
+  mask-image: linear-gradient(to bottom, transparent, #000 34%);
 }
 .splash-paysage img {
   position: absolute;
@@ -1489,6 +1492,24 @@ li.ecarte .ecarte-ic b { font-size: 30px; }
 .splash.is-gone { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
 .splash-stage { width: 100%; max-width: 420px; align-self: center; margin-bottom: min(36vw, 150px); } /* posé au-dessus du Dôme */
 .splash-stage svg { width: 100%; height: auto; overflow: visible; }
+/* écran large : l'écusson se pose au-dessus du sommet du Dôme (vers 78 % de la hauteur du paysage), sans le mordre */
+@media (min-width: 700px) {
+  .splash { --pays: 400px; }
+  .splash-stage { align-self: end; max-width: min(420px, 46vh); margin-bottom: calc(var(--pays) * 0.8); }
+}
+/* très large : le paysage (3:2) ne s'étire plus sur toute la largeur (il y perdait le Dôme ou la plaine) ;
+   il garde ses proportions, centré, ses bords fondus dans la nuit. Recadré à 33,5 % du haut (le sommet du Dôme),
+   le sommet tombe toujours aux deux tiers de sa hauteur, et l'écusson se pose juste au-dessus. */
+@media (min-width: 900px) {
+  .splash { --pays: clamp(400px, 62vh, 680px); }
+  .splash-paysage { left: 50%; right: auto; width: min(100%, calc(var(--pays) * 1.9)); height: var(--pays); transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 30%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .splash-paysage img { width: 100%; object-position: 50% 33.5%; }
+  .splash-stage { max-width: min(400px, 36vh); margin-bottom: calc(var(--pays) * 0.6); }
+}
+}
 
 /* ---------- apparitions (bb-anim.js) : ça monte, les hublots s'ouvrent, les prix se tamponnent ---------- */
 .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s var(--ease), transform 0.75s var(--ease); }
