@@ -232,6 +232,14 @@
     if (supp) supp.textContent = BB.t('pasDeSupplement');
     if (n) { renderSlots(); compter(); }
     majPause();
+    // téléphone : la pastille « Mon sac » en bas de l'espace de commande, qui descend jusqu'au sac
+    const pill = $('#cmd-voir-sac');
+    if (pill) {
+      pill.hidden = n === 0 || !$('#ticket').hidden;
+      $('#cmd-voir-n').textContent = String(n);
+      $('#cmd-voir-total').textContent = BB.fmtPriceL(total());
+      if (!pill.dataset.pret) { pill.dataset.pret = '1'; pill.addEventListener('click', () => { const sac = $('#cmd-sac'); if (sac) sac.scrollIntoView({ behavior: BB.reduced ? 'auto' : 'smooth', block: 'start' }); }); }
+    }
   }
 
   // (une bière sans alcool ne compte pas)

@@ -1401,6 +1401,7 @@ li.ecarte .ecarte-ic b { font-size: 30px; }
 .fid-pal-txt { display: grid; gap: 2px; min-width: 0; }
 .fid-pal-txt small { font: 700 11.5px/1.2 var(--f-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--creme-3); }
 .fid-pal-txt b { font-size: 15.5px; color: var(--creme); }
+.fid-bientot { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 99px; vertical-align: 2px; font: 700 10.5px/1.4 var(--f-ui); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pomme); background: rgba(150, 193, 36, 0.14); box-shadow: inset 0 0 0 1px rgba(150, 193, 36, 0.35); }
 .fid-pal-txt em { font-style: normal; font-size: 13px; color: var(--soleil); }
 .fid-pal-txt em.ok { color: var(--pomme); font-weight: 650; }
 .fid-paliers li.prochain { box-shadow: inset 0 0 0 1.5px rgba(249, 222, 158, 0.45); }
@@ -1773,4 +1774,30 @@ li.sur-place .item .price .p-alt { color: var(--creme-2); }
   .app.barre-cachee .tabbar { transform: translateY(calc(-100% - 30px)); }
   .brand-name { font-size: 21px; }
   #accueil .view-scroll { grid-template-columns: minmax(0, 1fr) minmax(340px, 42%); column-gap: 40px; }
+}
+
+/* ---------- l'espace de commande (onglet Commander) : les plats commandables, puis le sac ----------
+   Téléphone : les plats d'abord, le sac dessous, et une pastille « Mon sac » collée en bas qui y descend.
+   Ordinateur : les plats à gauche, le sac à droite, qui reste en vue pendant qu'on choisit. */
+.cmd-menu-note { margin: 0 0 var(--e4); font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.cmd-sec > h3 { display: flex; align-items: center; gap: 10px; margin: var(--e5) 0 var(--e3); font: var(--w-display) 22px/1 var(--f-display); color: var(--creme); }
+.cmd-sec:first-child > h3 { margin-top: 0; }
+.cmd-sec > h3 svg { width: 26px; height: 26px; color: var(--olive-clair); }
+.cmd-sac { margin-top: var(--e6); scroll-margin-top: 90px; }
+.cmd-sac .cart-empty { padding: var(--e5) var(--pad); }
+.cmd-sac .cart-empty-art { width: 72px; height: 72px; padding: 18px; }
+.cmd-voir-sac { position: sticky; z-index: 5; bottom: calc(var(--safe-b) + 14px); display: flex; align-items: center; gap: 10px; margin: var(--e4) auto 0; padding: 0 18px; min-height: 50px; border: 0; border-radius: 99px;
+  background: var(--vert); color: var(--vert-encre); font: 700 15px/1 var(--f-ui); box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.15); cursor: pointer; }
+.cmd-voir-sac[hidden] { display: none; }
+.cmd-voir-sac svg { width: 20px; height: 20px; }
+.cmd-voir-sac b { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px; background: var(--vert-encre); color: var(--vert); font-size: 13px; }
+.cmd-voir-sac em { font-style: normal; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) {
+  #commander .view-scroll { --px: max(40px, calc((100vw - 1240px) / 2)); }
+  #commander .seg { max-width: 760px; }
+  .cmd-espace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); gap: 32px; align-items: start; }
+  .cmd-sac { margin-top: 0; position: sticky; top: 96px; max-height: calc(100dvh - 120px); overflow: auto; overscroll-behavior: contain; padding-bottom: 8px; scrollbar-width: none; }
+  .cmd-sac::-webkit-scrollbar { display: none; }
+  .grid-cmd { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .cmd-voir-sac { display: none !important; }
 }

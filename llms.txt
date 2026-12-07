@@ -43,7 +43,7 @@ Du mercredi au samedi, midi et soir : de 11h30 à 14h, puis de 18h30 à 22h (22h
 Non : il est fermé le dimanche, le lundi et le mardi. Il est ouvert du mercredi au samedi, de 11h30 à 14h et de 18h30 à 22h (22h15 le vendredi et le samedi).
 
 ### Peut-on prendre un burger à emporter ?
-Oui : burgers, grillades, salades, wraps et menu enfant, tels qu'à la carte, avec les canettes et les bières en bouteille. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le 07 60 12 00 63. On commande dans l'onglet Commander ; en livraison, avec Uber Eats, Deliveroo ou Raboule.
+Oui : les burgers et les wraps, tels qu'à la carte, avec les canettes et les bières en bouteille ; grillades, salades et menu enfant se dégustent sur place. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le 07 60 12 00 63. On commande dans l'onglet Commander ; en livraison, avec Uber Eats, Deliveroo ou Raboule.
 
 ### Y a-t-il des burgers sans gluten ?
 Oui, chaque burger existe sans gluten : il se sert entre deux galettes de pommes de terre, à la place du pain. La cuisine travaille aussi le pain : des traces restent possibles.
@@ -73,7 +73,7 @@ Oui : Lo Petiot, pour les moins de 12 ans, à 13,90 € : un petit burger ou un 
 Oui, aux beaux jours : on peut manger en terrasse, boulevard Léon-Malfreyt.
 
 ### Comment marche la carte de fidélité ?
-Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café dès 1 point, un demi à 3, une pinte à 6, le mug du Bougnat à 9 et le t-shirt à 12. La carte se crée dans l'onglet Fidélité.
+Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café à 3 points, un demi à 6, une pinte à 9, puis deux surprises à 12 et 15 points, bientôt disponibles. La carte se crée dans l'onglet Fidélité.
 
 ## Pour aller plus loin
 - [Tout en texte : la carte complète avec les prix, les allergènes, la fidélité](https://www.bougnatburger.fr/llms-full.txt)
@@ -97,4 +97,4 @@ Bougnat Burger es una hamburguesería casera en el centro de Clermont-Ferrand (A
 ## 中文
 Bougnat Burger 是位于法国克莱蒙费朗（奥弗涅大区）市中心的手工汉堡餐厅，地址 10 boulevard Léon-Malfreyt，步行几分钟即到若德广场（Place de Jaude，有轨电车 A 线 Jaude 站），2012 年开业。汉堡使用奥弗涅 AOP 原产地保护奶酪（Saint-Nectaire、Cantal、Salers、Bleu d'Auvergne）、法国牛肉或土豆饼，配自制薯条和沙拉，价格 15,90 € 至 21,90 €。所有汉堡均可做无麸质版本；Vegetario 为素食汉堡。供应奥弗涅精酿啤酒。每周三至周六营业，11:30–14:00 和 18:30–22:00（周五、周六至 22:15）。外带 30 分钟可取（周五、周六晚上不提供）；网站可订座，10 人及以上请致电 07 60 12 00 63。中文版：https://www.bougnatburger.fr/?lang=zh
 
-_Mis à jour le 6 décembre 2026, d'après la carte du restaurant (octobre 2026)._
+_Mis à jour le 7 décembre 2026, d'après la carte du restaurant (octobre 2026)._

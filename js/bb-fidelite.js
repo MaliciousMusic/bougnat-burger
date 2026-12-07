@@ -24,7 +24,7 @@
   const VERSION = ((document.currentScript && /\?v=[^&"]+/.exec(document.currentScript.src)) || [''])[0]; // (la peinture suit l'estampille)
   const F = () => BB.FIDELITE;
   const MAX = () => BB.fidMax();
-  const seuil = (k) => F().paliers[k].seuil; // les points du k-ième cadeau (1, 3, 6, 9, 12)
+  const seuil = (k) => F().paliers[k].seuil; // les points du k-ième cadeau (3, 6, 9, 12, 15)
   const api = BB.fidApi;
   let carte = null; // { id, prenom, nom, tel, cree, points, remis, passages: [{ d, n }] } (bb-fid-api.js)
   // jusqu'où le bougnat a déjà marché sur ce téléphone : il repart de là à la prochaine ouverture
@@ -329,7 +329,7 @@
       const etat = gagne && i < (carte.remis || 0) ? `<em class="ok">${esc(BB.t('fidRemis'))}</em>` : gagne ? `<em class="ok">${esc(BB.t('fidGagne'))}</em>` : prochain ? `<em>${esc(BB.t('fidReste', { n: ptsTxt(seuil - pts) }))}</em>` : '';
       return `<li class="${gagne ? 'gagne' : prochain ? 'prochain' : ''}">
         <span class="fid-pal-ic"><svg aria-hidden="true"><use href="#i-cadeau"/></svg></span>
-        <span class="fid-pal-txt"><small>${esc(BB.t('fidPalier', { n: ptsTxt(seuil), p: p.puy }))}</small><b>${esc(BB.tr(p.cadeau))}</b>${etat}</span>
+        <span class="fid-pal-txt"><small>${esc(BB.t('fidPalier', { n: ptsTxt(seuil), p: p.puy }))}</small><b>${esc(BB.tr(p.cadeau))}${p.bientot ? ` <i class="fid-bientot">${esc(BB.tr({ fr: 'Bientôt disponible', en: 'Coming soon' }))}</i>` : ''}</b>${etat}</span>
       </li>`;
     }).join('');
   }

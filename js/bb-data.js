@@ -138,23 +138,24 @@
 
   /* ---------- Le reste de la carte ----------
      surPlace : servi au restaurant seulement (pas dans les commandes à emporter) ; le prix reste affiché.
-     À emporter : les plats, et en boissons seulement les canettes et les bières en bouteille. */
+     À commander en ligne (à emporter) : les burgers, les wraps, les canettes et les bières en bouteille ;
+     le reste (grillades, salades, Lo Petiot, desserts, suppléments…) s'affiche avec son prix, sur place uniquement. */
   BB.MENU_OTHER = [
     // Grillades
-    { id: 'steak-hache', cat: 'viandes', name: { fr: 'Steak haché bouchère', en: 'Butcher-style beef patty' }, price: 16.9,
+    { id: 'steak-hache', cat: 'viandes', name: { fr: 'Steak haché bouchère', en: 'Butcher-style beef patty' }, price: 16.9, surPlace: true,
       desc: { fr: 'Steak haché bouchère de 180 g, viande bovine origine France.', en: '180 g butcher-style beef patty, French beef.' }, sides: true },
-    { id: 'bavette', cat: 'viandes', name: { fr: 'Bavette', en: 'Flank steak' }, price: 20.9,
+    { id: 'bavette', cat: 'viandes', name: { fr: 'Bavette', en: 'Flank steak' }, price: 20.9, surPlace: true,
       desc: { fr: 'Bavette de bœuf, viande bovine origine France.', en: 'Beef flank steak, French beef.' }, sides: true },
     // Salades
-    { id: 'sancy', cat: 'salades', name: { fr: 'Sancy', en: 'Sancy' }, price: 16.9, raw: 'stn',
+    { id: 'sancy', cat: 'salades', name: { fr: 'Sancy', en: 'Sancy' }, price: 16.9, surPlace: true, raw: 'stn',
       desc: { fr: 'Salade mélangée, toasts chauds de Saint-Nectaire fermier AOP et de Bleu d\'Auvergne AOP, Cantal jeune AOP, jambon sec, tomates cerises.', en: 'Mixed salad, warm toasts of farmhouse Saint-Nectaire PDO and Bleu d\'Auvergne PDO, young Cantal PDO, dry-cured ham, cherry tomatoes.' } },
-    { id: 'auvergnate', cat: 'salades', name: { fr: 'L\'Auvergnate', en: 'L\'Auvergnate' }, price: 15.9,
+    { id: 'auvergnate', cat: 'salades', name: { fr: 'L\'Auvergnate', en: 'L\'Auvergnate' }, price: 15.9, surPlace: true,
       desc: { fr: 'Salade mélangée, jambon sec, Bleu d\'Auvergne AOP, Cantal jeune AOP, noix, tomates cerises.', en: 'Mixed salad, dry-cured ham, Bleu d\'Auvergne PDO, young Cantal PDO, walnuts, cherry tomatoes.' } },
-    { id: 'chevre-chaud', cat: 'salades', name: { fr: 'Chèvre chaud', en: 'Warm goat\'s cheese' }, price: 16.9,
+    { id: 'chevre-chaud', cat: 'salades', name: { fr: 'Chèvre chaud', en: 'Warm goat\'s cheese' }, price: 16.9, surPlace: true,
       desc: { fr: 'Salade mélangée, toasts de chèvre chaud, miel, jambon sec, pignons de pin, fines herbes, tomates cerises.', en: 'Mixed salad, warm goat\'s cheese toasts, honey, dry-cured ham, pine nuts, fine herbs, cherry tomatoes.' } },
-    { id: 'vercingetorix', cat: 'salades', name: { fr: 'Vercingétorix vs César', en: 'Vercingetorix vs Caesar' }, price: 16.9,
+    { id: 'vercingetorix', cat: 'salades', name: { fr: 'Vercingétorix vs César', en: 'Vercingetorix vs Caesar' }, price: 16.9, surPlace: true,
       desc: { fr: 'Salade mélangée, Cantal jeune AOP, poulet mariné maison, poivron au paprika mariné maison, croûtons maison, tomates cerises.', en: 'Mixed salad, young Cantal PDO, homemade marinated chicken, homemade paprika-marinated peppers, homemade croutons, cherry tomatoes.' } },
-    { id: 'allier', cat: 'salades', name: { fr: 'L\'Allier', en: 'L\'Allier' }, price: 16.9,
+    { id: 'allier', cat: 'salades', name: { fr: 'L\'Allier', en: 'L\'Allier' }, price: 16.9, surPlace: true,
       desc: { fr: 'Salade mélangée, saumon fumé en Auvergne, Bleu d\'Auvergne AOP, Cantal jeune AOP, tomates cerises.', en: 'Mixed salad, salmon smoked in Auvergne, Bleu d\'Auvergne PDO, young Cantal PDO, cherry tomatoes.' } },
     // Wraps
     { id: 'wrap-saumon', cat: 'wraps', name: { fr: 'Wrap saumon', en: 'Salmon wrap' }, price: 16.9, sides: true,
@@ -164,7 +165,7 @@
     { id: 'wrap-chevre', cat: 'wraps', name: { fr: 'Wrap chèvre', en: 'Goat\'s cheese wrap' }, price: 16.9, sides: true,
       desc: { fr: 'Galette de blé, fromage de chèvre, miel, jambon sec, tomate, salade mélangée, sauce crème ciboulette maison.', en: 'Wheat tortilla, goat\'s cheese, honey, dry-cured ham, tomato, mixed salad, homemade sour cream and chive sauce.' } },
     // Enfant : le burger Lo Petiot ou un steak haché, servis avec frites et salade, puis la glace et le sirop
-    { id: 'petiot', cat: 'enfant', name: { fr: 'Lo Petiot', en: 'Lo Petiot' }, price: 13.9, burger: true, sides: true, raw: 'stn', sansGluten: true,
+    { id: 'petiot', cat: 'enfant', name: { fr: 'Lo Petiot', en: 'Lo Petiot' }, price: 13.9, surPlace: true, burger: true, sides: true, raw: 'stn', sansGluten: true,
       allergens: FICHE, allergenesFiche: true,
       desc: { fr: 'Pain burger artisanal, steak haché bouchère, salade mélangée, tomate, Cantal jeune AOP, sauce au Saint-Nectaire fermier AOP maison. Ou un steak haché bouchère. Avec la glace du menu enfant et un sirop. Réservé aux moins de 12 ans.', en: 'Artisan bun, butcher-style beef patty, mixed salad, tomato, young Cantal PDO, homemade farmhouse Saint-Nectaire PDO sauce. Or a plain beef patty. With the kids\' ice cream and a cordial. Under 12s only.' } },
     // Suppléments : au restaurant seulement (pas de supplément dans les commandes à emporter)
@@ -413,15 +414,15 @@
 
   /* ---------- La carte de fidélité ----------
      Un point par personne et par passage : au comptoir, François scanne le QR code du client et saisit le
-     nombre de couverts. Cinq cadeaux, à 1, 3, 6, 9 et 12 points, chacun au sommet d'un puy de la chaîne parcourue
+     nombre de couverts. Cinq cadeaux, à 3, 6, 9, 12 et 15 points (les deux derniers : des surprises, bientôt disponibles), chacun au sommet d'un puy de la chaîne parcourue
      du nord au sud (de la Louchadière au puy de Dôme, treize puys dessinés dans bb-fidelite.js). */
   BB.FIDELITE = {
     paliers: [
-      { seuil: 1, puy: 'Puy de la Louchadière', cadeau: { fr: 'Un café', en: 'A coffee' }, objet: 'cafe' },
-      { seuil: 3, puy: 'Puy Chopine', cadeau: { fr: 'Un demi', en: 'A half pint' }, objet: 'demi' },
-      { seuil: 6, puy: 'Puy de Côme', cadeau: { fr: 'Une pinte', en: 'A pint' }, objet: 'pinte' },
-      { seuil: 9, puy: 'Puy de Pariou', cadeau: { fr: 'Le mug du Bougnat', en: 'The Bougnat mug' }, objet: 'mug' },
-      { seuil: 12, puy: 'Puy de Dôme', cadeau: { fr: 'Le t-shirt du Bougnat', en: 'The Bougnat T-shirt' }, objet: 'tshirt' },
+      { seuil: 3, puy: 'Puy de la Louchadière', cadeau: { fr: 'Un café', en: 'A coffee' }, objet: 'cafe' },
+      { seuil: 6, puy: 'Puy Chopine', cadeau: { fr: 'Un demi', en: 'A half pint' }, objet: 'demi' },
+      { seuil: 9, puy: 'Puy de Côme', cadeau: { fr: 'Une pinte', en: 'A pint' }, objet: 'pinte' },
+      { seuil: 12, puy: 'Puy de Pariou', cadeau: { fr: 'Une surprise', en: 'A surprise' }, objet: 'surprise', bientot: true },
+      { seuil: 15, puy: 'Puy de Dôme', cadeau: { fr: 'La grande surprise', en: 'The big surprise' }, objet: 'surprise', bientot: true },
     ],
   };
   // le dernier palier (la carte est complète) et le nombre de paliers atteints pour un nombre de points

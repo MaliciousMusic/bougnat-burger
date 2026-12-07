@@ -316,7 +316,7 @@ pages['burger-a-emporter-livraison-clermont-ferrand'] = page({
     `Livraison : ${liste(I.delivery.map((d) => d.name))}`,
   ],
   corps: `    <section aria-labelledby="t-quoi"><h2 id="t-quoi">Ce qui se prend à emporter</h2>
-      <p>Burgers, grillades, salades, wraps et menu enfant, tels qu'à la carte, avec les canettes et les bières en bouteille. Desserts, vins, apéritifs et boissons chaudes se dégustent sur place. Chaque burger existe sans gluten, et le ${esc(ti(v))} est végétarien.</p>
+      <p>Les burgers et les wraps, tels qu'à la carte, avec les canettes et les bières en bouteille ; grillades, salades et menu enfant se dégustent sur place. Desserts, vins, apéritifs et boissons chaudes se dégustent sur place. Chaque burger existe sans gluten, et le ${esc(ti(v))} est végétarien.</p>
     </section>
     <section aria-labelledby="t-comment"><h2 id="t-comment">Comment commander</h2>
       <ol class="pg-etapes"><li>Ouvrez l'onglet <a href="../#commander">Commander</a> et composez votre sac.</li><li>Choisissez un créneau de retrait, laissez votre prénom, votre téléphone et un mot pour la cuisine (allergies).</li><li>Passez au comptoir à l'heure dite : c'est prêt. Alcool : une pièce d'identité peut être demandée.</li></ol>

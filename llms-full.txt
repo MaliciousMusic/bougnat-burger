@@ -46,15 +46,15 @@ Fromages au lait cru : Saint-Nectaire fermier et Salers ; pasteurisés : Bleu d'
 - Ti' Mefiano : 21,90 € ; Mefiano double 26,90 €. Pain burger artisanal, steak haché bouchère ou galette de pommes de terre, lard grillé, Bleu d'Auvergne AOP, Saint-Nectaire fermier AOP, fromage de chèvre, pomme paillasson, noix, tomate, chorizo, poivron au paprika mariné maison, salade mélangée, sauce au Saint-Nectaire fermier AOP maison.
 
 ### Grillades
-- Steak haché bouchère : 16,90 €. Steak haché bouchère de 180 g, viande bovine origine France.
-- Bavette : 20,90 €. Bavette de bœuf, viande bovine origine France.
+- Steak haché bouchère : 16,90 € (sur place uniquement). Steak haché bouchère de 180 g, viande bovine origine France.
+- Bavette : 20,90 € (sur place uniquement). Bavette de bœuf, viande bovine origine France.
 
 ### Salades
-- Sancy : 16,90 €. Salade mélangée, toasts chauds de Saint-Nectaire fermier AOP et de Bleu d'Auvergne AOP, Cantal jeune AOP, jambon sec, tomates cerises.
-- L'Auvergnate : 15,90 €. Salade mélangée, jambon sec, Bleu d'Auvergne AOP, Cantal jeune AOP, noix, tomates cerises.
-- Chèvre chaud : 16,90 €. Salade mélangée, toasts de chèvre chaud, miel, jambon sec, pignons de pin, fines herbes, tomates cerises.
-- Vercingétorix vs César : 16,90 €. Salade mélangée, Cantal jeune AOP, poulet mariné maison, poivron au paprika mariné maison, croûtons maison, tomates cerises.
-- L'Allier : 16,90 €. Salade mélangée, saumon fumé en Auvergne, Bleu d'Auvergne AOP, Cantal jeune AOP, tomates cerises.
+- Sancy : 16,90 € (sur place uniquement). Salade mélangée, toasts chauds de Saint-Nectaire fermier AOP et de Bleu d'Auvergne AOP, Cantal jeune AOP, jambon sec, tomates cerises.
+- L'Auvergnate : 15,90 € (sur place uniquement). Salade mélangée, jambon sec, Bleu d'Auvergne AOP, Cantal jeune AOP, noix, tomates cerises.
+- Chèvre chaud : 16,90 € (sur place uniquement). Salade mélangée, toasts de chèvre chaud, miel, jambon sec, pignons de pin, fines herbes, tomates cerises.
+- Vercingétorix vs César : 16,90 € (sur place uniquement). Salade mélangée, Cantal jeune AOP, poulet mariné maison, poivron au paprika mariné maison, croûtons maison, tomates cerises.
+- L'Allier : 16,90 € (sur place uniquement). Salade mélangée, saumon fumé en Auvergne, Bleu d'Auvergne AOP, Cantal jeune AOP, tomates cerises.
 
 ### Wraps
 - Wrap saumon : 16,90 €. Galette de blé, saumon fumé en Auvergne, tomate, salade mélangée, sauce à l'aneth maison.
@@ -62,7 +62,7 @@ Fromages au lait cru : Saint-Nectaire fermier et Salers ; pasteurisés : Bleu d'
 - Wrap chèvre : 16,90 €. Galette de blé, fromage de chèvre, miel, jambon sec, tomate, salade mélangée, sauce crème ciboulette maison.
 
 ### Enfant
-- Lo Petiot : 13,90 €. Pain burger artisanal, steak haché bouchère, salade mélangée, tomate, Cantal jeune AOP, sauce au Saint-Nectaire fermier AOP maison. Ou un steak haché bouchère. Avec la glace du menu enfant et un sirop. Réservé aux moins de 12 ans.
+- Lo Petiot : 13,90 € (sur place uniquement). Pain burger artisanal, steak haché bouchère, salade mélangée, tomate, Cantal jeune AOP, sauce au Saint-Nectaire fermier AOP maison. Ou un steak haché bouchère. Avec la glace du menu enfant et un sirop. Réservé aux moins de 12 ans.
 
 ### Suppléments
 - Ingrédient : 2,00 € (sur place uniquement)
@@ -172,7 +172,7 @@ Fromages au lait cru : Saint-Nectaire fermier et Salers ; pasteurisés : Bleu d'
   - Thé : 3,50 €
 
 ## Commander à emporter
-Burgers, grillades, salades, wraps et menu enfant se commandent dans le site, onglet « Commander », tels qu'ils sont à la carte : pas de supplément à emporter. En boissons, seulement les canettes et les bières en bouteille ; desserts, vins, apéritifs et boissons chaudes se dégustent sur place. On choisit un créneau de retrait (midi, et le soir du mercredi et du jeudi : pas de vente à emporter ni le vendredi ni le samedi soir) ; une commande est prête 30 minutes après. Au-delà de 4 commandes en cours en cuisine, il faut appeler le restaurant. On laisse son prénom, son téléphone et un mot pour la cuisine (allergies). Alcool : vente interdite aux mineurs, une pièce d'identité peut être demandée au retrait. L'abus d'alcool est dangereux pour la santé.
+Les burgers et les wraps se commandent dans le site, onglet « Commander », tels qu'ils sont à la carte : pas de supplément à emporter. En boissons, seulement les canettes et les bières en bouteille ; grillades, salades, menu enfant, desserts, vins, apéritifs et boissons chaudes se dégustent sur place. On choisit un créneau de retrait (midi, et le soir du mercredi et du jeudi : pas de vente à emporter ni le vendredi ni le samedi soir) ; une commande est prête 30 minutes après. Au-delà de 4 commandes en cours en cuisine, il faut appeler le restaurant. On laisse son prénom, son téléphone et un mot pour la cuisine (allergies). Alcool : vente interdite aux mineurs, une pièce d'identité peut être demandée au retrait. L'abus d'alcool est dangereux pour la santé.
 Dans cette maquette, le paiement est simulé : pour commander pour de vrai aujourd'hui, appeler le 07 60 12 00 63 ou passer par les plateformes de livraison ci-dessous.
 
 ## Livraison
@@ -188,7 +188,7 @@ Les burgers et le menu enfant suivent la fiche allergènes du restaurant : glute
 Sur la carte, un filtre « femme enceinte » signale le lait cru, la charcuterie crue, le poisson fumé, les œufs crus ou peu cuits et l'alcool.
 
 ## Carte de fidélité
-Un point par personne et par venue, en montrant son QR code au comptoir. Cinq cadeaux : un café (1 point), un demi (3 points), une pinte (6 points), le mug du Bougnat (9 points), le t-shirt du Bougnat (12 points).
+Un point par personne et par venue, en montrant son QR code au comptoir. Cinq cadeaux : un café (3 points), un demi (6 points), une pinte (9 points), une surprise (12 points), la grande surprise (15 points).
 
 ## Questions fréquentes
 ### Où manger un bon burger à Clermont-Ferrand ?
@@ -204,7 +204,7 @@ Du mercredi au samedi, midi et soir : de 11h30 à 14h, puis de 18h30 à 22h (22h
 Non : il est fermé le dimanche, le lundi et le mardi. Il est ouvert du mercredi au samedi, de 11h30 à 14h et de 18h30 à 22h (22h15 le vendredi et le samedi).
 
 ### Peut-on prendre un burger à emporter ?
-Oui : burgers, grillades, salades, wraps et menu enfant, tels qu'à la carte, avec les canettes et les bières en bouteille. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le 07 60 12 00 63. On commande dans l'onglet Commander ; en livraison, avec Uber Eats, Deliveroo ou Raboule.
+Oui : les burgers et les wraps, tels qu'à la carte, avec les canettes et les bières en bouteille ; grillades, salades et menu enfant se dégustent sur place. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le 07 60 12 00 63. On commande dans l'onglet Commander ; en livraison, avec Uber Eats, Deliveroo ou Raboule.
 
 ### Y a-t-il des burgers sans gluten ?
 Oui, chaque burger existe sans gluten : il se sert entre deux galettes de pommes de terre, à la place du pain. La cuisine travaille aussi le pain : des traces restent possibles.
@@ -234,7 +234,7 @@ Oui : Lo Petiot, pour les moins de 12 ans, à 13,90 € : un petit burger ou un 
 Oui, aux beaux jours : on peut manger en terrasse, boulevard Léon-Malfreyt.
 
 ### Comment marche la carte de fidélité ?
-Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café dès 1 point, un demi à 3, une pinte à 6, le mug du Bougnat à 9 et le t-shirt à 12. La carte se crée dans l'onglet Fidélité.
+Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café à 3 points, un demi à 6, une pinte à 9, puis deux surprises à 12 et 15 points, bientôt disponibles. La carte se crée dans l'onglet Fidélité.
 
 ## Langues du site
 Français (par défaut), anglais, espagnol et chinois simplifié : https://www.bougnatburger.fr/?lang=en · https://www.bougnatburger.fr/?lang=es · https://www.bougnatburger.fr/?lang=zh
@@ -248,4 +248,4 @@ Bougnat Burger es una hamburguesería casera en el centro de Clermont-Ferrand (A
 ## 中文
 Bougnat Burger 是位于法国克莱蒙费朗（奥弗涅大区）市中心的手工汉堡餐厅，地址 10 boulevard Léon-Malfreyt，步行几分钟即到若德广场（Place de Jaude，有轨电车 A 线 Jaude 站），2012 年开业。汉堡使用奥弗涅 AOP 原产地保护奶酪（Saint-Nectaire、Cantal、Salers、Bleu d'Auvergne）、法国牛肉或土豆饼，配自制薯条和沙拉，价格 15,90 € 至 21,90 €。所有汉堡均可做无麸质版本；Vegetario 为素食汉堡。供应奥弗涅精酿啤酒。每周三至周六营业，11:30–14:00 和 18:30–22:00（周五、周六至 22:15）。外带 30 分钟可取（周五、周六晚上不提供）；网站可订座，10 人及以上请致电 07 60 12 00 63。中文版：https://www.bougnatburger.fr/?lang=zh
 
-_Mis à jour le 6 décembre 2026, d'après la carte du restaurant (octobre 2026)._
+_Mis à jour le 7 décembre 2026, d'après la carte du restaurant (octobre 2026)._

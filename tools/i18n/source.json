@@ -193,8 +193,8 @@
    "en": "Can I get a burger to take away?"
   },
   "faq.emporter.a": {
-   "fr": "Oui : burgers, grillades, salades, wraps et menu enfant, tels qu'à la carte, avec les canettes et les bières en bouteille. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le <a href=\"tel:+33760120063\">07 60 12 00 63</a>. On commande dans l'onglet <a href=\"#commander\">Commander</a> ; en livraison, avec Uber Eats, Deliveroo ou Raboule.",
-   "en": "Yes: burgers, grills, salads, wraps and the kids' menu, as on the menu, plus canned soft drinks and bottled beers. An order is ready 30 minutes later. No takeaway on Friday and Saturday evenings; when 4 orders are already being prepared, please call <a href=\"tel:+33760120063\">07 60 12 00 63</a>. Order in the <a href=\"#commander\">Order</a> tab; for delivery, use Uber Eats, Deliveroo or Raboule."
+   "fr": "Oui : les burgers et les wraps, tels qu'à la carte, avec les canettes et les bières en bouteille ; grillades, salades et menu enfant se dégustent sur place. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le <a href=\"tel:+33760120063\">07 60 12 00 63</a>. On commande dans l'onglet <a href=\"#commander\">Commander</a> ; en livraison, avec Uber Eats, Deliveroo ou Raboule.",
+   "en": "Yes: burgers and wraps, as on the menu, plus canned soft drinks and bottled beers; grills, salads and the kids' menu are eat-in only. An order is ready 30 minutes later. No takeaway on Friday and Saturday evenings; when 4 orders are already being prepared, please call <a href=\"tel:+33760120063\">07 60 12 00 63</a>. Order in the <a href=\"#commander\">Order</a> tab; for delivery, use Uber Eats, Deliveroo or Raboule."
   },
   "faq.gluten.q": {
    "fr": "Y a-t-il des burgers sans gluten ?",
@@ -257,8 +257,8 @@
    "en": "How does the loyalty card work?"
   },
   "faq.fid.a": {
-   "fr": "Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café dès 1 point, un demi à 3, une pinte à 6, le mug du Bougnat à 9 et le t-shirt à 12. La carte se crée dans l'onglet <a href=\"#fidelite\">Fidélité</a>.",
-   "en": "One point per person on every visit, by showing your QR code at the counter. Five gifts: a coffee from 1 point, a half pint at 3, a pint at 6, the Bougnat mug at 9 and the T-shirt at 12. Create your card in the <a href=\"#fidelite\">Rewards</a> tab."
+   "fr": "Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café à 3 points, un demi à 6, une pinte à 9, puis deux surprises à 12 et 15 points, bientôt disponibles. La carte se crée dans l'onglet <a href=\"#fidelite\">Fidélité</a>.",
+   "en": "One point per person on every visit, by showing your QR code at the counter. Five gifts: a coffee at 3 points, a half pint at 6, a pint at 9, then two surprises at 12 and 15 points, coming soon. Create your card in the <a href=\"#fidelite\">Rewards</a> tab."
   },
   "foot.legal": {
    "fr": "Mentions légales et confidentialité",
@@ -401,8 +401,8 @@
    "en": "Heading for the Puy de Dôme"
   },
   "fid.lede": {
-   "fr": "Un point par personne, à chaque venue. Un café dès le premier point, puis un demi, une pinte, le mug et le t-shirt du Bougnat, chacun au sommet d'un puy.",
-   "en": "One point per person, every visit. A coffee from your very first point, then a half pint, a pint, the Bougnat mug and T-shirt, each at the top of a volcano."
+   "fr": "Un point par personne, à chaque venue. Un café à 3 points, puis un demi, une pinte, et deux surprises bientôt dévoilées, chacun au sommet d'un puy.",
+   "en": "One point per person, every visit. A coffee at 3 points, then a half pint, a pint and two surprises coming soon, each at the top of a volcano."
   },
   "fid.step1": {
    "fr": "Créez votre carte",

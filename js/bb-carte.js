@@ -362,6 +362,37 @@
     });
     menu.querySelectorAll('.bcard .vis').forEach(lazyBurger);
     suivreVu(menu);
+    renderCommande();
+  }
+
+  /* ---------- l'espace de commande (onglet Commander) : seulement ce qui se commande en ligne ----------
+     Les burgers, les wraps, les canettes et les bières en bouteille (BB.aEmporter) ; un toucher ouvre la même fiche
+     que la carte, « Ajouter au sac » y remplit le sac, affiché à côté (ordinateur) ou dessous (téléphone). */
+  function renderCommande() {
+    const box = $('#cmd-plats');
+    if (!box) return;
+    box.innerHTML = '';
+    BB.CATS.forEach((cat) => {
+      const items = (cat.id === 'burgers' ? BB.BURGER_LIST : BB.MENU_OTHER.filter((it) => it.cat === cat.id)).filter((it) => commandable(it));
+      if (!items.length) return;
+      const sec = el('section', 'cmd-sec');
+      sec.innerHTML = `<h3>${icon(cat.icon)}${esc(BB.tr(cat.name))}</h3>`;
+      const cartes = items.filter((it) => cat.id === 'burgers' || dessine(it)), lignes = items.filter((it) => cat.id !== 'burgers' && !dessine(it));
+      if (cartes.length) {
+        const grid = el('div', 'grid-burgers grid-cmd');
+        cartes.forEach((it) => grid.appendChild(cat.id === 'burgers' ? burgerCard(it) : platCard(it)));
+        sec.appendChild(grid);
+      }
+      if (lignes.length) {
+        const ul = el('ul', 'list-items');
+        lignes.forEach((it) => ul.appendChild(itemRow(it)));
+        sec.appendChild(ul);
+      }
+      box.appendChild(sec);
+    });
+    box.querySelectorAll('.reveal').forEach((n) => n.classList.remove('reveal')); // (pas d'apparition au défilement ici : tout est là d'emblée)
+    box.querySelectorAll('.bcard .vis').forEach(lazyBurger);
+    suivreVu(box);
   }
 
   function renderChips() {
