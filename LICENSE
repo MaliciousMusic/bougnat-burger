@@ -1,0 +1,30 @@
+Copyright © 2026 Agent 33 (Lonjaret EI). Tous droits réservés. All rights reserved.
+
+Ce dépôt est public pour être consulté, PAS pour être réutilisé.
+
+Aucune licence n'est accordée. Le code (HTML, CSS, JavaScript), les outils (tools/), les labos (lab/),
+les illustrations, le film animé, le personnage du bougnat, les décors, la mise en page, les textes et
+la conception d'ensemble sont des œuvres protégées par le Code de la propriété intellectuelle.
+
+Sont interdits sans l'accord écrit préalable de l'auteur, en tout ou en partie (art. L.122-4 CPI) :
+copier, reproduire, adapter, traduire, en faire un modèle (« template ») pour un autre site ou un
+autre client, le revendre, le publier ailleurs ou s'en servir pour entraîner un modèle d'IA.
+La consultation sur GitHub et le « fork » permis par les conditions de GitHub n'accordent aucun de
+ces droits.
+
+Cession au client : les droits d'exploitation sur le site livré sont cédés à CHABAILLE SARL
+(Bougnat Burger) dans les conditions du devis n° 2026-BB-01, à compter du paiement intégral.
+Jusque-là, et pour tout ce qui n'est pas cédé (outils, méthodes, labos, moteur de rendu), l'auteur
+en reste seul titulaire.
+
+Ne relèvent pas de l'auteur :
+- le nom, le logo et les photos du restaurant : CHABAILLE SARL (Bougnat Burger) ;
+- les polices (assets/fonts/) : leurs auteurs, sous SIL Open Font License (voir assets/fonts/LICENSE-*) ;
+- les photos tierces dont la provenance est notée dans tools/photos/.
+
+Contact : par le restaurant Bougnat Burger, ou via le profil GitHub du dépôt.
+
+---
+
+This repository is public for viewing only. No license is granted: copying, adapting, reusing as a
+template, redistributing or using it to train AI models is prohibited without prior written consent.

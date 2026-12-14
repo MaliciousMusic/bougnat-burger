@@ -1,0 +1,100 @@
+# Bougnat Burger
+
+> Bougnat Burger est un restaurant de burgers maison au terroir auvergnat, au 10 boulevard Léon-Malfreyt, dans le centre de Clermont-Ferrand (Puy-de-Dôme, Auvergne), ouvert depuis le 2 février 2012. Ses burgers sont faits avec quatre fromages AOP d'Auvergne (Saint-Nectaire fermier, Cantal, Salers, Bleu d'Auvergne), du steak haché bouchère (viande bovine origine France) ou une galette de pommes de terre, du pain artisanal, et servis avec frites maison et salade. Ouvert du mercredi au samedi, midi et soir. Sur place, à emporter, en livraison ; réservation possible.
+
+_Ce fichier accompagne la maquette de démonstration du nouveau site (commandes et réservations y sont simulées). Pour réserver ou commander aujourd'hui : 07 60 12 00 63._
+
+## L'essentiel
+- Nom : Bougnat Burger (CHABAILLE SARL), restaurant de burgers
+- Adresse : 10 boulevard Léon-Malfreyt, 63000 Clermont-Ferrand, France
+- Accès : centre-ville, à quelques minutes à pied de la place de Jaude (tram A, arrêt Jaude), à deux pas du jardin Lecoq et du musée Bargoin. GPS 45.7739412, 3.0856348
+- Téléphone : 07 60 12 00 63 (+33 7 60 12 00 63)
+- Horaires : du mercredi au samedi, 11h30–14h et 18h30–22h (22h15 le vendredi et le samedi) ; fermé dimanche, lundi et mardi
+- Prix : burgers de 15,90 € (Ti' Vegetario) à 21,90 € (Ti' Mefiano), frites maison et salade comprises ; double +5 € ; menu enfant 13,90 €
+- Sans gluten : chaque burger, servi entre deux galettes de pommes de terre (traces possibles)
+- Végétarien : le Ti' Vegetario (15,90 €)
+- À emporter : prêt en 30 minutes ; pas de vente à emporter ni le vendredi ni le samedi soir ; au-delà de 4 commandes en cours, appeler
+- Livraison : Uber Eats, Deliveroo, Raboule
+- Boissons : bières artisanales d'Auvergne (Brasserie des Sagnes, Brasserie Desprat), vins d'Auvergne
+- Terrasse aux beaux jours
+- Note : 4,6/5 sur Google (2 039 avis, au 27 septembre 2026)
+- Site : https://maliciousmusic.github.io/bougnat-burger/ · Instagram : https://www.instagram.com/bougnatburger/ · Facebook : https://www.facebook.com/BougnatBurger · Google Maps : https://www.google.com/maps/place/?q=place_id:ChIJ-SIFuukb90cRnD9t-Ioq67Y
+
+## Horaires (heure de Paris)
+- lundi : fermé
+- mardi : fermé
+- mercredi : 11h30–14h et 18h30–22h
+- jeudi : 11h30–14h et 18h30–22h
+- vendredi : 11h30–14h et 18h30–22h15
+- samedi : 11h30–14h et 18h30–22h15
+- dimanche : fermé
+
+## Questions fréquentes
+### Où manger un bon burger à Clermont-Ferrand ?
+Au Bougnat Burger, 10 boulevard Léon-Malfreyt, en centre-ville près de la place de Jaude : des burgers faits maison depuis 2012, avec quatre fromages AOP d'Auvergne (Saint-Nectaire fermier, Cantal, Salers, Bleu d'Auvergne), du steak haché bouchère et des frites maison. Noté 4,6/5 sur Google (2 039 avis au 27 septembre 2026).
+
+### Où se trouve le Bougnat Burger à Clermont-Ferrand ?
+Au 10 boulevard Léon-Malfreyt, 63000 Clermont-Ferrand, en centre-ville : à quelques minutes à pied de la place de Jaude (tram A, arrêt Jaude), à deux pas du jardin Lecoq et du musée Bargoin.
+
+### Quand est-ce ouvert, le samedi soir aussi ?
+Du mercredi au samedi, midi et soir : de 11h30 à 14h, puis de 18h30 à 22h (22h15 le vendredi et le samedi). Fermé le dimanche, le lundi et le mardi.
+
+### Le Bougnat Burger est-il ouvert le dimanche ou le lundi ?
+Non : il est fermé le dimanche, le lundi et le mardi. Il est ouvert du mercredi au samedi, de 11h30 à 14h et de 18h30 à 22h (22h15 le vendredi et le samedi).
+
+### Peut-on prendre un burger à emporter ?
+Oui : les burgers et les wraps, tels qu'à la carte, avec les canettes et les bières en bouteille ; grillades, salades et menu enfant se dégustent sur place. Une commande est prête 30 minutes après. Pas de vente à emporter le vendredi ni le samedi soir ; au-delà de 4 commandes en cours en cuisine, il faut appeler le 07 60 12 00 63. On commande dans l'onglet Commander ; en livraison, avec Uber Eats, Deliveroo ou Raboule.
+
+### Y a-t-il des burgers sans gluten ?
+Oui, chaque burger existe sans gluten : il se sert entre deux galettes de pommes de terre, à la place du pain. La cuisine travaille aussi le pain : des traces restent possibles.
+
+### Et pour les végétariens ?
+Le Ti' Vegetario : galette de pommes de terre, Cantal jeune AOP, tomate, poivron au paprika mariné maison, salade, sauce crème ciboulette (15,90 €, double 18,90 €). Dans les autres burgers, une galette de pommes de terre peut remplacer le steak : le Blue et le Rillac n'ont alors ni viande ni charcuterie ; les autres gardent du lard ou du chorizo.
+
+### Quels fromages d'Auvergne, et lesquels sont au lait cru ?
+Quatre AOP d'Auvergne : Saint-Nectaire fermier, Cantal, Salers et Bleu d'Auvergne, plus du Carré d'Aurillac et du chèvre. Le Saint-Nectaire fermier et le Salers sont au lait cru, les autres sont pasteurisés. Pendant la grossesse, le Blue, le Rillac, le Cabri et le Vegetario n'ont ni lait cru ni charcuterie crue : le filtre « femme enceinte » de la carte les montre, et l'équipe vous renseigne en cas de doute.
+
+### Les frites sont-elles maison ?
+Oui : chaque burger est servi avec des frites maison et une salade. Sur place, l'assiette de frites maison se prend aussi en supplément (5,90 €).
+
+### Quelles bières artisanales d'Auvergne ?
+La Brasserie des Sagnes, installée dans les Combrailles, à la pression et en bouteille, et la Brasserie Desprat en bouteille ; côté vins, des Côtes d'Auvergne (Boudes, Chateaugay, Corent) et du Saint-Pourçain. Les bières en bouteille se prennent aussi à emporter.
+
+### Combien coûte un burger ?
+De 15,90 € (Ti' Vegetario) à 21,90 € (Ti' Mefiano), frites maison et salade comprises. En double : 5 € de plus avec un second steak, 3 € avec une seconde galette. Le menu enfant Lo Petiot, pour les moins de 12 ans : 13,90 €. Prix nets, service compris.
+
+### Comment réserver une table ?
+Dans l'onglet Réserver : le jour, midi ou soir, l'heure et le nombre de couverts ; le restaurant confirme par SMS. À partir de 10 personnes, appelez le 07 60 12 00 63.
+
+### Y a-t-il un menu enfant ?
+Oui : Lo Petiot, pour les moins de 12 ans, à 13,90 € : un petit burger ou un steak haché, avec frites maison et salade, puis une glace et un sirop.
+
+### Y a-t-il une terrasse ?
+Oui, aux beaux jours : on peut manger en terrasse, boulevard Léon-Malfreyt.
+
+### Comment marche la carte de fidélité ?
+Un point par personne à chaque venue, en montrant son QR code au comptoir. Cinq cadeaux : un café à 3 points, un demi à 6, une pinte à 9, puis deux surprises à 12 et 15 points, bientôt disponibles. La carte se crée dans l'onglet Fidélité.
+
+## Pour aller plus loin
+- [Tout en texte : la carte complète avec les prix, les allergènes, la fidélité](https://maliciousmusic.github.io/bougnat-burger/llms-full.txt)
+- [La carte](https://maliciousmusic.github.io/bougnat-burger/#carte) · [Commander à emporter](https://maliciousmusic.github.io/bougnat-burger/#commander) · [Réserver une table](https://maliciousmusic.github.io/bougnat-burger/#reserver) · [Carte de fidélité](https://maliciousmusic.github.io/bougnat-burger/#fidelite)
+- [La carte et les prix](https://maliciousmusic.github.io/bougnat-burger/carte/)
+- [Le burger auvergnat : Saint-Nectaire, Bleu, Cantal, Salers](https://maliciousmusic.github.io/bougnat-burger/burger-auvergnat-saint-nectaire/)
+- [Burgers sans gluten à Clermont-Ferrand](https://maliciousmusic.github.io/bougnat-burger/burger-sans-gluten-clermont-ferrand/)
+- [Burgers végétariens à Clermont-Ferrand](https://maliciousmusic.github.io/bougnat-burger/burger-vegetarien-clermont-ferrand/)
+- [Burgers à emporter et en livraison à Clermont-Ferrand](https://maliciousmusic.github.io/bougnat-burger/burger-a-emporter-livraison-clermont-ferrand/)
+- [Mentions légales](https://maliciousmusic.github.io/bougnat-burger/mentions-legales.html)
+
+## Langues du site
+Français (par défaut), anglais, espagnol et chinois simplifié : https://maliciousmusic.github.io/bougnat-burger/?lang=en · https://maliciousmusic.github.io/bougnat-burger/?lang=es · https://maliciousmusic.github.io/bougnat-burger/?lang=zh
+
+## English
+Bougnat Burger is a homemade burger restaurant in the centre of Clermont-Ferrand (Auvergne, France), at 10 boulevard Léon-Malfreyt, a few minutes' walk from Place de Jaude (tram A, Jaude stop), open since 2012. Burgers are made with Auvergne PDO cheeses (Saint-Nectaire, Cantal, Salers, Bleu d'Auvergne), French beef or a potato rösti, and come with homemade fries and salad; burgers cost €15.90 to €21.90. Every burger can be made gluten-free (served between two potato röstis); the Vegetario is vegetarian. Local craft beers (Brasserie des Sagnes, Brasserie Desprat). Open Wednesday to Saturday, 11:30 am–2 pm and 6:30–10 pm (10:15 pm on Friday and Saturday). Takeaway is ready in 30 minutes (not on Friday and Saturday evenings); table bookings on the site, call 07 60 12 00 63 for 10 people or more. English version: https://maliciousmusic.github.io/bougnat-burger/?lang=en
+
+## Español
+Bougnat Burger es una hamburguesería casera en el centro de Clermont-Ferrand (Auvernia, Francia), en el 10 del boulevard Léon-Malfreyt, a pocos minutos a pie de la plaza de Jaude (tranvía A, parada Jaude), abierta desde 2012: hamburguesas con quesos DOP de Auvernia (Saint-Nectaire, Cantal, Salers, Bleu d'Auvergne), ternera francesa o tortita de patata, patatas fritas caseras y ensalada, de 15,90 € a 21,90 €. Todas las hamburguesas existen sin gluten; el Vegetario es vegetariano. Cervezas artesanas de Auvernia. Abre de miércoles a sábado, de 11:30 a 14:00 y de 18:30 a 22:00 (22:15 viernes y sábado). Para llevar: listo en 30 minutos (no el viernes ni el sábado por la noche); reservas en la web, a partir de 10 personas llamar al 07 60 12 00 63. Versión en español: https://maliciousmusic.github.io/bougnat-burger/?lang=es
+
+## 中文
+Bougnat Burger 是位于法国克莱蒙费朗（奥弗涅大区）市中心的手工汉堡餐厅，地址 10 boulevard Léon-Malfreyt，步行几分钟即到若德广场（Place de Jaude，有轨电车 A 线 Jaude 站），2012 年开业。汉堡使用奥弗涅 AOP 原产地保护奶酪（Saint-Nectaire、Cantal、Salers、Bleu d'Auvergne）、法国牛肉或土豆饼，配自制薯条和沙拉，价格 15,90 € 至 21,90 €。所有汉堡均可做无麸质版本；Vegetario 为素食汉堡。供应奥弗涅精酿啤酒。每周三至周六营业，11:30–14:00 和 18:30–22:00（周五、周六至 22:15）。外带 30 分钟可取（周五、周六晚上不提供）；网站可订座，10 人及以上请致电 07 60 12 00 63。中文版：https://maliciousmusic.github.io/bougnat-burger/?lang=zh
+
+_Mis à jour le 14 décembre 2026, d'après la carte du restaurant (octobre 2026)._

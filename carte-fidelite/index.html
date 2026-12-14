@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <!-- © 2026 Agent 33 (Lonjaret EI) · Tous droits réservés, voir LICENSE.
+       Là où mène le QR code de la carte de fidélité tant que le comptoir n'est pas en ligne (BB.INFO.comptoir) :
+       le comptoir lit seulement le paramètre ?carte= de l'adresse, quel que soit le domaine ; un client qui scanne
+       son propre QR code tombe ici plutôt que sur une erreur 404. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Carte de fidélité · Bientôt · Bougnat Burger</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Agent 33">
+  <meta name="copyright" content="© 2026 Agent 33 (Lonjaret EI). Tous droits réservés.">
+  <script src="../js/bb-cadre.js"></script>
+  <meta name="theme-color" content="#1A130F">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/bougnat.css">
+  <style>
+    body { overflow: auto; }
+    .bientot { max-width: 560px; min-height: 100dvh; margin: 0 auto; padding: calc(40px + var(--safe-t)) 24px calc(40px + var(--safe-b)); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .bientot .sur { font: 700 12px/1 var(--f-ui); letter-spacing: 0.18em; text-transform: uppercase; color: var(--vert); margin: 0; }
+    .bientot h1 { font: 400 40px/1.02 var(--f-display); margin: 0; }
+    .bientot p { line-height: 1.55; margin: 0; }
+    .bientot .en { opacity: 0.72; font-size: 14.5px; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; }
+    .bientot .retour { align-self: flex-start; margin-top: 10px; padding: 12px 20px; border-radius: 999px; background: var(--vert); color: var(--charbon); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="bientot">
+    <p class="sur">Carte de fidélité</p>
+    <h1>Bientôt au comptoir&nbsp;!</h1>
+    <p>Ce QR code est celui de votre carte de fidélité Bougnat Burger. <b>Montrez-le au comptoir</b> à chaque venue : le restaurant le scanne et ajoute vos points.</p>
+    <p>Le scan en ligne arrive très bientôt. Vos points restent enregistrés dans votre téléphone en attendant.</p>
+    <p class="en" lang="en"><b>Coming soon.</b> This QR code is your Bougnat Burger loyalty card: show it at the counter on each visit to collect your points.</p>
+    <a class="retour" href="../#fidelite">Voir ma carte</a>
+  </main>
+</body>
+</html>

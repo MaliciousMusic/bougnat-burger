@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Écrit par tools/build-pages.mjs : la page (ses quatre langues, hreflang) et les pages thématiques.
+     Les mentions légales sont en noindex : pas dans le sitemap. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://maliciousmusic.github.io/bougnat-burger/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maliciousmusic.github.io/bougnat-burger/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://maliciousmusic.github.io/bougnat-burger/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://maliciousmusic.github.io/bougnat-burger/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maliciousmusic.github.io/bougnat-burger/"/>
+    <image:image><image:loc>https://maliciousmusic.github.io/bougnat-burger/assets/img/nous/02-devanture.webp</image:loc></image:image>
+    <image:image><image:loc>https://maliciousmusic.github.io/bougnat-burger/assets/img/nous/01-burger-double.webp</image:loc></image:image>
+    <image:image><image:loc>https://maliciousmusic.github.io/bougnat-burger/assets/img/nous/07-bavette-frites.webp</image:loc></image:image>
+    <image:image><image:loc>https://maliciousmusic.github.io/bougnat-burger/assets/img/nous/04-cuisine.webp</image:loc></image:image>
+    <image:image><image:loc>https://maliciousmusic.github.io/bougnat-burger/assets/img/nous/05-bieres.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/?lang=en</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://maliciousmusic.github.io/bougnat-burger/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maliciousmusic.github.io/bougnat-burger/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://maliciousmusic.github.io/bougnat-burger/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://maliciousmusic.github.io/bougnat-burger/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maliciousmusic.github.io/bougnat-burger/"/>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/?lang=es</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://maliciousmusic.github.io/bougnat-burger/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maliciousmusic.github.io/bougnat-burger/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://maliciousmusic.github.io/bougnat-burger/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://maliciousmusic.github.io/bougnat-burger/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maliciousmusic.github.io/bougnat-burger/"/>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/?lang=zh</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://maliciousmusic.github.io/bougnat-burger/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maliciousmusic.github.io/bougnat-burger/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://maliciousmusic.github.io/bougnat-burger/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://maliciousmusic.github.io/bougnat-burger/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maliciousmusic.github.io/bougnat-burger/"/>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/carte/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/burger-auvergnat-saint-nectaire/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/burger-sans-gluten-clermont-ferrand/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/burger-vegetarien-clermont-ferrand/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://maliciousmusic.github.io/bougnat-burger/burger-a-emporter-livraison-clermont-ferrand/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+</urlset>
